@@ -5,12 +5,8 @@ import {
   Lock,
   Mail,
   Fingerprint,
-  Sparkles,
   ArrowRight,
-  ShieldCheck,
-  AlertCircle,
-  Building2,
-  UserCheck
+  AlertCircle
 } from 'lucide-react';
 
 interface LoginPageProps {
@@ -18,10 +14,10 @@ interface LoginPageProps {
 }
 
 export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateTab }) => {
-  const { login, loginBiometric, switchDemoUser } = useAuth();
+  const { login, loginBiometric } = useAuth();
   const { t } = useLanguage();
-  const [email, setEmail] = useState('arjun@example.com');
-  const [password, setPassword] = useState('password123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -54,82 +50,53 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateTab }) => {
 
   return (
     <div className="max-w-md mx-auto py-12 px-4 space-y-6">
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl space-y-6 relative overflow-hidden">
-        {/* Glow */}
-        <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none" />
+      <div className="bg-white border border-slate-200 rounded-3xl p-8 shadow-xl space-y-6 relative overflow-hidden">
+        {/* Subtle decorative glow */}
+        <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 rounded-full blur-2xl pointer-events-none" />
 
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center mx-auto shadow-lg">
-            <Lock className="w-6 h-6 text-indigo-400" />
+          <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center mx-auto text-[#0B5CFF] shadow-xs">
+            <Lock className="w-6 h-6" />
           </div>
-          <h2 className="text-2xl font-black text-white">{t('nav_login')}</h2>
-          <p className="text-xs text-slate-400">Access your verified skill profile or employer dashboard.</p>
+          <h2 className="text-2xl font-extrabold text-slate-900">{t('nav_login')}</h2>
+          <p className="text-xs text-slate-500">Access your verified skill profile or employer dashboard.</p>
         </div>
 
         {error && (
-          <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-500/40 text-xs text-rose-300 flex items-center gap-2">
+          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
-        {/* Quick Demo Logins Selection */}
-        <div className="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" /> Instant One-Click Demo Logins
-          </span>
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <button
-              type="button"
-              onClick={() => {
-                setEmail('arjun@example.com');
-                setPassword('password123');
-              }}
-              className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left"
-            >
-              <p className="font-bold text-white">👨‍💻 Arjun (Candidate)</p>
-              <p className="text-[10px] text-slate-400">React & Python Dev</p>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setEmail('recruiter@techcorp.io');
-                setPassword('password123');
-              }}
-              className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left"
-            >
-              <p className="font-bold text-white">🏢 Sarah (Recruiter)</p>
-              <p className="text-[10px] text-slate-400">TechCorp Solutions</p>
-            </button>
-          </div>
-        </div>
-
         {/* Form */}
         <form onSubmit={handleStandardLogin} className="space-y-4 text-xs">
           <div>
-            <label className="block font-bold text-slate-300 mb-1">Email Address</label>
+            <label className="block font-bold text-slate-700 mb-1">Email Address</label>
             <div className="relative">
               <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="email"
                 required
+                placeholder="name@example.com"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
-                className="w-full bg-slate-800 border border-slate-700 rounded-xl pl-9 pr-3 py-2.5 text-white focus:outline-none focus:border-indigo-500"
+                className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl pl-9 pr-3 py-2.5 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0B5CFF] focus:bg-white"
               />
             </div>
           </div>
 
           <div>
-            <label className="block font-bold text-slate-300 mb-1">Password</label>
+            <label className="block font-bold text-slate-700 mb-1">Password</label>
             <div className="relative">
               <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="password"
                 required
+                placeholder="••••••••"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
-                className="w-full bg-slate-800 border border-slate-700 rounded-xl pl-9 pr-3 py-2.5 text-white focus:outline-none focus:border-indigo-500"
+                className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl pl-9 pr-3 py-2.5 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0B5CFF] focus:bg-white"
               />
             </div>
           </div>
@@ -137,7 +104,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateTab }) => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold shadow-lg shadow-indigo-500/25 transition-all flex items-center justify-center gap-2"
+            className="w-full py-3 rounded-xl bg-[#0B5CFF] hover:bg-[#004CE6] text-white font-bold shadow-md shadow-blue-500/20 transition-all flex items-center justify-center gap-2"
           >
             <span>{loading ? 'Authenticating...' : 'Sign In with Password'}</span>
             <ArrowRight className="w-4 h-4" />
@@ -145,22 +112,22 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateTab }) => {
         </form>
 
         {/* Biometric WebAuthn Button */}
-        <div className="pt-2 border-t border-slate-800 text-center space-y-3">
+        <div className="pt-2 border-t border-slate-100 text-center space-y-3">
           <button
             type="button"
             onClick={handleBiometricLogin}
             disabled={loading}
-            className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 hover:text-white font-bold border border-slate-700 flex items-center justify-center gap-2 transition-all"
+            className="w-full py-2.5 rounded-xl bg-white hover:bg-slate-50 text-emerald-800 hover:text-emerald-900 font-bold border border-slate-200 shadow-xs flex items-center justify-center gap-2 transition-all"
           >
-            <Fingerprint className="w-4 h-4 text-emerald-400" />
+            <Fingerprint className="w-4 h-4 text-emerald-600" />
             <span>{t('biometric_login_btn')}</span>
           </button>
 
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-slate-500">
             Don't have an account?{' '}
             <button
               onClick={() => onNavigateTab('register')}
-              className="text-indigo-400 hover:underline font-bold"
+              className="text-[#0B5CFF] hover:underline font-bold"
             >
               Sign Up here
             </button>

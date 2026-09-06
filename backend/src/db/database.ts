@@ -176,4 +176,233 @@ export function initDatabase() {
   `);
 
   console.log('✅ SQLite Database schema initialized successfully at', DB_PATH);
+  migrateSchema();
+}
+
+function tableHasColumn(table: string, column: string): boolean {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>;
+  return cols.some((c) => c.name === column);
+}
+
+function addColumn(table: string, column: string, definition: string) {
+  if (!tableHasColumn(table, column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
+}
+
+export function migrateSchema() {
+  addColumn('users', 'status', "TEXT DEFAULT 'active'");
+  addColumn('users', 'phone', 'TEXT');
+  addColumn('users', 'account_deleted', 'INTEGER DEFAULT 0');
+
+  addColumn('profiles', 'phone', 'TEXT');
+  addColumn('profiles', 'career_objective', 'TEXT');
+  addColumn('profiles', 'preferred_job_role', 'TEXT');
+  addColumn('profiles', 'preferred_location', 'TEXT');
+  addColumn('profiles', 'work_preference', 'TEXT');
+  addColumn('profiles', 'expected_salary', 'TEXT');
+  addColumn('profiles', 'education_entries', "TEXT DEFAULT '[]'");
+  addColumn('profiles', 'experience_entries', "TEXT DEFAULT '[]'");
+  addColumn('profiles', 'certifications', "TEXT DEFAULT '[]'");
+  addColumn('profiles', 'achievements', "TEXT DEFAULT '[]'");
+  addColumn('profiles', 'languages', "TEXT DEFAULT '[]'");
+  addColumn('profiles', 'privacy_settings', "TEXT DEFAULT '{}'");
+  addColumn('profiles', 'job_preferences', "TEXT DEFAULT '{}'");
+  addColumn('profiles', 'notification_prefs', "TEXT DEFAULT '{}'");
+  addColumn('profiles', 'profile_views', 'INTEGER DEFAULT 0');
+
+  addColumn('companies', 'company_size', 'TEXT');
+  addColumn('companies', 'founded_year', 'TEXT');
+  addColumn('companies', 'benefits', "TEXT DEFAULT '[]'");
+  addColumn('companies', 'social_links', "TEXT DEFAULT '{}'");
+  addColumn('companies', 'verification_status', "TEXT DEFAULT 'pending'");
+  addColumn('companies', 'status', "TEXT DEFAULT 'active'");
+
+  addColumn('jobs', 'work_mode', "TEXT DEFAULT 'Hybrid'");
+  addColumn('jobs', 'education_requirement', 'TEXT');
+  addColumn('jobs', 'openings', 'INTEGER DEFAULT 1');
+  addColumn('jobs', 'application_deadline', 'TEXT');
+  addColumn('jobs', 'responsibilities', 'TEXT');
+  addColumn('jobs', 'benefits_text', 'TEXT');
+  addColumn('jobs', 'moderation_status', "TEXT DEFAULT 'approved'");
+  addColumn('jobs', 'views_count', 'INTEGER DEFAULT 0');
+  addColumn('jobs', 'company_id', 'TEXT');
+
+  addColumn('applications', 'additional_info', 'TEXT');
+  addColumn('applications', 'resume_id', 'TEXT');
+
+  addColumn('portfolios', 'role_on_project', 'TEXT');
+  addColumn('portfolios', 'duration', 'TEXT');
+  addColumn('portfolios', 'project_status', "TEXT DEFAULT 'completed'");
+  addColumn('portfolios', 'sort_order', 'INTEGER DEFAULT 0');
+
+  addColumn('skills_taxonomy', 'aliases', "TEXT DEFAULT '[]'");
+  addColumn('skills_taxonomy', 'is_active', 'INTEGER DEFAULT 1');
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS candidate_skills (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      skill_name TEXT NOT NULL,
+      category TEXT,
+      proficiency TEXT DEFAULT 'Beginner',
+      is_verified INTEGER DEFAULT 0,
+      source TEXT DEFAULT 'self',
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS saved_jobs (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      job_id TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      UNIQUE(user_id, job_id),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS notifications (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      type TEXT NOT NULL,
+      title TEXT NOT NULL,
+      body TEXT NOT NULL,
+      link TEXT,
+      is_read INTEGER DEFAULT 0,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS conversations (
+      id TEXT PRIMARY KEY,
+      participant_a TEXT NOT NULL,
+      participant_b TEXT NOT NULL,
+      last_message_at TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS messages (
+      id TEXT PRIMARY KEY,
+      conversation_id TEXT NOT NULL,
+      sender_id TEXT NOT NULL,
+      body TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE CASCADE,
+      FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS scheduled_interviews (
+      id TEXT PRIMARY KEY,
+      application_id TEXT,
+      job_id TEXT NOT NULL,
+      candidate_id TEXT NOT NULL,
+      recruiter_id TEXT NOT NULL,
+      interview_date TEXT NOT NULL,
+      interview_time TEXT NOT NULL,
+      interview_type TEXT DEFAULT 'Video',
+      meeting_link TEXT,
+      notes TEXT,
+      status TEXT DEFAULT 'scheduled',
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE CASCADE,
+      FOREIGN KEY (candidate_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (recruiter_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS reports (
+      id TEXT PRIMARY KEY,
+      reporter_id TEXT,
+      target_type TEXT NOT NULL,
+      target_id TEXT NOT NULL,
+      reason TEXT NOT NULL,
+      details TEXT,
+      status TEXT DEFAULT 'open',
+      created_at TEXT NOT NULL,
+      resolved_at TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS password_resets (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      token_hash TEXT NOT NULL,
+      expires_at TEXT NOT NULL,
+      used INTEGER DEFAULT 0,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS assessment_attempts (
+      id TEXT PRIMARY KEY,
+      assessment_id TEXT NOT NULL,
+      user_id TEXT NOT NULL,
+      started_at TEXT NOT NULL,
+      submitted_at TEXT,
+      score_percentage REAL,
+      correct_count INTEGER,
+      incorrect_count INTEGER,
+      time_taken_seconds INTEGER,
+      passed INTEGER,
+      skill_level TEXT,
+      FOREIGN KEY (assessment_id) REFERENCES assessments(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS application_events (
+      id TEXT PRIMARY KEY,
+      application_id TEXT NOT NULL,
+      status TEXT NOT NULL,
+      actor_id TEXT,
+      note TEXT,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (application_id) REFERENCES applications(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS resumes (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      file_name TEXT NOT NULL,
+      content_text TEXT,
+      is_primary INTEGER DEFAULT 0,
+      score INTEGER,
+      suggestions TEXT,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS badge_templates (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      skill_name TEXT NOT NULL,
+      level TEXT NOT NULL,
+      description TEXT,
+      criteria TEXT,
+      icon TEXT,
+      is_active INTEGER DEFAULT 1
+    );
+
+    CREATE TABLE IF NOT EXISTS platform_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
+  `);
+
+  const settingCount = (db.prepare('SELECT COUNT(*) as c FROM platform_settings').get() as { c: number }).c;
+  if (settingCount === 0) {
+    const insert = db.prepare('INSERT INTO platform_settings (key, value) VALUES (?, ?)');
+    insert.run('job_approval_required', '0');
+    insert.run('company_verification_required', '1');
+    insert.run('feature_messaging', '1');
+    insert.run('feature_interviews', '1');
+    insert.run('default_language', 'en');
+  }
+
+  const tmplCount = (db.prepare('SELECT COUNT(*) as c FROM badge_templates').get() as { c: number }).c;
+  if (tmplCount === 0) {
+    const insertT = db.prepare(`
+      INSERT INTO badge_templates (id, name, skill_name, level, description, criteria, icon, is_active)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 1)
+    `);
+    insertT.run('bt-python', 'Python Practitioner', 'Python', 'Intermediate', 'Verified Python assessment badge', 'Score >= passing threshold', '🐍');
+    insertT.run('bt-react', 'React Developer', 'React', 'Intermediate', 'Verified React assessment badge', 'Score >= passing threshold', '⚛️');
+    insertT.run('bt-sql', 'SQL Analyst', 'SQL', 'Intermediate', 'Verified SQL assessment badge', 'Score >= passing threshold', '🗃️');
+  }
 }

@@ -10,7 +10,7 @@ export class JobController {
     try {
       const { search, job_type, experience_level, location } = req.query;
 
-      let query = "SELECT j.*, u.name as recruiter_name FROM jobs j JOIN users u ON j.employer_id = u.id WHERE j.status = 'open'";
+      let query = "SELECT j.*, u.name as recruiter_name FROM jobs j JOIN users u ON j.employer_id = u.id WHERE j.status IN ('open','active') AND COALESCE(j.moderation_status, 'approved') = 'approved'";
       const params: any[] = [];
 
       if (search) {
@@ -87,6 +87,8 @@ export class JobController {
         return;
       }
 
+      db.prepare('UPDATE jobs SET views_count = COALESCE(views_count, 0) + 1 WHERE id = ?').run(id);
+
       const requiredSkills = JSON.parse(job.required_skills || '[]');
       const preferredSkills = JSON.parse(job.preferred_skills || '[]');
 
@@ -145,9 +147,14 @@ export class JobController {
 
       const prefSkillsFormatted = Array.isArray(preferred_skills) ? preferred_skills : [];
 
+      const approval = db.prepare("SELECT value FROM platform_settings WHERE key = 'job_approval_required'").get() as { value: string } | undefined;
+      const needsApproval = approval?.value === '1';
+      const status = req.body.save_draft ? 'draft' : needsApproval ? 'pending' : 'open';
+      const moderation = needsApproval && !req.body.save_draft ? 'pending' : 'approved';
+
       db.prepare(`
-        INSERT INTO jobs (id, employer_id, company_name, title, description, location, job_type, experience_level, salary_range, required_skills, preferred_skills, status, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?)
+        INSERT INTO jobs (id, employer_id, company_name, title, description, location, job_type, experience_level, salary_range, required_skills, preferred_skills, status, created_at, work_mode, education_requirement, openings, application_deadline, responsibilities, benefits_text, moderation_status)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `).run(
         jobId,
         employerId,
@@ -160,7 +167,15 @@ export class JobController {
         salary_range,
         JSON.stringify(reqSkillsFormatted),
         JSON.stringify(prefSkillsFormatted),
-        now
+        status,
+        now,
+        req.body.work_mode || 'Hybrid',
+        req.body.education_requirement || '',
+        req.body.openings || 1,
+        req.body.application_deadline || '',
+        req.body.responsibilities || '',
+        req.body.benefits_text || '',
+        moderation
       );
 
       logAuditEvent(employerId || null, 'JOB_POSTED', 'JOB_POSTED', req.ip || '127.0.0.1', { jobId, title, companyName });

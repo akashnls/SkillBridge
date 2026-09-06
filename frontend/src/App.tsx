@@ -16,8 +16,34 @@ import { PublicBadgeVerifyPage } from './pages/PublicBadgeVerifyPage.js';
 import { LoginPage } from './pages/LoginPage.js';
 import { RegisterPage } from './pages/RegisterPage.js';
 
+interface ProtectedRouteProps {
+  allowed: boolean;
+  redirectTo: string;
+  onRedirect: (tab: string) => void;
+  children: React.ReactElement;
+}
+
+const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
+  allowed,
+  redirectTo,
+  onRedirect,
+  children
+}) => {
+  useEffect(() => {
+    if (!allowed) {
+      onRedirect(redirectTo);
+    }
+  }, [allowed, redirectTo, onRedirect]);
+
+  if (!allowed) {
+    return null;
+  }
+
+  return children;
+};
+
 const MainApp: React.FC = () => {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const { language } = useLanguage();
   const [activeTab, setActiveTab] = useState<string>('home');
   const [verifyBadgeCode, setVerifyBadgeCode] = useState<string | null>(null);
@@ -35,25 +61,85 @@ const MainApp: React.FC = () => {
   }, []);
 
   const renderContent = () => {
+    if (loading) {
+      return null;
+    }
+
     switch (activeTab) {
       case 'home':
         return <LandingPage onNavigateTab={setActiveTab} />;
       case 'jobs':
         return <JobsExplorerPage onNavigateToRoadmap={() => setActiveTab('roadmap')} />;
       case 'assessments':
-        return <SkillAssessmentsPage />;
+        return (
+          <ProtectedRoute
+            allowed={!user || user.role === 'job_seeker'}
+            redirectTo="home"
+            onRedirect={setActiveTab}
+          >
+            <SkillAssessmentsPage />
+          </ProtectedRoute>
+        );
       case 'roadmap':
-        return <RoadmapPage onNavigateTab={setActiveTab} />;
+        return (
+          <ProtectedRoute
+            allowed={!!user && user.role === 'job_seeker'}
+            redirectTo={!user ? 'login' : 'home'}
+            onRedirect={setActiveTab}
+          >
+            <RoadmapPage onNavigateTab={setActiveTab} />
+          </ProtectedRoute>
+        );
       case 'interview':
-        return <MockInterviewPage />;
+        return (
+          <ProtectedRoute
+            allowed={!!user && user.role === 'job_seeker'}
+            redirectTo={!user ? 'login' : 'home'}
+            onRedirect={setActiveTab}
+          >
+            <MockInterviewPage />
+          </ProtectedRoute>
+        );
       case 'portfolio':
-        return <PortfolioPage />;
+        return (
+          <ProtectedRoute
+            allowed={!!user && user.role === 'job_seeker'}
+            redirectTo={!user ? 'login' : 'home'}
+            onRedirect={setActiveTab}
+          >
+            <PortfolioPage />
+          </ProtectedRoute>
+        );
       case 'candidate-dashboard':
-        return <CandidateDashboard onNavigateTab={setActiveTab} />;
+        return (
+          <ProtectedRoute
+            allowed={!!user && user.role === 'job_seeker'}
+            redirectTo={!user ? 'login' : 'home'}
+            onRedirect={setActiveTab}
+          >
+            <CandidateDashboard onNavigateTab={setActiveTab} />
+          </ProtectedRoute>
+        );
       case 'employer':
-        return <EmployerDashboard />;
+        return (
+          <ProtectedRoute
+            allowed={!!user && (user.role === 'employer' || user.role === 'admin')}
+            redirectTo={!user ? 'login' : 'home'}
+            onRedirect={setActiveTab}
+          >
+            <EmployerDashboard />
+          </ProtectedRoute>
+        );
       case 'admin':
-        return <AdminDashboard />;
+        return (
+          <ProtectedRoute
+            allowed={!!user && user.role === 'admin'}
+            redirectTo={!user ? 'login' : 'home'}
+            onRedirect={setActiveTab}
+          >
+            <AdminDashboard />
+          </ProtectedRoute>
+        );
       case 'verify':
         return (
           <PublicBadgeVerifyPage
@@ -62,16 +148,32 @@ const MainApp: React.FC = () => {
           />
         );
       case 'login':
-        return <LoginPage onNavigateTab={setActiveTab} />;
+        return (
+          <ProtectedRoute
+            allowed={!user}
+            redirectTo="home"
+            onRedirect={setActiveTab}
+          >
+            <LoginPage onNavigateTab={setActiveTab} />
+          </ProtectedRoute>
+        );
       case 'register':
-        return <RegisterPage onNavigateTab={setActiveTab} />;
+        return (
+          <ProtectedRoute
+            allowed={!user}
+            redirectTo="home"
+            onRedirect={setActiveTab}
+          >
+            <RegisterPage onNavigateTab={setActiveTab} />
+          </ProtectedRoute>
+        );
       default:
         return <LandingPage onNavigateTab={setActiveTab} />;
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between selection:bg-indigo-500 selection:text-white font-sans antialiased">
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col justify-between selection:bg-blue-100 selection:text-[#0B5CFF] font-sans antialiased">
       <div>
         <Navbar activeTab={activeTab} setActiveTab={setActiveTab} />
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16">

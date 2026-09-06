@@ -16,8 +16,8 @@ export class AuthController {
         return;
       }
 
-      if (!['job_seeker', 'employer', 'admin'].includes(role)) {
-        res.status(400).json({ success: false, message: 'Invalid role.' });
+      if (!['job_seeker', 'employer'].includes(role)) {
+        res.status(400).json({ success: false, message: 'Invalid role. Choose Job Seeker or Employer.' });
         return;
       }
 
@@ -75,9 +75,14 @@ export class AuthController {
       }
 
       const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email) as any;
-      if (!user) {
+      if (!user || user.account_deleted) {
         logAuditEvent(null, 'LOGIN_FAILED', 'AUTH', req.ip || '127.0.0.1', { email, reason: 'User not found' });
         res.status(401).json({ success: false, message: 'Invalid email or password.' });
+        return;
+      }
+
+      if (user.status === 'suspended') {
+        res.status(403).json({ success: false, message: 'This account has been suspended. Contact support.' });
         return;
       }
 
@@ -248,6 +253,82 @@ export class AuthController {
       });
     } catch (error: any) {
       res.status(500).json({ success: false, message: 'Biometric login failed', error: error.message });
+    }
+  }
+
+  static logout(req: AuthRequest, res: Response): void {
+    logAuditEvent(req.user?.id || null, 'LOGOUT', 'AUTH', req.ip || '127.0.0.1', {});
+    res.json({ success: true, message: 'Logged out' });
+  }
+
+  static forgotPassword(req: Request, res: Response): void {
+    try {
+      const { email } = req.body;
+      if (!email) {
+        res.status(400).json({ success: false, message: 'Email is required' });
+        return;
+      }
+      const user = db.prepare('SELECT id FROM users WHERE email = ?').get(email) as any;
+      if (user) {
+        const token = crypto.randomBytes(24).toString('hex');
+        const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+        const expires = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+        db.prepare('INSERT INTO password_resets (id, user_id, token_hash, expires_at, used, created_at) VALUES (?, ?, ?, ?, 0, ?)')
+          .run(uuidv4(), user.id, tokenHash, expires, new Date().toISOString());
+        res.json({
+          success: true,
+          message: 'If an account exists, a reset token was generated. Use it on the reset-password page.',
+          reset_token: token
+        });
+        return;
+      }
+      res.json({ success: true, message: 'If an account exists, password reset instructions were issued.' });
+    } catch (error: any) {
+      res.status(500).json({ success: false, message: 'Failed to start password reset', error: error.message });
+    }
+  }
+
+  static resetPassword(req: Request, res: Response): void {
+    try {
+      const { token, new_password } = req.body;
+      if (!token || !new_password || String(new_password).length < 8) {
+        res.status(400).json({ success: false, message: 'Valid token and a new password (8+ characters) are required.' });
+        return;
+      }
+      const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+      const row = db.prepare('SELECT * FROM password_resets WHERE token_hash = ? AND used = 0').get(tokenHash) as any;
+      if (!row || new Date(row.expires_at).getTime() < Date.now()) {
+        res.status(400).json({ success: false, message: 'Reset token is invalid or expired.' });
+        return;
+      }
+      const passwordHash = bcrypt.hashSync(new_password, 10);
+      db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(passwordHash, row.user_id);
+      db.prepare('UPDATE password_resets SET used = 1 WHERE id = ?').run(row.id);
+      logAuditEvent(row.user_id, 'PASSWORD_RESET', 'SECURITY', req.ip || '127.0.0.1', {});
+      res.json({ success: true, message: 'Password updated. You can sign in now.' });
+    } catch (error: any) {
+      res.status(500).json({ success: false, message: 'Failed to reset password', error: error.message });
+    }
+  }
+
+  static adminLogin(req: Request, res: Response): void {
+    try {
+      const { email, password } = req.body;
+      const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email) as any;
+      if (!user || user.role !== 'admin' || !bcrypt.compareSync(password, user.password_hash)) {
+        logAuditEvent(user?.id || null, 'ADMIN_LOGIN_FAILED', 'AUTH', req.ip || '127.0.0.1', { email });
+        res.status(401).json({ success: false, message: 'Invalid admin credentials.' });
+        return;
+      }
+      const token = generateToken({ id: user.id, name: user.name, email: user.email, role: user.role });
+      logAuditEvent(user.id, 'ADMIN_LOGIN_SUCCESS', 'AUTH', req.ip || '127.0.0.1', {});
+      res.json({
+        success: true,
+        token,
+        user: { id: user.id, name: user.name, email: user.email, role: user.role, avatar_url: user.avatar_url }
+      });
+    } catch (error: any) {
+      res.status(500).json({ success: false, message: 'Admin login failed', error: error.message });
     }
   }
 }

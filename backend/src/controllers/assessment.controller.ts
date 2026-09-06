@@ -4,6 +4,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { db } from '../db/database.js';
 import { AuthRequest } from '../middleware/auth.middleware.js';
 import { logAuditEvent } from '../middleware/audit.middleware.js';
+import { createNotification } from '../services/notify.service.js';
 
 const BADGE_SECRET_KEY = process.env.BADGE_SECRET_KEY || 'SKILLBRIDGE_SECRET_KEY';
 
@@ -157,6 +158,49 @@ export class AssessmentController {
           skill: assessment.skill_name,
           score: scorePercentage
         });
+      }
+
+      const now = new Date().toISOString();
+      const attemptId = `att-${uuidv4()}`;
+      const timeTaken = typeof req.body.time_taken_seconds === 'number' ? req.body.time_taken_seconds : 0;
+      const skillLevel = passed
+        ? (scorePercentage >= 90 ? 'Expert' : scorePercentage >= 80 ? 'Advanced' : 'Intermediate')
+        : 'Needs Improvement';
+
+      db.prepare(`
+        INSERT INTO assessment_attempts (id, assessment_id, user_id, started_at, submitted_at, score_percentage, correct_count, incorrect_count, time_taken_seconds, passed, skill_level)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(
+        attemptId,
+        assessment.id,
+        userId,
+        req.body.started_at || now,
+        now,
+        scorePercentage,
+        correctCount,
+        totalQuestions - correctCount,
+        timeTaken,
+        passed ? 1 : 0,
+        skillLevel
+      );
+
+      createNotification(
+        userId,
+        'assessment_result',
+        passed ? 'Assessment passed' : 'Assessment completed',
+        `${assessment.skill_name}: ${scorePercentage}% (${skillLevel})`,
+        '/candidate/assessments'
+      );
+
+      if (passed) {
+        createNotification(userId, 'badge_earned', 'Badge earned', `You earned a ${assessment.skill_name} credential.`, '/candidate/badges');
+        const skillRow = db.prepare('SELECT id FROM candidate_skills WHERE user_id = ? AND lower(skill_name) = lower(?)').get(userId, assessment.skill_name) as any;
+        if (skillRow) {
+          db.prepare('UPDATE candidate_skills SET is_verified = 1, proficiency = ? WHERE id = ?').run(skillLevel, skillRow.id);
+        } else {
+          db.prepare(`INSERT INTO candidate_skills (id, user_id, skill_name, category, proficiency, is_verified, source) VALUES (?, ?, ?, ?, ?, 1, 'assessment')`)
+            .run(uuidv4(), userId, assessment.skill_name, assessment.category, skillLevel);
+        }
       }
 
       res.json({

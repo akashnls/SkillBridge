@@ -5,16 +5,11 @@ import {
   MicOff,
   Volume2,
   VolumeX,
-  Send,
   Sparkles,
   Award,
   CheckCircle2,
-  AlertCircle,
-  RotateCcw,
   Bot,
   User,
-  ArrowRight,
-  TrendingUp,
   BrainCircuit
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.js';
@@ -180,30 +175,28 @@ export const MockInterviewRoom: React.FC = () => {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      {/* Session Header / Setup */}
+      {/* Session Header / Setup - Zoom Bonsai style */}
       {!started ? (
-        <div className="bg-gradient-to-b from-slate-900 via-slate-900/90 to-slate-950 rounded-3xl border border-slate-800 p-8 shadow-2xl text-center space-y-6">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-rose-500 via-purple-600 to-indigo-600 p-[2px] mx-auto shadow-xl shadow-rose-500/20">
-            <div className="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
-              <BrainCircuit className="w-8 h-8 text-rose-400" />
-            </div>
+        <div className="bg-white rounded-3xl border border-slate-200 p-8 shadow-xs text-center space-y-6">
+          <div className="w-16 h-16 rounded-2xl bg-blue-50 border border-blue-200 p-3 mx-auto flex items-center justify-center text-[#0B5CFF] shadow-xs">
+            <BrainCircuit className="w-9 h-9" />
           </div>
 
           <div className="max-w-xl mx-auto">
-            <h2 className="text-2xl font-black text-white">{t('interview_title')}</h2>
-            <p className="text-xs text-slate-400 mt-2 leading-relaxed">{t('interview_subtitle')}</p>
+            <h2 className="text-2xl font-extrabold text-slate-900">{t('interview_title')}</h2>
+            <p className="text-xs text-slate-500 mt-2 leading-relaxed">{t('interview_subtitle')}</p>
           </div>
 
           {/* Configuration Form */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-lg mx-auto text-left">
             <div>
-              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
                 Target Role
               </label>
               <select
                 value={selectedRole}
                 onChange={(e) => setSelectedRole(e.target.value)}
-                className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500"
+                className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-[#0B5CFF] focus:bg-white"
               >
                 <option>Full Stack Web Developer</option>
                 <option>Frontend Engineer (React)</option>
@@ -214,13 +207,13 @@ export const MockInterviewRoom: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
                 Difficulty Tier
               </label>
               <select
                 value={selectedDifficulty}
                 onChange={(e) => setSelectedDifficulty(e.target.value)}
-                className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500"
+                className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-[#0B5CFF] focus:bg-white"
               >
                 <option>Junior / Entry-Level</option>
                 <option>Intermediate</option>
@@ -232,24 +225,24 @@ export const MockInterviewRoom: React.FC = () => {
           <button
             onClick={startSession}
             disabled={loadingQuestions}
-            className="px-8 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-rose-600 hover:from-indigo-500 hover:to-rose-500 text-white text-sm font-black shadow-xl shadow-indigo-500/25 transition-all inline-flex items-center gap-2"
+            className="px-8 py-3.5 rounded-xl bg-[#0B5CFF] hover:bg-[#004CE6] text-white text-sm font-bold shadow-md shadow-blue-500/20 transition-all inline-flex items-center gap-2"
           >
-            <Sparkles className="w-4 h-4 text-amber-300" />
+            <Sparkles className="w-4 h-4 text-white" />
             <span>{loadingQuestions ? 'Preparing Interview Room...' : 'Start AI Interview Session'}</span>
           </button>
         </div>
       ) : (
         /* Active Interview Simulator */
-        <div className="bg-slate-900 rounded-3xl border border-slate-800 overflow-hidden shadow-2xl flex flex-col">
+        <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs flex flex-col">
           {/* Top Status Bar */}
-          <div className="p-4 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between">
+          <div className="p-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-rose-500/20 border border-rose-500/30 flex items-center justify-center">
-                <Bot className="w-4 h-4 text-rose-400" />
+              <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-[#0B5CFF]">
+                <Bot className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-xs font-bold text-white">{selectedRole} Interview Room</p>
-                <p className="text-[10px] text-slate-400">
+                <p className="text-xs font-bold text-slate-900">{selectedRole} Interview Room</p>
+                <p className="text-[10px] text-slate-500">
                   Question {currentQIndex + 1} of {questions.length} • {selectedDifficulty}
                 </p>
               </div>
@@ -260,14 +253,14 @@ export const MockInterviewRoom: React.FC = () => {
                 onClick={() => setTtsEnabled(!ttsEnabled)}
                 title="Toggle AI Speech"
                 className={`p-2 rounded-xl text-xs border transition-all ${
-                  ttsEnabled ? 'bg-indigo-600/20 border-indigo-500 text-indigo-300' : 'bg-slate-800 border-slate-700 text-slate-500'
+                  ttsEnabled ? 'bg-blue-50 border-blue-200 text-[#0B5CFF]' : 'bg-white border-slate-200 text-slate-400'
                 }`}
               >
                 {ttsEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
               </button>
               <button
                 onClick={() => setStarted(false)}
-                className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold"
+                className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200 shadow-xs"
               >
                 End Session
               </button>
@@ -275,29 +268,29 @@ export const MockInterviewRoom: React.FC = () => {
           </div>
 
           {/* Chat Transcript Area */}
-          <div className="p-6 space-y-4 max-h-[420px] overflow-y-auto bg-slate-950/40">
+          <div className="p-6 space-y-4 max-h-[420px] overflow-y-auto bg-[#F8FAFC]">
             {chatHistory.map((item, idx) => (
               <div
                 key={idx}
                 className={`flex gap-3 ${item.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 {item.role === 'ai' && (
-                  <div className="w-8 h-8 rounded-full bg-rose-500/20 border border-rose-500/40 flex items-center justify-center shrink-0 mt-1">
-                    <Bot className="w-4 h-4 text-rose-400" />
+                  <div className="w-8 h-8 rounded-full bg-blue-50 border border-blue-200 text-[#0B5CFF] flex items-center justify-center shrink-0 mt-1">
+                    <Bot className="w-4 h-4" />
                   </div>
                 )}
                 <div
                   className={`max-w-xl p-4 rounded-2xl text-xs leading-relaxed ${
                     item.role === 'user'
-                      ? 'bg-indigo-600 text-white rounded-br-none shadow-md shadow-indigo-950'
-                      : 'bg-slate-800/80 border border-slate-700 text-slate-200 rounded-bl-none'
+                      ? 'bg-[#0B5CFF] text-white rounded-br-none shadow-sm'
+                      : 'bg-white border border-slate-200 text-slate-800 rounded-bl-none shadow-xs'
                   }`}
                 >
                   <p className="whitespace-pre-wrap">{item.text}</p>
                 </div>
                 {item.role === 'user' && (
-                  <div className="w-8 h-8 rounded-full bg-indigo-600/30 border border-indigo-500/40 flex items-center justify-center shrink-0 mt-1">
-                    <User className="w-4 h-4 text-indigo-300" />
+                  <div className="w-8 h-8 rounded-full bg-blue-100 border border-blue-200 text-[#0B5CFF] flex items-center justify-center shrink-0 mt-1">
+                    <User className="w-4 h-4" />
                   </div>
                 )}
               </div>
@@ -306,54 +299,54 @@ export const MockInterviewRoom: React.FC = () => {
 
           {/* Real-Time AI Scorecard (if last evaluation available) */}
           {currentEvaluation && (
-            <div className="p-4 bg-slate-850 border-t border-b border-slate-800 space-y-3">
+            <div className="p-4 bg-blue-50/40 border-t border-b border-blue-100 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-indigo-300 uppercase tracking-wider flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-400" /> AI Real-Time Feedback
+                <span className="text-xs font-bold text-[#0B5CFF] uppercase tracking-wider flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[#0B5CFF]" /> AI Real-Time Feedback
                 </span>
-                <span className="text-xs font-black text-emerald-400 bg-emerald-950/60 px-2.5 py-0.5 rounded-full border border-emerald-500/40">
+                <span className="text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
                   {currentEvaluation.overall_score}% Evaluation Score
                 </span>
               </div>
 
               {/* 4 Metrics Progress */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
-                <div className="p-2 rounded-xl bg-slate-900 border border-slate-800">
-                  <span className="text-[10px] text-slate-400 uppercase block">Clarity</span>
-                  <span className="text-sm font-bold text-white">{currentEvaluation.clarity_score}%</span>
+                <div className="p-2 rounded-xl bg-white border border-slate-200 shadow-xs">
+                  <span className="text-[10px] text-slate-500 uppercase block font-medium">Clarity</span>
+                  <span className="text-sm font-bold text-slate-900">{currentEvaluation.clarity_score}%</span>
                 </div>
-                <div className="p-2 rounded-xl bg-slate-900 border border-slate-800">
-                  <span className="text-[10px] text-slate-400 uppercase block">Technical Depth</span>
-                  <span className="text-sm font-bold text-indigo-400">
+                <div className="p-2 rounded-xl bg-white border border-slate-200 shadow-xs">
+                  <span className="text-[10px] text-slate-500 uppercase block font-medium">Technical Depth</span>
+                  <span className="text-sm font-bold text-[#0B5CFF]">
                     {currentEvaluation.technical_relevance_score}%
                   </span>
                 </div>
-                <div className="p-2 rounded-xl bg-slate-900 border border-slate-800">
-                  <span className="text-[10px] text-slate-400 uppercase block">Completeness</span>
-                  <span className="text-sm font-bold text-cyan-400">{currentEvaluation.completeness_score}%</span>
+                <div className="p-2 rounded-xl bg-white border border-slate-200 shadow-xs">
+                  <span className="text-[10px] text-slate-500 uppercase block font-medium">Completeness</span>
+                  <span className="text-sm font-bold text-cyan-700">{currentEvaluation.completeness_score}%</span>
                 </div>
-                <div className="p-2 rounded-xl bg-slate-900 border border-slate-800">
-                  <span className="text-[10px] text-slate-400 uppercase block">STAR Method</span>
-                  <span className="text-sm font-bold text-amber-400">{currentEvaluation.star_alignment_score}%</span>
+                <div className="p-2 rounded-xl bg-white border border-slate-200 shadow-xs">
+                  <span className="text-[10px] text-slate-500 uppercase block font-medium">STAR Method</span>
+                  <span className="text-sm font-bold text-amber-700">{currentEvaluation.star_alignment_score}%</span>
                 </div>
               </div>
 
               {/* Coaching Tip */}
-              <p className="text-[11px] text-slate-300 bg-slate-900/60 p-2.5 rounded-xl border border-slate-800">
-                💡 <strong className="text-indigo-300">Coaching Tip:</strong> {currentEvaluation.actionable_tip}
+              <p className="text-[11px] text-slate-700 bg-white p-2.5 rounded-xl border border-slate-200">
+                💡 <strong className="text-[#0B5CFF]">Coaching Tip:</strong> {currentEvaluation.actionable_tip}
               </p>
             </div>
           )}
 
           {/* User Input Controls */}
           {!sessionCompleted ? (
-            <div className="p-4 bg-slate-950 border-t border-slate-800 space-y-3">
+            <div className="p-4 bg-white border-t border-slate-200 space-y-3">
               <textarea
                 value={userAnswerText}
                 onChange={(e) => setUserAnswerText(e.target.value)}
                 placeholder="Type your structured answer here, or click the mic button to speak..."
                 rows={3}
-                className="w-full bg-slate-900 border border-slate-700 rounded-2xl p-3 text-xs text-white focus:outline-none focus:border-indigo-500 resize-none"
+                className="w-full bg-[#F8FAFC] border border-slate-200 rounded-2xl p-3 text-xs text-slate-900 focus:outline-none focus:border-[#0B5CFF] focus:bg-white resize-none"
               />
 
               <div className="flex items-center justify-between">
@@ -361,33 +354,33 @@ export const MockInterviewRoom: React.FC = () => {
                   onClick={toggleSpeechRecognition}
                   className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 border transition-all ${
                     isRecording
-                      ? 'bg-rose-600 text-white border-rose-400 animate-pulse'
-                      : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
+                      ? 'bg-rose-600 text-white border-rose-500 animate-pulse'
+                      : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200 shadow-xs'
                   }`}
                 >
-                  {isRecording ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4 text-rose-400" />}
+                  {isRecording ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4 text-rose-500" />}
                   <span>{isRecording ? 'Listening... Click to Stop' : t('btn_record_voice')}</span>
                 </button>
 
                 <button
                   onClick={handleEvaluateAnswer}
                   disabled={evaluating || !userAnswerText.trim()}
-                  className="px-6 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-indigo-500/25 transition-all"
+                  className="px-6 py-2 rounded-xl bg-[#0B5CFF] hover:bg-[#004CE6] disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-blue-500/20 transition-all"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                  <Sparkles className="w-3.5 h-3.5 text-white" />
                   <span>{evaluating ? 'Analyzing Speech & Content...' : t('btn_submit_answer')}</span>
                 </button>
               </div>
             </div>
           ) : (
             /* Completed Session Card */
-            <div className="p-6 bg-slate-950 border-t border-slate-800 text-center space-y-4">
-              <div className="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center mx-auto">
-                <Award className="w-6 h-6 text-emerald-400" />
+            <div className="p-6 bg-slate-50/80 border-t border-slate-200 text-center space-y-4">
+              <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto">
+                <Award className="w-6 h-6" />
               </div>
               <div>
-                <h4 className="text-base font-bold text-white">Mock Interview Practice Completed!</h4>
-                <p className="text-xs text-slate-400 mt-1">
+                <h4 className="text-base font-bold text-slate-900">Mock Interview Practice Completed!</h4>
+                <p className="text-xs text-slate-500 mt-1">
                   You have successfully answered all role-specific simulation questions.
                 </p>
               </div>
@@ -396,14 +389,14 @@ export const MockInterviewRoom: React.FC = () => {
                 <button
                   onClick={handleSaveSession}
                   disabled={saving || saveSuccess}
-                  className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-500/25 flex items-center gap-1.5 transition-all"
+                  className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition-all"
                 >
                   <CheckCircle2 className="w-4 h-4" />
                   <span>{saveSuccess ? 'Session Saved to Profile!' : saving ? 'Saving...' : 'Save Session Record'}</span>
                 </button>
                 <button
                   onClick={() => setStarted(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold"
+                  className="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200 shadow-xs"
                 >
                   New Session
                 </button>

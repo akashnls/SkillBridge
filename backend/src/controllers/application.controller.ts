@@ -4,12 +4,14 @@ import { db } from '../db/database.js';
 import { AuthRequest } from '../middleware/auth.middleware.js';
 import { computeJobFitScore } from '../services/matching.service.js';
 import { logAuditEvent } from '../middleware/audit.middleware.js';
+import { createNotification } from '../services/notify.service.js';
+import { sendApplicationStatusEmail } from '../services/email.service.js';
 
 export class ApplicationController {
   static apply(req: AuthRequest, res: Response): void {
     try {
       const userId = req.user?.id;
-      const { job_id, cover_letter } = req.body;
+      const { job_id, cover_letter, additional_info, resume_id } = req.body;
 
       if (!userId || !job_id) {
         res.status(400).json({ success: false, message: 'Job ID is required' });
@@ -27,8 +29,8 @@ export class ApplicationController {
       const now = new Date().toISOString();
 
       db.prepare(`
-        INSERT INTO applications (id, job_id, user_id, fit_score, fit_score_breakdown, status, cover_letter, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, 'Applied', ?, ?, ?)
+        INSERT INTO applications (id, job_id, user_id, fit_score, fit_score_breakdown, status, cover_letter, created_at, updated_at, additional_info, resume_id)
+        VALUES (?, ?, ?, ?, ?, 'Applied', ?, ?, ?, ?, ?)
       `).run(
         appId,
         job_id,
@@ -37,8 +39,19 @@ export class ApplicationController {
         JSON.stringify(fitScoreResult),
         cover_letter || '',
         now,
-        now
+        now,
+        additional_info || '',
+        resume_id || null
       );
+
+      db.prepare('INSERT INTO application_events (id, application_id, status, actor_id, note, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+        .run(uuidv4(), appId, 'Applied', userId, 'Application submitted', now);
+
+      const job = db.prepare('SELECT employer_id, title, company_name FROM jobs WHERE id = ?').get(job_id) as any;
+      createNotification(userId, 'application_submitted', 'Application submitted', `You applied for ${job?.title || 'a role'}.`, '/candidate/applications');
+      if (job?.employer_id) {
+        createNotification(job.employer_id, 'new_application', 'New application', `${req.user?.name} applied for ${job.title}.`, '/recruiter/applications');
+      }
 
       logAuditEvent(userId, 'APPLICATION_SUBMITTED', 'MATCH_COMPUTED', req.ip || '127.0.0.1', {
         job_id,
@@ -163,6 +176,24 @@ export class ApplicationController {
 
       const now = new Date().toISOString();
       db.prepare('UPDATE applications SET status = ?, updated_at = ? WHERE id = ?').run(status, now, id);
+      db.prepare('INSERT INTO application_events (id, application_id, status, actor_id, note, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+        .run(uuidv4(), id, status, employerId, `Status changed to ${status}`, now);
+
+      const full = db.prepare('SELECT user_id, job_id FROM applications WHERE id = ?').get(id) as any;
+      const job = db.prepare('SELECT title, company_name FROM jobs WHERE id = ?').get(full.job_id) as any;
+      const candidate = db.prepare('SELECT name, email FROM users WHERE id = ?').get(full.user_id) as any;
+      createNotification(full.user_id, 'application_status', 'Application update', `Your application for ${job?.title} is now ${status}.`, '/candidate/applications');
+
+      // Send professional email notification to the job seeker
+      if (candidate?.email) {
+        sendApplicationStatusEmail(
+          candidate.email,
+          candidate.name || 'Applicant',
+          job?.title || 'Unknown Position',
+          job?.company_name || 'Unknown Company',
+          status
+        ).catch(err => console.error('Email send error:', err));
+      }
 
       logAuditEvent(employerId || null, 'APPLICATION_STATUS_UPDATED', 'MATCH_COMPUTED', req.ip || '127.0.0.1', {
         applicationId: id,

@@ -4,7 +4,7 @@ import { db } from '../db/database.js';
 export function logAuditEvent(
   userId: string | null,
   action: string,
-  category: 'AUTH' | 'SECURITY' | 'BADGE_ISSUED' | 'MATCH_COMPUTED' | 'PROFILE_ACCESS' | 'JOB_POSTED',
+  category: string,
   ipAddress: string | string[] | undefined,
   details: Record<string, any>
 ) {
