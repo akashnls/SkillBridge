@@ -1,8 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext.js';
-import { LanguageProvider, useLanguage } from './context/LanguageContext.js';
+import { LanguageProvider } from './context/LanguageContext.js';
+import { RouterProvider, useRouter } from './context/RouterContext.js';
+
+// Layouts
 import { Navbar } from './components/Navbar.js';
 import { Footer } from './components/Footer.js';
+import { RecruiterLayout } from './pages/recruiter/RecruiterLayout.js';
+import { AdminLayout } from './pages/admin/AdminLayout.js';
+
+// Candidate & Public Pages
 import { LandingPage } from './pages/LandingPage.js';
 import { JobsExplorerPage } from './pages/JobsExplorerPage.js';
 import { SkillAssessmentsPage } from './pages/SkillAssessmentsPage.js';
@@ -10,174 +17,281 @@ import { RoadmapPage } from './pages/RoadmapPage.js';
 import { MockInterviewPage } from './pages/MockInterviewPage.js';
 import { PortfolioPage } from './pages/PortfolioPage.js';
 import { CandidateDashboard } from './pages/CandidateDashboard.js';
-import { EmployerDashboard } from './pages/EmployerDashboard.js';
-import { AdminDashboard } from './pages/AdminDashboard.js';
 import { PublicBadgeVerifyPage } from './pages/PublicBadgeVerifyPage.js';
 import { LoginPage } from './pages/LoginPage.js';
 import { RegisterPage } from './pages/RegisterPage.js';
 
-interface ProtectedRouteProps {
-  allowed: boolean;
-  redirectTo: string;
-  onRedirect: (tab: string) => void;
-  children: React.ReactElement;
-}
+// Dedicated Candidate Workspace Views
+import { CandidateLayout } from './pages/candidate/CandidateLayout.js';
+import { CandidateDashboardView } from './pages/candidate/CandidateDashboardView.js';
+import { CandidateProfileView } from './pages/candidate/CandidateProfileView.js';
+import { CandidateSkillsView } from './pages/candidate/CandidateSkillsView.js';
+import { CandidateAssessmentsView } from './pages/candidate/CandidateAssessmentsView.js';
+import { CandidateCareerRoadmapView } from './pages/candidate/CandidateCareerRoadmapView.js';
+import { CandidateJobsView } from './pages/candidate/CandidateJobsView.js';
+import { CandidateJobDetailView } from './pages/candidate/CandidateJobDetailView.js';
+import { CandidateApplicationsView } from './pages/candidate/CandidateApplicationsView.js';
+import { CandidateSavedJobsView } from './pages/candidate/CandidateSavedJobsView.js';
+import { CandidatePortfolioView } from './pages/candidate/CandidatePortfolioView.js';
+import { CandidateResumeView } from './pages/candidate/CandidateResumeView.js';
+import { CandidateInterviewPrepView } from './pages/candidate/CandidateInterviewPrepView.js';
+import { CandidateMockInterviewView } from './pages/candidate/CandidateMockInterviewView.js';
+import { CandidateInterviewsView } from './pages/candidate/CandidateInterviewsView.js';
+import { CandidateNotificationsView } from './pages/candidate/CandidateNotificationsView.js';
+import { CandidateSettingsView } from './pages/candidate/CandidateSettingsView.js';
 
-const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
-  allowed,
-  redirectTo,
-  onRedirect,
-  children
-}) => {
+// Recruiter Workspace Views
+import { RecruiterDashboardView } from './pages/recruiter/RecruiterDashboardView.js';
+import { CompanyProfileView } from './pages/recruiter/CompanyProfileView.js';
+import { PostJobView } from './pages/recruiter/PostJobView.js';
+import { MyJobsView } from './pages/recruiter/MyJobsView.js';
+import { RecruiterApplicationsView } from './pages/recruiter/RecruiterApplicationsView.js';
+import { CandidateProfileDetailView } from './pages/recruiter/CandidateProfileDetailView.js';
+import { CandidateSearchView } from './pages/recruiter/CandidateSearchView.js';
+import { ShortlistedCandidatesView } from './pages/recruiter/ShortlistedCandidatesView.js';
+import { InterviewManagementView } from './pages/recruiter/InterviewManagementView.js';
+import { RecruiterMessagingView } from './pages/recruiter/RecruiterMessagingView.js';
+import { RecruiterNotificationsView } from './pages/recruiter/RecruiterNotificationsView.js';
+import { RecruiterSettingsView } from './pages/recruiter/RecruiterSettingsView.js';
+
+// Admin Portal Views
+import { AdminLoginPage } from './pages/admin/AdminLoginPage.js';
+import { AdminDashboardView } from './pages/admin/AdminDashboardView.js';
+import { AdminUsersView } from './pages/admin/AdminUsersView.js';
+import { AdminRecruitersView } from './pages/admin/AdminRecruitersView.js';
+import { AdminCompaniesView } from './pages/admin/AdminCompaniesView.js';
+import { AdminJobsModerationView } from './pages/admin/AdminJobsModerationView.js';
+import { AdminApplicationsView } from './pages/admin/AdminApplicationsView.js';
+import { AdminSkillsView } from './pages/admin/AdminSkillsView.js';
+import { AdminAssessmentsView } from './pages/admin/AdminAssessmentsView.js';
+import { AdminBadgesView } from './pages/admin/AdminBadgesView.js';
+import { AdminReportsView } from './pages/admin/AdminReportsView.js';
+import { AdminAnalyticsView } from './pages/admin/AdminAnalyticsView.js';
+import { AdminActivityLogsView } from './pages/admin/AdminActivityLogsView.js';
+import { AdminSettingsView } from './pages/admin/AdminSettingsView.js';
+
+const MainRouterApp: React.FC = () => {
+  const { user, loading } = useAuth();
+  const { path, navigate, params } = useRouter();
+  const [activeTab, setActiveTab] = useState<string>('home');
+
+  // Synchronize path with activeTab for candidate pages
   useEffect(() => {
-    if (!allowed) {
-      onRedirect(redirectTo);
+    if (path.startsWith('/admin') || path.startsWith('/recruiter')) {
+      return;
     }
-  }, [allowed, redirectTo, onRedirect]);
+    if (path === '/' || path === '/home') setActiveTab('home');
+    else if (path.startsWith('/jobs')) setActiveTab('jobs');
+    else if (path.startsWith('/assessments')) setActiveTab('assessments');
+    else if (path.startsWith('/roadmap')) setActiveTab('roadmap');
+    else if (path.startsWith('/interview')) setActiveTab('interview');
+    else if (path.startsWith('/portfolio')) setActiveTab('portfolio');
+    else if (path.startsWith('/candidate-dashboard') || path.startsWith('/candidate/dashboard')) setActiveTab('candidate-dashboard');
+    else if (path.startsWith('/verify')) setActiveTab('verify');
+    else if (path.startsWith('/login')) setActiveTab('login');
+    else if (path.startsWith('/register')) setActiveTab('register');
+  }, [path]);
 
-  if (!allowed) {
-    return null;
+  const handleTabChange = (tab: string) => {
+    setActiveTab(tab);
+    if (tab === 'home') navigate('/');
+    else if (tab === 'jobs') navigate('/jobs');
+    else if (tab === 'assessments') navigate('/assessments');
+    else if (tab === 'roadmap') navigate('/roadmap');
+    else if (tab === 'interview') navigate('/interview');
+    else if (tab === 'portfolio') navigate('/portfolio');
+    else if (tab === 'candidate-dashboard') navigate('/candidate-dashboard');
+    else if (tab === 'login') navigate('/login');
+    else if (tab === 'register') navigate('/register');
+    else if (tab === 'employer') navigate('/recruiter/dashboard');
+    else if (tab === 'admin') navigate('/admin/dashboard');
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-900 flex items-center justify-center text-slate-400 text-xs">
+        Initializing SkillBridge session...
+      </div>
+    );
   }
 
-  return children;
-};
-
-const MainApp: React.FC = () => {
-  const { user, loading } = useAuth();
-  const { language } = useLanguage();
-  const [activeTab, setActiveTab] = useState<string>('home');
-  const [verifyBadgeCode, setVerifyBadgeCode] = useState<string | null>(null);
-
-  // Check URL pathname for /verify/:badgeCode
-  useEffect(() => {
-    const path = window.location.pathname;
-    if (path.startsWith('/verify/')) {
-      const code = path.replace('/verify/', '');
-      if (code) {
-        setVerifyBadgeCode(code);
-        setActiveTab('verify');
-      }
+  // ==========================================
+  // 1. ADMIN PORTAL ROUTING
+  // ==========================================
+  if (path === '/admin/login') {
+    if (user && user.role === 'admin') {
+      navigate('/admin/dashboard');
+      return null;
     }
-  }, []);
+    return <AdminLoginPage />;
+  }
 
-  const renderContent = () => {
-    if (loading) {
+  if (path.startsWith('/admin')) {
+    if (!user) {
+      navigate('/admin/login');
+      return null;
+    }
+    if (user.role !== 'admin') {
+      navigate('/recruiter/dashboard');
       return null;
     }
 
+    const renderAdminContent = () => {
+      if (path === '/admin/dashboard' || path === '/admin') return <AdminDashboardView />;
+      if (path.startsWith('/admin/users')) return <AdminUsersView />;
+      if (path.startsWith('/admin/recruiters')) return <AdminRecruitersView />;
+      if (path.startsWith('/admin/companies')) return <AdminCompaniesView />;
+      if (path.startsWith('/admin/jobs')) return <AdminJobsModerationView />;
+      if (path.startsWith('/admin/applications')) return <AdminApplicationsView />;
+      if (path.startsWith('/admin/skills')) return <AdminSkillsView />;
+      if (path.startsWith('/admin/assessments')) return <AdminAssessmentsView />;
+      if (path.startsWith('/admin/badges')) return <AdminBadgesView />;
+      if (path.startsWith('/admin/reports')) return <AdminReportsView />;
+      if (path.startsWith('/admin/analytics')) return <AdminAnalyticsView />;
+      if (path.startsWith('/admin/activity-logs')) return <AdminActivityLogsView />;
+      if (path.startsWith('/admin/settings')) return <AdminSettingsView />;
+      return <AdminDashboardView />;
+    };
+
+    return <AdminLayout>{renderAdminContent()}</AdminLayout>;
+  }
+
+  // ==========================================
+  // 2. RECRUITER WORKSPACE ROUTING
+  // ==========================================
+  if (path.startsWith('/recruiter')) {
+    if (!user) {
+      navigate('/login');
+      return null;
+    }
+    if (user.role !== 'employer' && user.role !== 'admin') {
+      navigate('/candidate-dashboard');
+      return null;
+    }
+
+    const renderRecruiterContent = () => {
+      if (path === '/recruiter/dashboard' || path === '/recruiter') return <RecruiterDashboardView />;
+      if (path.startsWith('/recruiter/company')) return <CompanyProfileView />;
+      if (path.startsWith('/recruiter/jobs/create') || path.startsWith('/recruiter/jobs/edit/')) return <PostJobView />;
+      if (path.startsWith('/recruiter/jobs')) return <MyJobsView />;
+      if (path.startsWith('/recruiter/applications')) return <RecruiterApplicationsView />;
+      if (path.startsWith('/recruiter/candidates/')) return <CandidateProfileDetailView />;
+      if (path.startsWith('/recruiter/candidates')) return <CandidateSearchView />;
+      if (path.startsWith('/recruiter/shortlisted')) return <ShortlistedCandidatesView />;
+      if (path.startsWith('/recruiter/interviews')) return <InterviewManagementView />;
+      if (path.startsWith('/recruiter/messages')) return <RecruiterMessagingView />;
+      if (path.startsWith('/recruiter/notifications')) return <RecruiterNotificationsView />;
+      if (path.startsWith('/recruiter/settings')) return <RecruiterSettingsView />;
+      return <RecruiterDashboardView />;
+    };
+
+    return <RecruiterLayout activePath={path}>{renderRecruiterContent()}</RecruiterLayout>;
+  }
+
+  // ==========================================
+  // 3. CANDIDATE WORKSPACE ROUTING
+  // ==========================================
+  if (path.startsWith('/candidate') || path === '/candidate-dashboard') {
+    if (!user) {
+      navigate('/login');
+      return null;
+    }
+    if (user.role === 'employer') {
+      navigate('/recruiter/dashboard');
+      return null;
+    }
+
+    const renderCandidateWorkspaceContent = () => {
+      if (path === '/candidate/dashboard' || path === '/candidate' || path === '/candidate-dashboard') {
+        return <CandidateDashboardView />;
+      }
+      if (path.startsWith('/candidate/profile')) return <CandidateProfileView />;
+      if (path.startsWith('/candidate/skills')) return <CandidateSkillsView />;
+      if (path.startsWith('/candidate/assessments')) return <CandidateAssessmentsView />;
+      if (path.startsWith('/candidate/roadmap')) return <CandidateCareerRoadmapView />;
+      if ((path.startsWith('/candidate/jobs/') || path.startsWith('/jobs/')) && params?.jobId) {
+        return <CandidateJobDetailView jobId={params.jobId} />;
+      }
+      if (path.startsWith('/candidate/jobs')) return <CandidateJobsView />;
+      if (path.startsWith('/candidate/applications')) return <CandidateApplicationsView />;
+      if (path.startsWith('/candidate/saved-jobs')) return <CandidateSavedJobsView />;
+      if (path.startsWith('/candidate/portfolio')) return <CandidatePortfolioView />;
+      if (path.startsWith('/candidate/resumes')) return <CandidateResumeView />;
+      if (path.startsWith('/candidate/interview-prep')) return <CandidateInterviewPrepView />;
+      if (path.startsWith('/candidate/mock-interview')) return <CandidateMockInterviewView />;
+      if (path.startsWith('/candidate/interviews')) return <CandidateInterviewsView />;
+      if (path.startsWith('/candidate/notifications')) return <CandidateNotificationsView />;
+      if (path.startsWith('/candidate/settings')) return <CandidateSettingsView />;
+      return <CandidateDashboardView />;
+    };
+
+    return <CandidateLayout activePath={path}>{renderCandidateWorkspaceContent()}</CandidateLayout>;
+  }
+
+  // ==========================================
+  // 4. CANDIDATE & PUBLIC SHELL (PRESERVED)
+  // ==========================================
+  const renderCandidateContent = () => {
     switch (activeTab) {
       case 'home':
-        return <LandingPage onNavigateTab={setActiveTab} />;
+        return <LandingPage onNavigateTab={handleTabChange} />;
       case 'jobs':
-        return <JobsExplorerPage onNavigateToRoadmap={() => setActiveTab('roadmap')} />;
+        if (params?.jobId) {
+          return <CandidateJobDetailView jobId={params.jobId} />;
+        }
+        return <JobsExplorerPage onNavigateToRoadmap={() => handleTabChange('roadmap')} />;
       case 'assessments':
-        return (
-          <ProtectedRoute
-            allowed={!user || user.role === 'job_seeker'}
-            redirectTo="home"
-            onRedirect={setActiveTab}
-          >
-            <SkillAssessmentsPage />
-          </ProtectedRoute>
-        );
+        return <SkillAssessmentsPage />;
       case 'roadmap':
-        return (
-          <ProtectedRoute
-            allowed={!!user && user.role === 'job_seeker'}
-            redirectTo={!user ? 'login' : 'home'}
-            onRedirect={setActiveTab}
-          >
-            <RoadmapPage onNavigateTab={setActiveTab} />
-          </ProtectedRoute>
-        );
+        if (!user) {
+          handleTabChange('login');
+          return null;
+        }
+        return <RoadmapPage onNavigateTab={handleTabChange} />;
       case 'interview':
-        return (
-          <ProtectedRoute
-            allowed={!!user && user.role === 'job_seeker'}
-            redirectTo={!user ? 'login' : 'home'}
-            onRedirect={setActiveTab}
-          >
-            <MockInterviewPage />
-          </ProtectedRoute>
-        );
+        if (!user) {
+          handleTabChange('login');
+          return null;
+        }
+        return <MockInterviewPage />;
       case 'portfolio':
-        return (
-          <ProtectedRoute
-            allowed={!!user && user.role === 'job_seeker'}
-            redirectTo={!user ? 'login' : 'home'}
-            onRedirect={setActiveTab}
-          >
-            <PortfolioPage />
-          </ProtectedRoute>
-        );
+        if (!user) {
+          handleTabChange('login');
+          return null;
+        }
+        return <PortfolioPage />;
       case 'candidate-dashboard':
-        return (
-          <ProtectedRoute
-            allowed={!!user && user.role === 'job_seeker'}
-            redirectTo={!user ? 'login' : 'home'}
-            onRedirect={setActiveTab}
-          >
-            <CandidateDashboard onNavigateTab={setActiveTab} />
-          </ProtectedRoute>
-        );
-      case 'employer':
-        return (
-          <ProtectedRoute
-            allowed={!!user && (user.role === 'employer' || user.role === 'admin')}
-            redirectTo={!user ? 'login' : 'home'}
-            onRedirect={setActiveTab}
-          >
-            <EmployerDashboard />
-          </ProtectedRoute>
-        );
-      case 'admin':
-        return (
-          <ProtectedRoute
-            allowed={!!user && user.role === 'admin'}
-            redirectTo={!user ? 'login' : 'home'}
-            onRedirect={setActiveTab}
-          >
-            <AdminDashboard />
-          </ProtectedRoute>
-        );
+        if (!user) {
+          handleTabChange('login');
+          return null;
+        }
+        if (user.role === 'employer') {
+          navigate('/recruiter/dashboard');
+          return null;
+        }
+        return <CandidateDashboard onNavigateTab={handleTabChange} />;
       case 'verify':
         return (
           <PublicBadgeVerifyPage
-            initialBadgeCode={verifyBadgeCode || 'SKB-REACT-8921'}
-            onNavigateHome={() => setActiveTab('home')}
+            initialBadgeCode={params?.badgeCode || 'SKB-REACT-8921'}
+            onNavigateHome={() => handleTabChange('home')}
           />
         );
       case 'login':
-        return (
-          <ProtectedRoute
-            allowed={!user}
-            redirectTo="home"
-            onRedirect={setActiveTab}
-          >
-            <LoginPage onNavigateTab={setActiveTab} />
-          </ProtectedRoute>
-        );
+        return <LoginPage onNavigateTab={handleTabChange} />;
       case 'register':
-        return (
-          <ProtectedRoute
-            allowed={!user}
-            redirectTo="home"
-            onRedirect={setActiveTab}
-          >
-            <RegisterPage onNavigateTab={setActiveTab} />
-          </ProtectedRoute>
-        );
+        return <RegisterPage onNavigateTab={handleTabChange} />;
       default:
-        return <LandingPage onNavigateTab={setActiveTab} />;
+        return <LandingPage onNavigateTab={handleTabChange} />;
     }
   };
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col justify-between selection:bg-blue-100 selection:text-[#0B5CFF] font-sans antialiased">
       <div>
-        <Navbar activeTab={activeTab} setActiveTab={setActiveTab} />
+        <Navbar activeTab={activeTab} setActiveTab={handleTabChange} />
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16">
-          {renderContent()}
+          {renderCandidateContent()}
         </main>
       </div>
       <Footer />
@@ -189,7 +303,9 @@ export default function App() {
   return (
     <AuthProvider>
       <LanguageProvider>
-        <MainApp />
+        <RouterProvider>
+          <MainRouterApp />
+        </RouterProvider>
       </LanguageProvider>
     </AuthProvider>
   );

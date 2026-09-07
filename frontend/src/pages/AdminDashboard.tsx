@@ -37,8 +37,9 @@ export const AdminDashboard: React.FC = () => {
       ]);
 
       if (analyticsRes.data.success) {
-        setStats(analyticsRes.data.stats);
-        setMismatchData(analyticsRes.data.skillMismatchComparison);
+        const anyData = analyticsRes.data as any;
+        setStats(anyData.stats || anyData.user_analytics);
+        setMismatchData(anyData.skillMismatchComparison || anyData.skill_analytics || []);
       }
       if (taxRes.data.success) setTaxonomy(taxRes.data.skills);
       if (auditRes.data.success) setAuditLogs(auditRes.data.logs);

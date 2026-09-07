@@ -6,13 +6,13 @@ interface AuthContextType {
   user: User | null;
   token: string | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  loginBiometric: (email: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<User | null>;
+  loginBiometric: (email: string) => Promise<User | null>;
   registerBiometric: () => Promise<string>;
-  register: (data: any) => Promise<void>;
+  register: (data: any) => Promise<User | null>;
   logout: () => void;
   refreshUser: () => Promise<void>;
-  switchDemoUser: (demoEmail: string) => Promise<void>;
+  switchDemoUser: (demoEmail: string) => Promise<User | null>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -47,22 +47,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     refreshUser();
   }, []);
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string): Promise<User | null> => {
     const res = await authAPI.login(email, password);
     if (res.data.success && res.data.token) {
       localStorage.setItem('skillbridge_token', res.data.token);
       setToken(res.data.token);
-      await refreshUser();
+      setUser(res.data.user);
+      return res.data.user;
     }
+    return null;
   };
 
-  const loginBiometric = async (email: string) => {
+  const loginBiometric = async (email: string): Promise<User | null> => {
     const res = await authAPI.loginBiometric(email);
     if (res.data.success && res.data.token) {
       localStorage.setItem('skillbridge_token', res.data.token);
       setToken(res.data.token);
-      await refreshUser();
+      setUser(res.data.user);
+      return res.data.user;
     }
+    return null;
   };
 
   const registerBiometric = async (): Promise<string> => {
@@ -74,13 +78,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     throw new Error(res.data.message || 'Biometric registration failed');
   };
 
-  const register = async (data: any) => {
+  const register = async (data: any): Promise<User | null> => {
     const res = await authAPI.register(data);
     if (res.data.success && res.data.token) {
       localStorage.setItem('skillbridge_token', res.data.token);
       setToken(res.data.token);
-      await refreshUser();
+      setUser(res.data.user);
+      return res.data.user;
     }
+    return null;
   };
 
   const logout = () => {
@@ -89,13 +95,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null);
   };
 
-  const switchDemoUser = async (demoEmail: string) => {
+  const switchDemoUser = async (demoEmail: string): Promise<User | null> => {
     setLoading(true);
     try {
       const password = demoEmail.includes('admin') ? 'admin123' : 'password123';
-      await login(demoEmail, password);
+      return await login(demoEmail, password);
     } catch (e) {
       console.error('Failed to switch demo user', e);
+      return null;
     } finally {
       setLoading(false);
     }

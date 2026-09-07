@@ -1,12 +1,16 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext.js';
 import { useLanguage } from '../context/LanguageContext.js';
+import { useRouter } from '../context/RouterContext.js';
 import {
   Lock,
   Mail,
   Fingerprint,
   ArrowRight,
-  AlertCircle
+  AlertCircle,
+  Briefcase,
+  User,
+  ShieldCheck
 } from 'lucide-react';
 
 interface LoginPageProps {
@@ -15,19 +19,32 @@ interface LoginPageProps {
 
 export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateTab }) => {
   const { login, loginBiometric } = useAuth();
+  const { navigate } = useRouter();
   const { t } = useLanguage();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const redirectByRole = (user: any) => {
+    if (!user) return;
+    if (user.role === 'employer') {
+      navigate('/recruiter/dashboard');
+    } else if (user.role === 'admin') {
+      navigate('/admin/dashboard');
+    } else {
+      onNavigateTab('candidate-dashboard');
+      navigate('/candidate-dashboard');
+    }
+  };
+
   const handleStandardLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setLoading(true);
     try {
-      await login(email, password);
-      onNavigateTab('jobs');
+      const loggedUser = await login(email, password);
+      redirectByRole(loggedUser);
     } catch (err: any) {
       setError(err.response?.data?.message || 'Invalid email or password.');
     } finally {
@@ -39,13 +56,18 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateTab }) => {
     setError(null);
     setLoading(true);
     try {
-      await loginBiometric(email);
-      onNavigateTab('jobs');
+      const loggedUser = await loginBiometric(email);
+      redirectByRole(loggedUser);
     } catch (err: any) {
       setError(err.response?.data?.message || 'Biometric authentication failed. Ensure biometrics are enabled on your profile.');
     } finally {
       setLoading(false);
     }
+  };
+
+  const fillDemo = (demoEmail: string, demoPass: string) => {
+    setEmail(demoEmail);
+    setPassword(demoPass);
   };
 
   return (
@@ -132,6 +154,35 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateTab }) => {
               Sign Up here
             </button>
           </p>
+
+          <div className="pt-3 border-t border-slate-100">
+            <p className="text-[10px] uppercase font-bold tracking-wider text-slate-400 mb-2">
+              Quick Demo Accounts
+            </p>
+            <div className="grid grid-cols-3 gap-1.5 text-[11px]">
+              <button
+                type="button"
+                onClick={() => fillDemo('arjun@example.com', 'password123')}
+                className="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#0B5CFF] font-semibold border border-blue-200 transition text-center"
+              >
+                Candidate
+              </button>
+              <button
+                type="button"
+                onClick={() => fillDemo('recruiter@techcorp.io', 'password123')}
+                className="p-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold border border-indigo-200 transition text-center"
+              >
+                Recruiter
+              </button>
+              <button
+                type="button"
+                onClick={() => fillDemo('admin@skillbridge.org', 'admin123')}
+                className="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold border border-emerald-200 transition text-center"
+              >
+                Admin
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

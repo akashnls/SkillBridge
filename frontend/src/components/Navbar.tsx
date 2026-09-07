@@ -145,31 +145,29 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
               </>
             )}
 
-            {user && (user.role === 'employer' || user.role === 'admin') && (
+            {user && user.role === 'job_seeker' && (
               <button
-                onClick={() => setActiveTab('employer')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                  activeTab === 'employer'
-                    ? 'bg-purple-50 text-purple-700 font-semibold border border-purple-200 shadow-xs'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
+                onClick={() => {
+                  window.history.pushState(null, '', '/candidate/dashboard');
+                  window.dispatchEvent(new PopStateEvent('popstate'));
+                }}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all bg-teal-50 text-teal-700 border border-teal-200 shadow-xs hover:bg-teal-100 cursor-pointer"
               >
-                <LayoutDashboard className="w-4 h-4 text-purple-600" />
-                <span>{t('nav_employer_dashboard')}</span>
+                <LayoutDashboard className="w-4 h-4 text-teal-600" />
+                <span>Candidate Portal</span>
               </button>
             )}
 
-            {user && user.role === 'admin' && (
+            {user && (user.role === 'employer' || user.role === 'admin') && (
               <button
-                onClick={() => setActiveTab('admin')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                  activeTab === 'admin'
-                    ? 'bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200 shadow-xs'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
+                onClick={() => {
+                  window.history.pushState(null, '', '/recruiter/dashboard');
+                  setActiveTab('employer');
+                }}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all bg-indigo-50 text-indigo-700 border border-indigo-200 shadow-xs hover:bg-indigo-100"
               >
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                <span>{t('nav_admin')}</span>
+                <LayoutDashboard className="w-4 h-4 text-indigo-600" />
+                <span>Recruiter Workspace</span>
               </button>
             )}
           </nav>
@@ -267,13 +265,42 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
                       {user.role === 'job_seeker' && (
                         <button
                           onClick={() => {
-                            setActiveTab('candidate-dashboard');
+                            window.history.pushState(null, '', '/candidate/dashboard');
+                            window.dispatchEvent(new PopStateEvent('popstate'));
                             setUserMenuOpen(false);
                           }}
-                          className="w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                          className="w-full text-left px-4 py-2 text-xs text-teal-700 hover:bg-teal-50 flex items-center gap-2 font-medium cursor-pointer"
                         >
-                          <User className="w-4 h-4 text-slate-500" />
-                          <span>Candidate Dashboard</span>
+                          <LayoutDashboard className="w-4 h-4 text-teal-600" />
+                          <span>Candidate Portal</span>
+                        </button>
+                      )}
+
+                      {(user.role === 'employer' || user.role === 'admin') && (
+                        <button
+                          onClick={() => {
+                            window.history.pushState(null, '', '/recruiter/dashboard');
+                            setActiveTab('employer');
+                            setUserMenuOpen(false);
+                          }}
+                          className="w-full text-left px-4 py-2 text-xs text-indigo-700 hover:bg-indigo-50 flex items-center gap-2 font-medium"
+                        >
+                          <LayoutDashboard className="w-4 h-4 text-indigo-600" />
+                          <span>Recruiter Workspace</span>
+                        </button>
+                      )}
+
+                      {user.role === 'admin' && (
+                        <button
+                          onClick={() => {
+                            window.history.pushState(null, '', '/admin/dashboard');
+                            setActiveTab('admin');
+                            setUserMenuOpen(false);
+                          }}
+                          className="w-full text-left px-4 py-2 text-xs text-emerald-700 hover:bg-emerald-50 flex items-center gap-2 font-medium"
+                        >
+                          <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                          <span>Admin Console</span>
                         </button>
                       )}
 

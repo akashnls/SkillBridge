@@ -200,3 +200,165 @@ export function computeJobFitScore(userId: string, jobId: string): FitScoreExpla
     practical_portfolio_bonus: practicalPortfolioBonus
   };
 }
+
+export interface DeterministicMatchResult {
+  overall_percentage: number;
+  skill_match_percentage: number;
+  breakdown: {
+    required_skills: { score: number; max: number; matched: string[]; missing: string[] };
+    preferred_skills: { score: number; max: number; matched: string[]; missing: string[] };
+    experience: { score: number; max: number; candidate_years: number; expected: string };
+    education: { score: number; max: number; candidate_edu: string; expected: string };
+    location_preference: { score: number; max: number; match_detail: string };
+  };
+  matched_skills: string[];
+  missing_skills: string[];
+  verified_skills: string[];
+}
+
+export function computeDeterministicMatch(userId: string, jobId: string): DeterministicMatchResult {
+  const profile = db.prepare('SELECT * FROM profiles WHERE user_id = ?').get(userId) as any;
+  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(userId) as any;
+  const badges = db.prepare("SELECT * FROM badges WHERE user_id = ? AND status = 'active'").all(userId) as any[];
+  const candidateSkillsRows = db.prepare('SELECT skill_name FROM candidate_skills WHERE user_id = ?').all(userId) as any[];
+  const job = db.prepare('SELECT * FROM jobs WHERE id = ?').get(jobId) as any;
+
+  if (!job) {
+    throw new Error('Job not found');
+  }
+
+  // 1. Gather all candidate skills
+  const claimedSkills: string[] = profile?.skills ? JSON.parse(profile.skills) : [];
+  const verifiedBadgeSkillNames = badges.map(b => b.skill_name.trim());
+  const skillSet = new Set<string>();
+  claimedSkills.forEach(s => skillSet.add(s.trim().toLowerCase()));
+  candidateSkillsRows.forEach(r => skillSet.add(r.skill_name.trim().toLowerCase()));
+  verifiedBadgeSkillNames.forEach(s => skillSet.add(s.toLowerCase()));
+
+  // 2. Parse Job Requirements
+  const rawReq: any[] = JSON.parse(job.required_skills || '[]');
+  const reqSkills: string[] = rawReq.map(r => typeof r === 'string' ? r : r.skill).filter(Boolean);
+  const rawPref: string[] = JSON.parse(job.preferred_skills || '[]');
+  const prefSkills: string[] = Array.isArray(rawPref) ? rawPref.filter(Boolean) : [];
+
+  // Required Skills Match (50%)
+  const matchedRequired: string[] = [];
+  const missingRequired: string[] = [];
+  reqSkills.forEach(req => {
+    const lower = req.trim().toLowerCase();
+    const hasMatch = Array.from(skillSet).some(s => s === lower || s.includes(lower) || lower.includes(s));
+    if (hasMatch) {
+      matchedRequired.push(req);
+    } else {
+      missingRequired.push(req);
+    }
+  });
+
+  const reqScore = reqSkills.length > 0 ? Math.round((matchedRequired.length / reqSkills.length) * 50 * 10) / 10 : 50;
+
+  // Preferred Skills Match (20%)
+  const matchedPreferred: string[] = [];
+  const missingPreferred: string[] = [];
+  prefSkills.forEach(pref => {
+    const lower = pref.trim().toLowerCase();
+    const hasMatch = Array.from(skillSet).some(s => s === lower || s.includes(lower) || lower.includes(s));
+    if (hasMatch) {
+      matchedPreferred.push(pref);
+    } else {
+      missingPreferred.push(pref);
+    }
+  });
+
+  const prefScore = prefSkills.length > 0 ? Math.round((matchedPreferred.length / prefSkills.length) * 20 * 10) / 10 : 20;
+
+  // Experience Match (15%)
+  const expYears = Number(profile?.experience_years || 0);
+  let expectedExpYears = 1;
+  const expLvl = (job.experience_level || '').toLowerCase();
+  if (expLvl.includes('entry') || expLvl.includes('0-1')) expectedExpYears = 0;
+  else if (expLvl.includes('junior') || expLvl.includes('1-2') || expLvl.includes('1-3')) expectedExpYears = 1.5;
+  else if (expLvl.includes('mid') || expLvl.includes('3-5')) expectedExpYears = 3;
+  else if (expLvl.includes('senior') || expLvl.includes('5+')) expectedExpYears = 5;
+
+  let expScore = 15;
+  if (expectedExpYears > 0) {
+    if (expYears >= expectedExpYears) {
+      expScore = 15;
+    } else {
+      expScore = Math.max(5, Math.round((expYears / expectedExpYears) * 15 * 10) / 10);
+    }
+  }
+
+  // Education Match (10%)
+  const candEdu = (profile?.education || '').toLowerCase();
+  const jobEduReq = (job.education_requirement || '').toLowerCase();
+  let eduScore = 10;
+  if (jobEduReq && !candEdu.includes('degree') && !candEdu.includes('b.') && !candEdu.includes('m.') && !candEdu.includes('bachelor')) {
+    eduScore = 7;
+  }
+
+  // Location / Work Preference Match (5%)
+  const candLoc = (profile?.location || profile?.preferred_location || '').toLowerCase();
+  const candPref = (profile?.work_preference || '').toLowerCase();
+  const jobLoc = (job.location || '').toLowerCase();
+  const jobWorkMode = (job.work_mode || 'hybrid').toLowerCase();
+
+  let locScore = 5;
+  const isRemoteFriendly = jobWorkMode.includes('remote') || jobLoc.includes('remote');
+  const locationMatch = candLoc && jobLoc && (candLoc.includes(jobLoc) || jobLoc.includes(candLoc));
+  const workModeMatch = candPref ? candPref.includes(jobWorkMode) : true;
+
+  if (isRemoteFriendly) {
+    locScore = 5;
+  } else if (locationMatch && workModeMatch) {
+    locScore = 5;
+  } else if (locationMatch || workModeMatch) {
+    locScore = 3.5;
+  } else {
+    locScore = 2.5;
+  }
+
+  const overall = Math.min(100, Math.round((reqScore + prefScore + expScore + eduScore + locScore) * 10) / 10);
+  const totalSkillCount = reqSkills.length + prefSkills.length;
+  const totalMatchedSkills = matchedRequired.length + matchedPreferred.length;
+  const skillMatchPct = totalSkillCount > 0 ? Math.round((totalMatchedSkills / totalSkillCount) * 100) : 100;
+
+  return {
+    overall_percentage: overall,
+    skill_match_percentage: skillMatchPct,
+    breakdown: {
+      required_skills: {
+        score: reqScore,
+        max: 50,
+        matched: matchedRequired,
+        missing: missingRequired
+      },
+      preferred_skills: {
+        score: prefScore,
+        max: 20,
+        matched: matchedPreferred,
+        missing: missingPreferred
+      },
+      experience: {
+        score: expScore,
+        max: 15,
+        candidate_years: expYears,
+        expected: job.experience_level || 'Not specified'
+      },
+      education: {
+        score: eduScore,
+        max: 10,
+        candidate_edu: profile?.education || 'Standard qualifications',
+        expected: job.education_requirement || 'Any technical background'
+      },
+      location_preference: {
+        score: locScore,
+        max: 5,
+        match_detail: isRemoteFriendly ? 'Remote position compatible' : locationMatch ? 'Location match' : 'Relocation / Remote discussion needed'
+      }
+    },
+    matched_skills: [...matchedRequired, ...matchedPreferred],
+    missing_skills: [...missingRequired, ...missingPreferred],
+    verified_skills: verifiedBadgeSkillNames.filter(v => [...matchedRequired, ...matchedPreferred].some(m => m.toLowerCase() === v.toLowerCase()))
+  };
+}

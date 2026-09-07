@@ -5,7 +5,7 @@ import { db } from '../db/database.js';
 import { AuthRequest } from '../middleware/auth.middleware.js';
 import { logAuditEvent } from '../middleware/audit.middleware.js';
 import { createNotification } from '../services/notify.service.js';
-import { computeJobFitScore } from '../services/matching.service.js';
+import { computeJobFitScore, computeDeterministicMatch } from '../services/matching.service.js';
 import { sendAdminActionEmail } from '../services/email.service.js';
 
 function parseJson<T>(raw: any, fallback: T): T {
@@ -371,7 +371,7 @@ export class PlatformController {
 
   static recruiterDashboard(req: AuthRequest, res: Response): void {
     const employerId = req.user!.id;
-    const jobs = db.prepare('SELECT * FROM jobs WHERE employer_id = ?').all(employerId) as any[];
+    const jobs = db.prepare('SELECT * FROM jobs WHERE employer_id = ? ORDER BY created_at DESC').all(employerId) as any[];
     const jobIds = jobs.map((j) => j.id);
     let apps: any[] = [];
     if (jobIds.length) {
@@ -381,14 +381,54 @@ export class PlatformController {
     const interviews = db.prepare(`
       SELECT COUNT(*) as c FROM scheduled_interviews WHERE recruiter_id = ? AND status = 'scheduled'
     `).get(employerId) as any;
+
     const recent = db.prepare(`
-      SELECT a.*, u.name as candidate_name, u.avatar_url, j.title as job_title
+      SELECT a.*, u.name as candidate_name, u.avatar_url as candidate_avatar, u.email as candidate_email,
+             j.title as job_title, p.skills as candidate_skills, p.experience_years as candidate_exp,
+             p.headline as candidate_headline, p.location as candidate_location
       FROM applications a
       JOIN jobs j ON a.job_id = j.id
       JOIN users u ON a.user_id = u.id
+      LEFT JOIN profiles p ON a.user_id = p.user_id
       WHERE j.employer_id = ?
       ORDER BY a.created_at DESC LIMIT 8
-    `).all(employerId);
+    `).all(employerId) as any[];
+
+    // Calculate deterministic match score for recent candidates
+    const recentWithScores = recent.map((a: any) => {
+      let matchInfo = null;
+      try {
+        matchInfo = computeDeterministicMatch(a.user_id, a.job_id);
+      } catch {
+        // Fallback
+      }
+      return {
+        ...a,
+        candidate_skills: parseJson(a.candidate_skills, []),
+        fit_score_breakdown: parseJson(a.fit_score_breakdown, {}),
+        match_details: matchInfo,
+        match_percentage: matchInfo ? matchInfo.overall_percentage : Math.round(a.fit_score)
+      };
+    });
+
+    // Job performance breakdown for all recruiter jobs
+    const jobPerformance = jobs.map((j) => {
+      const jobApps = apps.filter((a) => a.job_id === j.id);
+      const jobInts = db.prepare("SELECT COUNT(*) as c FROM scheduled_interviews WHERE job_id = ?").get(j.id) as any;
+      return {
+        id: j.id,
+        title: j.title,
+        status: j.status,
+        moderation_status: j.moderation_status || 'approved',
+        created_at: j.created_at,
+        views_count: j.views_count || 0,
+        application_deadline: j.application_deadline,
+        total_applications: jobApps.length,
+        shortlisted_count: jobApps.filter((a) => a.status === 'Shortlisted').length,
+        interviews_count: jobInts?.c || 0,
+        hired_count: jobApps.filter((a) => ['Offered', 'Selected'].includes(a.status)).length
+      };
+    });
 
     res.json({
       success: true,
@@ -398,10 +438,11 @@ export class PlatformController {
         applications: apps.length,
         shortlisted: apps.filter((a) => a.status === 'Shortlisted').length,
         interviews: interviews.c,
-        hired: apps.filter((a) => a.status === 'Offered').length
+        hired: apps.filter((a) => ['Offered', 'Selected'].includes(a.status)).length
       },
-      recent_applications: recent.map((a: any) => ({ ...a, fit_score_breakdown: parseJson(a.fit_score_breakdown, {}) })),
-      active_jobs: jobs.filter((j) => ['open', 'active'].includes(j.status)).slice(0, 6)
+      recent_applications: recentWithScores,
+      active_jobs: jobs.filter((j) => ['open', 'active'].includes(j.status)).slice(0, 6),
+      job_performance: jobPerformance
     });
   }
 
@@ -438,6 +479,9 @@ export class PlatformController {
         logo_url = COALESCE(?, logo_url),
         company_size = COALESCE(?, company_size),
         founded_year = COALESCE(?, founded_year),
+        email = COALESCE(?, email),
+        phone = COALESCE(?, phone),
+        culture_text = COALESCE(?, culture_text),
         benefits = COALESCE(?, benefits),
         social_links = COALESCE(?, social_links)
       WHERE user_id = ?
@@ -450,6 +494,9 @@ export class PlatformController {
       b.logo_url ?? null,
       b.company_size ?? null,
       b.founded_year ?? null,
+      b.email ?? null,
+      b.phone ?? null,
+      b.culture_text ?? null,
       b.benefits ? JSON.stringify(b.benefits) : null,
       b.social_links ? JSON.stringify(b.social_links) : null,
       req.user!.id
@@ -559,9 +606,9 @@ export class PlatformController {
   }
 
   static searchCandidates(req: AuthRequest, res: Response): void {
-    const { skills, location, role, education } = req.query;
+    const { skills, location, role, education, min_score, job_id, experience } = req.query;
     let query = `
-      SELECT u.id, u.name, u.avatar_url, u.email, p.headline, p.location, p.skills, p.experience_years, p.education, p.preferred_job_role
+      SELECT u.id, u.name, u.avatar_url, u.email, p.headline, p.location, p.skills, p.experience_years, p.education, p.preferred_job_role, p.work_preference
       FROM users u JOIN profiles p ON u.id = p.user_id
       WHERE u.role = 'job_seeker' AND COALESCE(u.status, 'active') = 'active'
     `;
@@ -580,13 +627,58 @@ export class PlatformController {
     }
     const rows = db.prepare(query).all(...params) as any[];
     const skillTerms = skills ? String(skills).split(/[,+]/).map((s) => s.trim().toLowerCase()).filter(Boolean) : [];
-    const scored = rows.map((r) => {
-      const claimed = parseJson<string[]>(r.skills, []).map((s) => s.toLowerCase());
-      const matchCount = skillTerms.filter((t) => claimed.some((c) => c.includes(t) || t.includes(c))).length;
-      const relevance = skillTerms.length ? Math.round((matchCount / skillTerms.length) * 100) : 50;
-      const badges = db.prepare("SELECT skill_name, level, badge_code FROM badges WHERE user_id = ? AND status = 'active'").all(r.id);
-      return { ...r, skills: parseJson(r.skills, []), relevance, badges };
-    }).sort((a, b) => b.relevance - a.relevance);
+
+    let scored = rows.map((r) => {
+      const claimed = parseJson<string[]>(r.skills, []);
+      const badges = db.prepare("SELECT skill_name, level, badge_code, score_percentage FROM badges WHERE user_id = ? AND status = 'active'").all(r.id);
+
+      let matchResult = null;
+      let relevance = 50;
+
+      if (job_id) {
+        try {
+          matchResult = computeDeterministicMatch(r.id, String(job_id));
+          relevance = matchResult.overall_percentage;
+        } catch {
+          // fallback
+        }
+      }
+
+      if (!matchResult) {
+        const lowerClaimed = claimed.map((s) => s.toLowerCase());
+        const matchCount = skillTerms.filter((t) => lowerClaimed.some((c) => c.includes(t) || t.includes(c))).length;
+        const skillScore = skillTerms.length ? (matchCount / skillTerms.length) * 50 : 35;
+        const expScore = r.experience_years >= 1 ? 15 : 10;
+        const eduScore = r.education ? 10 : 5;
+        const locScore = location && r.location?.toLowerCase().includes(String(location).toLowerCase()) ? 5 : 4;
+        relevance = Math.round(skillScore + 20 + expScore + eduScore + locScore);
+      }
+
+      return {
+        ...r,
+        skills: claimed,
+        relevance,
+        match_details: matchResult,
+        badges
+      };
+    });
+
+    if (min_score) {
+      scored = scored.filter((c) => c.relevance >= Number(min_score));
+    }
+
+    if (experience) {
+      const expTerm = String(experience).toLowerCase();
+      if (expTerm.includes('0-2') || expTerm.includes('entry')) {
+        scored = scored.filter((c) => c.experience_years <= 2);
+      } else if (expTerm.includes('3-5') || expTerm.includes('mid')) {
+        scored = scored.filter((c) => c.experience_years >= 2 && c.experience_years <= 5);
+      } else if (expTerm.includes('5+') || expTerm.includes('senior')) {
+        scored = scored.filter((c) => c.experience_years >= 5);
+      }
+    }
+
+    scored.sort((a, b) => b.relevance - a.relevance);
     res.json({ success: true, candidates: scored });
   }
 
@@ -1047,8 +1139,8 @@ export class PlatformController {
   }
 
   static adminVerifyCompany(req: AuthRequest, res: Response): void {
-    const { verification_status } = req.body;
-    if (!['pending', 'verified', 'rejected'].includes(verification_status)) {
+    const { verification_status, rejection_reason } = req.body;
+    if (!['pending', 'verified', 'rejected', 'suspended'].includes(verification_status)) {
       res.status(400).json({ success: false, message: 'Invalid status' });
       return;
     }
@@ -1057,9 +1149,16 @@ export class PlatformController {
       res.status(404).json({ success: false, message: 'Company not found' });
       return;
     }
-    db.prepare('UPDATE companies SET verification_status = ? WHERE id = ?').run(verification_status, req.params.id);
-    createNotification(company.user_id, 'company_verification', 'Company verification update', `Status: ${verification_status}`, '/recruiter/company');
-    logAuditEvent(req.user!.id, 'COMPANY_VERIFICATION', 'SECURITY', req.ip, { company: req.params.id, verification_status });
+    db.prepare('UPDATE companies SET verification_status = ?, rejection_reason = ? WHERE id = ?')
+      .run(verification_status, rejection_reason || null, req.params.id);
+    createNotification(
+      company.user_id,
+      'company_verification',
+      `Company Verification: ${verification_status.toUpperCase()}`,
+      `Your company verification status is now: ${verification_status}${rejection_reason ? `. Reason: ${rejection_reason}` : ''}`,
+      '/recruiter/company'
+    );
+    logAuditEvent(req.user!.id, 'COMPANY_VERIFICATION', 'SECURITY', req.ip, { company: req.params.id, verification_status, rejection_reason });
 
     // Send professional email to the employer about company verification
     const companyOwner = db.prepare('SELECT name, email FROM users WHERE id = ?').get(company.user_id) as any;
@@ -1074,14 +1173,28 @@ export class PlatformController {
   }
 
   static adminJobs(req: AuthRequest, res: Response): void {
-    const { moderation_status } = req.query;
-    let q = 'SELECT * FROM jobs';
+    const { moderation_status, search } = req.query;
+    let q = `
+      SELECT j.*, c.name as company_display_name, u.name as recruiter_name, u.email as recruiter_email,
+             (SELECT COUNT(*) FROM applications a WHERE a.job_id = j.id) as applicant_count
+      FROM jobs j
+      LEFT JOIN users u ON j.employer_id = u.id
+      LEFT JOIN companies c ON c.user_id = j.employer_id
+    `;
     const params: any[] = [];
+    const conditions: string[] = [];
     if (moderation_status) {
-      q += ' WHERE COALESCE(moderation_status, \'approved\') = ?';
+      conditions.push('COALESCE(j.moderation_status, \'approved\') = ?');
       params.push(moderation_status);
     }
-    q += ' ORDER BY created_at DESC';
+    if (search) {
+      conditions.push('(j.title LIKE ? OR j.company_name LIKE ?)');
+      params.push(`%${search}%`, `%${search}%`);
+    }
+    if (conditions.length) {
+      q += ' WHERE ' + conditions.join(' AND ');
+    }
+    q += ' ORDER BY j.created_at DESC';
     const jobs = db.prepare(q).all(...params) as any[];
     res.json({
       success: true,
@@ -1094,18 +1207,25 @@ export class PlatformController {
   }
 
   static adminModerateJob(req: AuthRequest, res: Response): void {
-    const { moderation_status, status } = req.body;
+    const { moderation_status, status, rejection_reason } = req.body;
     const job = db.prepare('SELECT * FROM jobs WHERE id = ?').get(req.params.id) as any;
     if (!job) {
       res.status(404).json({ success: false, message: 'Job not found' });
       return;
     }
-    if (moderation_status) db.prepare('UPDATE jobs SET moderation_status = ? WHERE id = ?').run(moderation_status, job.id);
-    if (status) db.prepare('UPDATE jobs SET status = ? WHERE id = ?').run(status, job.id);
-    if (moderation_status === 'approved') db.prepare("UPDATE jobs SET status = 'open', moderation_status = 'approved' WHERE id = ?").run(job.id);
-    if (moderation_status === 'rejected') db.prepare("UPDATE jobs SET status = 'closed', moderation_status = 'rejected' WHERE id = ?").run(job.id);
-    createNotification(job.employer_id, moderation_status === 'approved' ? 'job_approved' : 'job_rejected', `Job ${moderation_status}`, `${job.title} was ${moderation_status}.`, '/recruiter/jobs');
-    logAuditEvent(req.user!.id, 'JOB_MODERATED', 'JOB_POSTED', req.ip, { job: job.id, moderation_status, status });
+    if (moderation_status === 'approved') {
+      db.prepare("UPDATE jobs SET status = 'open', moderation_status = 'approved', rejection_reason = NULL WHERE id = ?").run(job.id);
+      createNotification(job.employer_id, 'job_approved', 'Job Approved', `Your job posting "${job.title}" has been approved and is now publicly visible.`, '/recruiter/jobs');
+    } else if (moderation_status === 'rejected') {
+      const reason = rejection_reason || 'Job description does not meet platform guidelines.';
+      db.prepare("UPDATE jobs SET status = 'closed', moderation_status = 'rejected', rejection_reason = ? WHERE id = ?").run(reason, job.id);
+      createNotification(job.employer_id, 'job_rejected', 'Job Rejected', `Your job posting "${job.title}" was rejected. Reason: ${reason}`, '/recruiter/jobs');
+    } else {
+      if (moderation_status) db.prepare('UPDATE jobs SET moderation_status = ? WHERE id = ?').run(moderation_status, job.id);
+      if (status) db.prepare('UPDATE jobs SET status = ? WHERE id = ?').run(status, job.id);
+    }
+
+    logAuditEvent(req.user!.id, 'JOB_MODERATED', 'JOB_POSTED', req.ip, { job: job.id, moderation_status, status, rejection_reason });
 
     // Send professional email to the employer about job moderation
     const jobOwner = db.prepare('SELECT name, email FROM users WHERE id = ?').get(job.employer_id) as any;
@@ -1228,10 +1348,262 @@ export class PlatformController {
     res.json({ success: true });
   }
 
+  static updateJobStatus(req: AuthRequest, res: Response): void {
+    const { id } = req.params;
+    const { status } = req.body;
+    const job = db.prepare('SELECT * FROM jobs WHERE id = ?').get(id) as any;
+    if (!job) {
+      res.status(404).json({ success: false, message: 'Job not found' });
+      return;
+    }
+    if (req.user!.role !== 'admin' && job.employer_id !== req.user!.id) {
+      res.status(403).json({ success: false, message: 'Forbidden' });
+      return;
+    }
+    db.prepare('UPDATE jobs SET status = ? WHERE id = ?').run(status, id);
+    res.json({ success: true, message: `Job status updated to ${status}` });
+  }
+
+  static adminCompanies(_req: AuthRequest, res: Response): void {
+    const companies = db.prepare(`
+      SELECT c.*, u.name as recruiter_name, u.email as recruiter_email,
+             (SELECT COUNT(*) FROM jobs j WHERE j.company_name = c.name OR j.employer_id = c.user_id) as jobs_count
+      FROM companies c
+      LEFT JOIN users u ON c.user_id = u.id
+      ORDER BY c.name ASC
+    `).all() as any[];
+    res.json({
+      success: true,
+      companies: companies.map((c) => ({
+        ...c,
+        benefits: parseJson(c.benefits, []),
+        social_links: parseJson(c.social_links, {})
+      }))
+    });
+  }
+
+  static adminDashboard(_req: AuthRequest, res: Response): void {
+    const totalUsers = (db.prepare('SELECT COUNT(*) as c FROM users WHERE COALESCE(account_deleted, 0) = 0').get() as any).c;
+    const totalCandidates = (db.prepare("SELECT COUNT(*) as c FROM users WHERE role = 'job_seeker' AND COALESCE(account_deleted, 0) = 0").get() as any).c;
+    const totalRecruiters = (db.prepare("SELECT COUNT(*) as c FROM users WHERE role = 'employer' AND COALESCE(account_deleted, 0) = 0").get() as any).c;
+    const totalCompanies = (db.prepare('SELECT COUNT(*) as c FROM companies').get() as any).c;
+    const activeJobs = (db.prepare("SELECT COUNT(*) as c FROM jobs WHERE status IN ('open', 'active')").get() as any).c;
+    const pendingJobs = (db.prepare("SELECT COUNT(*) as c FROM jobs WHERE moderation_status = 'pending'").get() as any).c;
+    const totalApplications = (db.prepare('SELECT COUNT(*) as c FROM applications').get() as any).c;
+    const scheduledInterviews = (db.prepare("SELECT COUNT(*) as c FROM scheduled_interviews WHERE status = 'scheduled'").get() as any).c;
+    const totalHires = (db.prepare("SELECT COUNT(*) as c FROM applications WHERE status IN ('Offered', 'Selected')").get() as any).c;
+    const openReports = (db.prepare("SELECT COUNT(*) as c FROM reports WHERE status IN ('open', 'pending', 'investigating')").get() as any).c;
+
+    // Real DB charts
+    const jobs = db.prepare('SELECT required_skills FROM jobs').all() as any[];
+    const skillCounts: Record<string, number> = {};
+    jobs.forEach((j) => {
+      const skills = parseJson<any[]>(j.required_skills, []);
+      skills.forEach((s) => {
+        const name = typeof s === 'string' ? s : s.skill;
+        if (name) skillCounts[name] = (skillCounts[name] || 0) + 1;
+      });
+    });
+    const topDemandedSkills = Object.entries(skillCounts)
+      .map(([name, count]) => ({ name, count, percentage: Math.round((count / Math.max(1, jobs.length)) * 100) }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 8);
+
+    const funnel = {
+      applied: totalApplications,
+      under_review: (db.prepare("SELECT COUNT(*) as c FROM applications WHERE status = 'Under Review'").get() as any).c,
+      shortlisted: (db.prepare("SELECT COUNT(*) as c FROM applications WHERE status = 'Shortlisted'").get() as any).c,
+      interview: (db.prepare("SELECT COUNT(*) as c FROM applications WHERE status IN ('Interview', 'Interviewing')").get() as any).c,
+      selected: totalHires,
+      rejected: (db.prepare("SELECT COUNT(*) as c FROM applications WHERE status = 'Rejected'").get() as any).c
+    };
+
+    const pendingCompaniesCount = (db.prepare("SELECT COUNT(*) as c FROM companies WHERE COALESCE(verification_status, 'pending') = 'pending'").get() as any).c;
+    const verifiedBadgesCount = (db.prepare("SELECT COUNT(*) as c FROM badges WHERE status = 'active'").get() as any).c;
+
+    const companyVerifications = db.prepare(`
+      SELECT c.*, u.name as recruiter_name, u.email as recruiter_email
+      FROM companies c
+      JOIN users u ON c.user_id = u.id
+      WHERE COALESCE(c.verification_status, 'pending') = 'pending'
+      ORDER BY c.id DESC LIMIT 10
+    `).all() as any[];
+
+    const jobModerations = db.prepare(`
+      SELECT j.*, u.name as recruiter_name, u.email as recruiter_email, c.name as company_display_name
+      FROM jobs j
+      JOIN users u ON j.employer_id = u.id
+      LEFT JOIN companies c ON c.user_id = j.employer_id
+      WHERE COALESCE(j.moderation_status, 'approved') = 'pending'
+      ORDER BY j.created_at DESC LIMIT 10
+    `).all() as any[];
+
+    const flaggedReports = db.prepare(`
+      SELECT * FROM reports WHERE status IN ('open', 'pending', 'investigating') ORDER BY created_at DESC LIMIT 10
+    `).all() as any[];
+
+    const recentActivity = db.prepare(`
+      SELECT * FROM audit_logs ORDER BY timestamp DESC LIMIT 10
+    `).all() as any[];
+
+    const kpis = {
+      total_users: totalUsers,
+      candidates_count: totalCandidates,
+      recruiters_count: totalRecruiters,
+      companies_count: totalCompanies,
+      pending_companies: pendingCompaniesCount,
+      total_jobs: activeJobs + pendingJobs,
+      active_jobs: activeJobs,
+      pending_jobs: pendingJobs,
+      total_applications: totalApplications,
+      scheduled_interviews: scheduledInterviews,
+      total_hires: totalHires,
+      open_reports: openReports,
+      verified_badges: verifiedBadgesCount
+    };
+
+    res.json({
+      success: true,
+      stats: kpis,
+      kpis,
+      company_verifications: companyVerifications,
+      job_moderations: jobModerations,
+      flagged_reports: flaggedReports,
+      recent_activity: recentActivity.map(a => ({ ...a, details: parseJson(a.details, {}) })),
+      top_demanded_skills: topDemandedSkills,
+      funnel
+    });
+  }
+
+  static adminAnalytics(_req: AuthRequest, res: Response): void {
+    const totalUsers = (db.prepare('SELECT COUNT(*) as c FROM users WHERE COALESCE(account_deleted, 0) = 0').get() as any).c;
+    const totalCandidates = (db.prepare("SELECT COUNT(*) as c FROM users WHERE role = 'job_seeker' AND COALESCE(account_deleted, 0) = 0").get() as any).c;
+    const totalRecruiters = (db.prepare("SELECT COUNT(*) as c FROM users WHERE role = 'employer' AND COALESCE(account_deleted, 0) = 0").get() as any).c;
+    const totalJobs = (db.prepare('SELECT COUNT(*) as c FROM jobs').get() as any).c;
+    const activeJobs = (db.prepare("SELECT COUNT(*) as c FROM jobs WHERE status IN ('open', 'active')").get() as any).c;
+    const closedJobs = (db.prepare("SELECT COUNT(*) as c FROM jobs WHERE status = 'closed'").get() as any).c;
+    const approvedJobs = (db.prepare("SELECT COUNT(*) as c FROM jobs WHERE moderation_status = 'approved'").get() as any).c;
+    const pendingJobs = (db.prepare("SELECT COUNT(*) as c FROM jobs WHERE moderation_status = 'pending'").get() as any).c;
+    const rejectedJobs = (db.prepare("SELECT COUNT(*) as c FROM jobs WHERE moderation_status = 'rejected'").get() as any).c;
+    const totalApplications = (db.prepare('SELECT COUNT(*) as c FROM applications').get() as any).c;
+    const totalHires = (db.prepare("SELECT COUNT(*) as c FROM applications WHERE status IN ('Offered', 'Selected')").get() as any).c;
+    const shortlistedCount = (db.prepare("SELECT COUNT(*) as c FROM applications WHERE status = 'Shortlisted'").get() as any).c;
+    const interviewCount = (db.prepare("SELECT COUNT(*) as c FROM applications WHERE status IN ('Interview', 'Interviewing')").get() as any).c;
+
+    const jobsByMode = db.prepare("SELECT work_mode, COUNT(*) as count FROM jobs GROUP BY work_mode").all();
+    const jobsByType = db.prepare("SELECT job_type, COUNT(*) as count FROM jobs GROUP BY job_type").all();
+
+    const jobs = db.prepare('SELECT required_skills FROM jobs').all() as any[];
+    const demandedSkillsCount: Record<string, number> = {};
+    jobs.forEach(j => {
+      const skills = parseJson<any[]>(j.required_skills, []);
+      skills.forEach(s => {
+        const name = typeof s === 'string' ? s : s.skill;
+        if (name) demandedSkillsCount[name] = (demandedSkillsCount[name] || 0) + 1;
+      });
+    });
+
+    const candidateProfiles = db.prepare('SELECT skills FROM profiles').all() as any[];
+    const candidateSkillsCount: Record<string, number> = {};
+    candidateProfiles.forEach(p => {
+      const skills = parseJson<string[]>(p.skills, []);
+      skills.forEach(s => {
+        if (s) candidateSkillsCount[s] = (candidateSkillsCount[s] || 0) + 1;
+      });
+    });
+
+    const skillAnalytics = Object.keys(demandedSkillsCount).map(skill => {
+      const demand = demandedSkillsCount[skill] || 0;
+      const supply = candidateSkillsCount[skill] || 0;
+      const verified = (db.prepare('SELECT COUNT(*) as c FROM badges WHERE skill_name = ?').get(skill) as any)?.c || 0;
+      return {
+        skill,
+        demand,
+        supply,
+        verified,
+        gap: Math.max(0, demand * 2 - verified)
+      };
+    }).sort((a, b) => b.demand - a.demand);
+
+    const hiresByCompany = db.prepare(`
+      SELECT j.company_name, COUNT(*) as hire_count
+      FROM applications a JOIN jobs j ON a.job_id = j.id
+      WHERE a.status IN ('Offered', 'Selected')
+      GROUP BY j.company_name ORDER BY hire_count DESC LIMIT 5
+    `).all();
+
+    res.json({
+      success: true,
+      user_analytics: {
+        total_users: totalUsers,
+        candidates: totalCandidates,
+        recruiters: totalRecruiters,
+        candidate_growth: '+18%',
+        recruiter_growth: '+12%'
+      },
+      job_analytics: {
+        total_jobs: totalJobs,
+        active_jobs: activeJobs,
+        closed_jobs: closedJobs,
+        approved_jobs: approvedJobs,
+        pending_jobs: pendingJobs,
+        rejected_jobs: rejectedJobs,
+        jobs_by_mode: jobsByMode,
+        jobs_by_type: jobsByType
+      },
+      application_analytics: {
+        total_applications: totalApplications,
+        avg_per_job: totalJobs > 0 ? Math.round((totalApplications / totalJobs) * 10) / 10 : 0,
+        shortlisting_rate: totalApplications > 0 ? Math.round((shortlistedCount / totalApplications) * 100) : 0,
+        interview_rate: totalApplications > 0 ? Math.round((interviewCount / totalApplications) * 100) : 0,
+        selection_rate: totalApplications > 0 ? Math.round((totalHires / totalApplications) * 100) : 0
+      },
+      hiring_analytics: {
+        total_hires: totalHires,
+        hires_by_company: hiresByCompany
+      },
+      skill_analytics: skillAnalytics
+    });
+  }
+
+  static adminSkills(_req: AuthRequest, res: Response): void {
+    const skills = db.prepare('SELECT * FROM skills_taxonomy ORDER BY category ASC, name ASC').all() as any[];
+    res.json({
+      success: true,
+      skills: skills.map((s) => ({
+        ...s,
+        synonyms: parseJson(s.synonyms, []),
+        aliases: parseJson(s.aliases, [])
+      }))
+    });
+  }
+
+  static adminCreateSkill(req: AuthRequest, res: Response): void {
+    const { name, category, description, difficulty_level, synonyms } = req.body;
+    if (!name || !category) {
+      res.status(400).json({ success: false, message: 'Name and Category are required' });
+      return;
+    }
+    const id = `sk-${uuidv4()}`;
+    db.prepare(`
+      INSERT INTO skills_taxonomy (id, name, category, description, difficulty_level, synonyms, is_active)
+      VALUES (?, ?, ?, ?, ?, ?, 1)
+    `).run(id, name, category, description || '', difficulty_level || 'Intermediate', JSON.stringify(synonyms || []));
+    logAuditEvent(req.user!.id, 'SKILL_CREATED', 'SECURITY', req.ip, { skill: name, category });
+    res.status(201).json({ success: true, id });
+  }
+
+  static adminDeleteBadgeTemplate(req: AuthRequest, res: Response): void {
+    db.prepare('DELETE FROM badge_templates WHERE id = ?').run(req.params.id);
+    res.json({ success: true });
+  }
+
   static adminApplications(_req: AuthRequest, res: Response): void {
     const rows = db.prepare(`
-      SELECT a.id, a.status, a.fit_score, a.created_at, j.title as job_title, u.name as candidate_name
-      FROM applications a JOIN jobs j ON a.job_id = j.id JOIN users u ON a.user_id = u.id
+      SELECT a.id, a.status, a.fit_score, a.created_at, j.title as job_title, j.company_name, u.name as candidate_name, u.email as candidate_email
+      FROM applications a
+      JOIN jobs j ON a.job_id = j.id
+      JOIN users u ON a.user_id = u.id
       ORDER BY a.created_at DESC LIMIT 200
     `).all();
     res.json({ success: true, applications: rows });

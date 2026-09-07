@@ -217,6 +217,10 @@ export function migrateSchema() {
   addColumn('companies', 'social_links', "TEXT DEFAULT '{}'");
   addColumn('companies', 'verification_status', "TEXT DEFAULT 'pending'");
   addColumn('companies', 'status', "TEXT DEFAULT 'active'");
+  addColumn('companies', 'email', 'TEXT');
+  addColumn('companies', 'phone', 'TEXT');
+  addColumn('companies', 'culture_text', 'TEXT');
+  addColumn('companies', 'rejection_reason', 'TEXT');
 
   addColumn('jobs', 'work_mode', "TEXT DEFAULT 'Hybrid'");
   addColumn('jobs', 'education_requirement', 'TEXT');
@@ -225,11 +229,15 @@ export function migrateSchema() {
   addColumn('jobs', 'responsibilities', 'TEXT');
   addColumn('jobs', 'benefits_text', 'TEXT');
   addColumn('jobs', 'moderation_status', "TEXT DEFAULT 'approved'");
+  addColumn('jobs', 'rejection_reason', 'TEXT');
   addColumn('jobs', 'views_count', 'INTEGER DEFAULT 0');
   addColumn('jobs', 'company_id', 'TEXT');
 
   addColumn('applications', 'additional_info', 'TEXT');
   addColumn('applications', 'resume_id', 'TEXT');
+
+  addColumn('scheduled_interviews', 'location', 'TEXT');
+  addColumn('reports', 'admin_note', 'TEXT');
 
   addColumn('portfolios', 'role_on_project', 'TEXT');
   addColumn('portfolios', 'duration', 'TEXT');
@@ -238,6 +246,19 @@ export function migrateSchema() {
 
   addColumn('skills_taxonomy', 'aliases', "TEXT DEFAULT '[]'");
   addColumn('skills_taxonomy', 'is_active', 'INTEGER DEFAULT 1');
+
+  // Enhanced mock_interviews columns
+  addColumn('mock_interviews', 'job_id', 'TEXT');
+  addColumn('mock_interviews', 'interview_type', "TEXT DEFAULT 'Technical'");
+  addColumn('mock_interviews', 'status', "TEXT DEFAULT 'completed'");
+  addColumn('mock_interviews', 'completed_at', 'TEXT');
+  addColumn('mock_interviews', 'recommendations', "TEXT DEFAULT '[]'");
+  addColumn('mock_interviews', 'duration_minutes', 'INTEGER DEFAULT 20');
+  addColumn('mock_interviews', 'category_scores', "TEXT DEFAULT '{}'");
+
+  // Profiles: soft_skills and internships
+  addColumn('profiles', 'soft_skills', "TEXT DEFAULT '[]'");
+  addColumn('profiles', 'internships', "TEXT DEFAULT '[]'");
 
   db.exec(`
     CREATE TABLE IF NOT EXISTS candidate_skills (
@@ -379,9 +400,25 @@ export function migrateSchema() {
       is_active INTEGER DEFAULT 1
     );
 
-    CREATE TABLE IF NOT EXISTS platform_settings (
-      key TEXT PRIMARY KEY,
-      value TEXT NOT NULL
+    CREATE TABLE IF NOT EXISTS interview_prep_progress (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      question_id TEXT NOT NULL,
+      category TEXT NOT NULL,
+      is_completed INTEGER DEFAULT 0,
+      notes TEXT,
+      updated_at TEXT NOT NULL,
+      UNIQUE(user_id, question_id),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS candidate_settings (
+      user_id TEXT PRIMARY KEY,
+      job_preferences TEXT DEFAULT '{}',
+      notification_preferences TEXT DEFAULT '{}',
+      privacy_preferences TEXT DEFAULT '{}',
+      updated_at TEXT NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
   `);
 
