@@ -77,19 +77,19 @@ export const AdminUsersView: React.FC = () => {
     switch (role) {
       case 'admin':
         return (
-          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#3d6b35]/10 text-[#3d6b35] border border-[#3d6b35]/20">
             Platform Admin
           </span>
         );
       case 'employer':
         return (
-          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#4a5e2f]/10 text-[#4a5e2f] border border-[#4a5e2f]/20">
             Enterprise Recruiter
           </span>
         );
       default:
         return (
-          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/10 text-blue-400 border border-blue-500/20">
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#c8d5a8]/10 text-[#4a5e2f] border border-[#4a5e2f]/20">
             Job Seeker
           </span>
         );
@@ -99,25 +99,25 @@ export const AdminUsersView: React.FC = () => {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       <div>
-        <h1 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
+        <h1 className="text-2xl md:text-3xl font-extrabold text-[#f0ebe0] tracking-tight">
           User Directory & RBAC Governance
         </h1>
-        <p className="text-slate-400 text-xs md:text-sm mt-1">
+        <p className="text-[#9a8e7a] text-xs md:text-sm mt-1">
           Inspect, manage permissions, suspend bad actors, and audit accounts across all platform roles.
         </p>
       </div>
 
       {/* Filter Bar */}
-      <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-4">
+      <div className="bg-[#f5f0e8]/80 border border-[#4a4636] rounded-2xl p-4 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="relative">
-            <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-3" />
+            <Search className="w-4 h-4 text-[#9a8e7a] absolute left-3.5 top-3" />
             <input
               type="text"
               placeholder="Search user name or email..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#f5f0e8] border border-[#4a4636] text-xs text-[#2c2a1e] placeholder-[#9a8e7a] focus:outline-none focus:ring-2 focus:ring-[#3d6b35]"
             />
           </div>
 
@@ -125,7 +125,7 @@ export const AdminUsersView: React.FC = () => {
             <select
               value={roleFilter}
               onChange={e => setRoleFilter(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300 focus:ring-2 focus:ring-emerald-500"
+              className="w-full px-3 py-2 rounded-xl bg-[#f5f0e8] border border-[#4a4636] text-xs text-[#b5aa96] focus:ring-2 focus:ring-[#3d6b35]"
             >
               <option value="all">All Roles ({users.length})</option>
               <option value="job_seeker">Job Seekers (Candidates)</option>
@@ -138,7 +138,7 @@ export const AdminUsersView: React.FC = () => {
             <select
               value={statusFilter}
               onChange={e => setStatusFilter(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300 focus:ring-2 focus:ring-emerald-500"
+              className="w-full px-3 py-2 rounded-xl bg-[#f5f0e8] border border-[#4a4636] text-xs text-[#b5aa96] focus:ring-2 focus:ring-[#3d6b35]"
             >
               <option value="all">All Account Statuses</option>
               <option value="active">Active Only</option>
@@ -151,18 +151,18 @@ export const AdminUsersView: React.FC = () => {
       {/* Users Table */}
       {loading ? (
         <div className="p-12 flex items-center justify-center">
-          <div className="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+          <div className="w-8 h-8 border-4 border-[#3d6b35] border-t-transparent rounded-full animate-spin"></div>
         </div>
       ) : filteredUsers.length === 0 ? (
-        <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-12 text-center text-slate-400 space-y-2">
-          <Users className="w-8 h-8 mx-auto text-slate-600" />
-          <p className="text-sm font-semibold text-white">No users match your filter criteria</p>
+        <div className="bg-[#f5f0e8]/80 border border-[#4a4636] rounded-2xl p-12 text-center text-[#9a8e7a] space-y-2">
+          <Users className="w-8 h-8 mx-auto text-[#6b6151]" />
+          <p className="text-sm font-semibold text-[#f0ebe0]">No users match your filter criteria</p>
         </div>
       ) : (
-        <div className="bg-slate-950/80 border border-slate-800 rounded-2xl overflow-hidden">
+        <div className="bg-[#f5f0e8]/80 border border-[#4a4636] rounded-2xl overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-slate-300">
-              <thead className="bg-slate-900/80 text-slate-400 font-semibold uppercase tracking-wider border-b border-slate-800">
+            <table className="w-full text-left text-xs text-[#b5aa96]">
+              <thead className="bg-[#f5f0e8]/80 text-[#9a8e7a] font-semibold uppercase tracking-wider border-b border-[#4a4636]">
                 <tr>
                   <th className="px-6 py-4">User</th>
                   <th className="px-6 py-4">Platform Role</th>
@@ -171,19 +171,19 @@ export const AdminUsersView: React.FC = () => {
                   <th className="px-6 py-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60">
+              <tbody className="divide-y divide-[#d5cec3]">
                 {filteredUsers.map(u => {
                   const isSuspended = u.status === 'suspended';
                   return (
-                    <tr key={u.id} className="hover:bg-slate-900/40 transition">
+                    <tr key={u.id} className="hover:bg-[#2c2a1e]/40 transition">
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-full bg-slate-800 text-white font-bold flex items-center justify-center text-xs">
+                          <div className="w-9 h-9 rounded-full bg-[#3a3828] text-[#f0ebe0] font-bold flex items-center justify-center text-xs">
                             {u.name ? u.name[0].toUpperCase() : 'U'}
                           </div>
                           <div>
-                            <span className="font-bold text-white block">{u.name}</span>
-                            <span className="text-[11px] text-slate-500">{u.email}</span>
+                            <span className="font-bold text-[#f0ebe0] block">{u.name}</span>
+                            <span className="text-[11px] text-[#9a8e7a]">{u.email}</span>
                           </div>
                         </div>
                       </td>
@@ -199,14 +199,14 @@ export const AdminUsersView: React.FC = () => {
                             Suspended
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#3d6b35] bg-[#3d6b35]/10 px-2 py-0.5 rounded-full border border-[#3d6b35]/20">
                             <CheckCircle2 className="w-3 h-3" />
                             Active
                           </span>
                         )}
                       </td>
 
-                      <td className="px-6 py-4 text-slate-500">
+                      <td className="px-6 py-4 text-[#9a8e7a]">
                         {new Date(u.created_at || Date.now()).toLocaleDateString()}
                       </td>
 
@@ -214,7 +214,7 @@ export const AdminUsersView: React.FC = () => {
                         <div className="flex items-center justify-end gap-2">
                           <button
                             onClick={() => setSelectedUser(u)}
-                            className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white transition"
+                            className="p-1.5 rounded-lg bg-[#f5f0e8] hover:bg-[#3a3828] text-[#9a8e7a] hover:text-[#f0ebe0] transition"
                             title="Inspect Details"
                           >
                             <Eye className="w-4 h-4" />
@@ -226,8 +226,8 @@ export const AdminUsersView: React.FC = () => {
                                 onClick={() => handleToggleStatus(u.id, u.status || 'active')}
                                 className={`p-1.5 rounded-lg transition ${
                                   isSuspended
-                                    ? 'bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20'
-                                    : 'bg-amber-500/10 text-amber-400 hover:bg-amber-500/20'
+                                    ? 'bg-[#3d6b35]/10 text-[#3d6b35] hover:bg-[#3d6b35]/20'
+                                    : 'bg-[#fde9c0]/10 text-[#b45309] hover:bg-[#fde9c0]/20'
                                 }`}
                                 title={isSuspended ? 'Reactivate Account' : 'Suspend Account'}
                               >
@@ -257,35 +257,35 @@ export const AdminUsersView: React.FC = () => {
       {/* User Details Modal */}
       {selectedUser && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-950 border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h3 className="font-bold text-white text-base">User Account Dossier</h3>
-              <button onClick={() => setSelectedUser(null)} className="text-slate-400 hover:text-white">✕</button>
+          <div className="bg-[#f5f0e8] border border-[#4a4636] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#4a4636] pb-3">
+              <h3 className="font-bold text-[#f0ebe0] text-base">User Account Dossier</h3>
+              <button onClick={() => setSelectedUser(null)} className="text-[#9a8e7a] hover:text-[#f0ebe0]">✕</button>
             </div>
 
-            <div className="space-y-3 text-xs text-slate-300">
-              <div className="flex justify-between py-1 border-b border-slate-900">
-                <span className="text-slate-500">User ID:</span>
-                <span className="font-mono text-white">#{selectedUser.id}</span>
+            <div className="space-y-3 text-xs text-[#b5aa96]">
+              <div className="flex justify-between py-1 border-b border-[#4a4636]">
+                <span className="text-[#9a8e7a]">User ID:</span>
+                <span className="font-mono text-[#f0ebe0]">#{selectedUser.id}</span>
               </div>
-              <div className="flex justify-between py-1 border-b border-slate-900">
-                <span className="text-slate-500">Name:</span>
-                <span className="font-semibold text-white">{selectedUser.name}</span>
+              <div className="flex justify-between py-1 border-b border-[#4a4636]">
+                <span className="text-[#9a8e7a]">Name:</span>
+                <span className="font-semibold text-[#f0ebe0]">{selectedUser.name}</span>
               </div>
-              <div className="flex justify-between py-1 border-b border-slate-900">
-                <span className="text-slate-500">Email:</span>
-                <span className="text-white">{selectedUser.email}</span>
+              <div className="flex justify-between py-1 border-b border-[#4a4636]">
+                <span className="text-[#9a8e7a]">Email:</span>
+                <span className="text-[#f0ebe0]">{selectedUser.email}</span>
               </div>
-              <div className="flex justify-between py-1 border-b border-slate-900">
-                <span className="text-slate-500">Role:</span>
-                <span className="capitalize text-emerald-400 font-semibold">{selectedUser.role.replace('_', ' ')}</span>
+              <div className="flex justify-between py-1 border-b border-[#4a4636]">
+                <span className="text-[#9a8e7a]">Role:</span>
+                <span className="capitalize text-[#3d6b35] font-semibold">{selectedUser.role.replace('_', ' ')}</span>
               </div>
-              <div className="flex justify-between py-1 border-b border-slate-900">
-                <span className="text-slate-500">Status:</span>
+              <div className="flex justify-between py-1 border-b border-[#4a4636]">
+                <span className="text-[#9a8e7a]">Status:</span>
                 <span className="capitalize">{selectedUser.status || 'active'}</span>
               </div>
               <div className="flex justify-between py-1">
-                <span className="text-slate-500">Registration Date:</span>
+                <span className="text-[#9a8e7a]">Registration Date:</span>
                 <span>{new Date(selectedUser.created_at || Date.now()).toLocaleString()}</span>
               </div>
             </div>
@@ -293,7 +293,7 @@ export const AdminUsersView: React.FC = () => {
             <div className="flex justify-end pt-3">
               <button
                 onClick={() => setSelectedUser(null)}
-                className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold"
+                className="px-4 py-2 rounded-xl bg-[#f5f0e8] hover:bg-[#3a3828] text-[#f0ebe0] text-xs font-semibold"
               >
                 Close
               </button>
@@ -305,3 +305,5 @@ export const AdminUsersView: React.FC = () => {
   );
 };
 export default AdminUsersView;
+
+

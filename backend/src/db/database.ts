@@ -199,6 +199,7 @@ export function migrateSchema() {
   addColumn('profiles', 'career_objective', 'TEXT');
   addColumn('profiles', 'preferred_job_role', 'TEXT');
   addColumn('profiles', 'preferred_location', 'TEXT');
+  addColumn('profiles', 'preferred_locations', "TEXT DEFAULT '[]'");
   addColumn('profiles', 'work_preference', 'TEXT');
   addColumn('profiles', 'expected_salary', 'TEXT');
   addColumn('profiles', 'education_entries', "TEXT DEFAULT '[]'");
@@ -248,6 +249,7 @@ export function migrateSchema() {
   addColumn('skills_taxonomy', 'is_active', 'INTEGER DEFAULT 1');
 
   // Enhanced mock_interviews columns
+  addColumn('mock_interviews', 'role', 'TEXT');
   addColumn('mock_interviews', 'job_id', 'TEXT');
   addColumn('mock_interviews', 'interview_type', "TEXT DEFAULT 'Technical'");
   addColumn('mock_interviews', 'status', "TEXT DEFAULT 'completed'");
@@ -255,6 +257,10 @@ export function migrateSchema() {
   addColumn('mock_interviews', 'recommendations', "TEXT DEFAULT '[]'");
   addColumn('mock_interviews', 'duration_minutes', 'INTEGER DEFAULT 20');
   addColumn('mock_interviews', 'category_scores', "TEXT DEFAULT '{}'");
+  addColumn('mock_interviews', 'questions', "TEXT DEFAULT '[]'");
+  addColumn('mock_interviews', 'answers', "TEXT DEFAULT '[]'");
+  addColumn('mock_interviews', 'strengths', "TEXT DEFAULT '[]'");
+  addColumn('mock_interviews', 'areas_to_improve', "TEXT DEFAULT '[]'");
 
   // Profiles: soft_skills and internships
   addColumn('profiles', 'soft_skills', "TEXT DEFAULT '[]'");

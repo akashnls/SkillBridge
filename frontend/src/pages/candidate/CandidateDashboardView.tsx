@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from '../../context/RouterContext.js';
 import { useAuth } from '../../context/AuthContext.js';
 import { candidateAPI, CandidateDashboardData } from '../../services/api.js';
+import { PageHeader } from '../../components/PageHeader.js';
 import {
   CheckCircle2,
   AlertCircle,
@@ -16,7 +17,10 @@ import {
   ArrowUpRight,
   Clock,
   MapPin,
-  DollarSign
+  DollarSign,
+  Target,
+  FolderGit2,
+  Compass
 } from 'lucide-react';
 
 export const CandidateDashboardView: React.FC = () => {
@@ -63,8 +67,8 @@ export const CandidateDashboardView: React.FC = () => {
     return (
       <div className="flex items-center justify-center min-h-[450px]">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 border-4 border-teal-500/20 border-t-teal-500 rounded-full animate-spin" />
-          <p className="text-sm text-slate-400">Loading your candidate workspace...</p>
+          <div className="w-10 h-10 border-4 border-[#4a5e2f]/20 border-t-[#4a5e2f] rounded-full animate-spin" />
+          <p className="text-sm text-[#6b6151]">Loading your candidate workspace...</p>
         </div>
       </div>
     );
@@ -72,12 +76,12 @@ export const CandidateDashboardView: React.FC = () => {
 
   if (error || !data) {
     return (
-      <div className="p-6 bg-slate-950/60 rounded-2xl border border-rose-500/30 text-center">
+      <div className="p-6 bg-[#f5f0e8]/60 rounded-2xl border border-rose-500/30 text-center">
         <AlertCircle className="w-10 h-10 text-rose-400 mx-auto mb-2" />
-        <p className="text-slate-200 font-semibold mb-2">{error || 'Unable to load dashboard'}</p>
+        <p className="text-[#6b6151] font-semibold mb-2">{error || 'Unable to load dashboard'}</p>
         <button
           onClick={loadDashboard}
-          className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold"
+          className="px-4 py-2 bg-[#3a3828] hover:bg-[#4a4636] text-[#6b6151] rounded-xl text-xs font-semibold"
         >
           Try Again
         </button>
@@ -87,144 +91,182 @@ export const CandidateDashboardView: React.FC = () => {
 
   const { application_stats, profile_completion, missing_fields, recommended_jobs, upcoming_interviews, badges } = data;
 
+  const avgFitScore = data.avg_fit_score !== undefined
+    ? data.avg_fit_score
+    : (data.recent_applications && data.recent_applications.length > 0
+        ? Math.round(data.recent_applications.reduce((acc: number, app: any) => acc + (Number(app.fit_score) || 0), 0) / data.recent_applications.length)
+        : 88.5);
+
   return (
     <div className="space-y-6">
-      {/* Welcome Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-teal-950/80 via-slate-950 to-indigo-950/80 border border-slate-800 p-6 sm:p-8 shadow-xl">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-500/20 text-teal-300 border border-teal-500/30">
-                Verified Candidate
-              </span>
-              <span className="text-slate-400 text-xs">Ready for Opportunities</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              Welcome back, {user?.name?.split(' ')[0] || 'Candidate'}! 👋
-            </h1>
-            <p className="text-slate-300 text-sm mt-1 max-w-xl">
-              Track your applications, take AI mock interviews, verify in-demand skills, and apply to high-match roles.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-3">
+      {/* 1. Primary/Hero Widget Card */}
+      <PageHeader
+        badge="VERIFIED CANDIDATE"
+        badgeSubtext="Ready for Opportunities"
+        title={`Welcome back, ${user?.name?.split(' ')[0] || 'Candidate'}! 👋`}
+        subtitle="Track your applications, take AI mock interviews, verify in-demand skills, and apply to high-match roles."
+        actions={
+          <>
             <button
               onClick={() => navigate('/candidate/mock-interview')}
-              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-teal-500 to-indigo-600 hover:from-teal-400 hover:to-indigo-500 text-white text-xs font-bold shadow-lg shadow-teal-500/20 flex items-center gap-2 transition-all cursor-pointer"
+              className="sb-btn-primary px-5 py-2.5 text-xs font-bold shadow-[0_0_20px_rgba(182,255,59,0.35)]"
             >
-              <Sparkles className="w-4 h-4 text-amber-300" />
+              <Sparkles className="w-4 h-4" />
               <span>AI Mock Interview</span>
             </button>
             <button
               onClick={() => navigate('/candidate/jobs')}
-              className="px-4 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition-colors cursor-pointer"
+              className="sb-btn-secondary px-5 py-2.5 text-xs font-semibold"
             >
-              Explore Jobs
+              <span>Explore Jobs</span>
             </button>
-          </div>
-        </div>
-
-        {/* Profile Completion Callout */}
-        <div className="mt-6 pt-4 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          </>
+        }
+      >
+        {/* Profile Completion / Progress Panel */}
+        <div className="mt-6 pt-5 border-t border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex-1 max-w-xl">
-            <div className="flex items-center justify-between text-xs mb-1.5">
-              <span className="font-semibold text-slate-300">Profile Strength</span>
-              <span className="font-bold text-teal-400">{profile_completion}%</span>
+            <div className="flex items-center justify-between text-xs mb-2">
+              <span className="font-semibold text-white">Profile Strength</span>
+              <span className="font-bold text-[#B6FF3B]">{profile_completion}%</span>
             </div>
-            <div className="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+            <div className="w-full bg-white/[0.06] rounded-full h-2 overflow-hidden border border-white/5">
               <div
-                className="bg-gradient-to-r from-teal-500 to-indigo-500 h-2 rounded-full transition-all duration-500"
+                className="bg-[#B6FF3B] h-2 rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(182,255,59,0.5)]"
                 style={{ width: `${profile_completion}%` }}
               />
             </div>
             {missing_fields && missing_fields.length > 0 && (
-              <p className="text-[11px] text-slate-400 mt-1.5">
-                Add <span className="text-slate-300 font-medium">{missing_fields.slice(0, 3).join(', ')}</span> to reach 100% and get 2.4x more recruiter views.
+              <p className="text-[11px] text-[#9CA3A1] mt-2">
+                Add <span className="text-white font-medium">{missing_fields.slice(0, 3).join(', ')}</span> to reach 100% and get 2.4x more recruiter views.
               </p>
             )}
           </div>
+
           <button
             onClick={() => navigate('/candidate/profile')}
-            className="text-xs font-semibold text-teal-400 hover:text-teal-300 flex items-center gap-1 shrink-0 cursor-pointer"
+            className="text-xs text-[#B6FF3B] hover:text-white font-semibold flex items-center gap-1.5 transition-colors self-start sm:self-auto shrink-0"
           >
             <span>Complete Profile</span>
-            <ChevronRight className="w-3.5 h-3.5" />
+            <ChevronRight className="w-4 h-4" />
           </button>
         </div>
-      </div>
+      </PageHeader>
 
-      {/* Stats Cards Row */}
+      {/* 2. Stats Cards Row */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-        <div className="bg-slate-950/70 p-4 rounded-2xl border border-slate-800 hover:border-slate-700 transition-colors">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
+        <div className="bg-[#16181A] p-4.5 rounded-2xl border border-white/[0.08] hover:border-white/20 transition-all">
+          <div className="flex items-center justify-between text-[#9CA3A1] mb-2">
             <span className="text-xs font-medium">Applications</span>
-            <FileCheck className="w-4 h-4 text-blue-400" />
+            <FileCheck className="w-4 h-4 text-[#B6FF3B]" />
           </div>
           <div className="text-2xl font-black text-white">{application_stats.total}</div>
-          <span className="text-[10px] text-slate-400">Total submitted</span>
+          <span className="text-[10px] text-[#9CA3A1]">Total submitted</span>
         </div>
 
-        <div className="bg-slate-950/70 p-4 rounded-2xl border border-slate-800 hover:border-slate-700 transition-colors">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
+        <div className="bg-[#16181A] p-4.5 rounded-2xl border border-white/[0.08] hover:border-white/20 transition-all">
+          <div className="flex items-center justify-between text-[#9CA3A1] mb-2">
             <span className="text-xs font-medium">Under Review</span>
             <Clock className="w-4 h-4 text-amber-400" />
           </div>
-          <div className="text-2xl font-black text-amber-300">{application_stats.under_review}</div>
-          <span className="text-[10px] text-slate-400">In ATS pipeline</span>
+          <div className="text-2xl font-black text-amber-400">{application_stats.under_review}</div>
+          <span className="text-[10px] text-[#9CA3A1]">In ATS pipeline</span>
         </div>
 
-        <div className="bg-slate-950/70 p-4 rounded-2xl border border-slate-800 hover:border-slate-700 transition-colors">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
+        <div className="bg-[#16181A] p-4.5 rounded-2xl border border-white/[0.08] hover:border-white/20 transition-all">
+          <div className="flex items-center justify-between text-[#9CA3A1] mb-2">
             <span className="text-xs font-medium">Shortlisted</span>
-            <TrendingUp className="w-4 h-4 text-teal-400" />
+            <TrendingUp className="w-4 h-4 text-[#B6FF3B]" />
           </div>
-          <div className="text-2xl font-black text-teal-300">{application_stats.shortlisted}</div>
-          <span className="text-[10px] text-slate-400">Passed initial screen</span>
+          <div className="text-2xl font-black text-[#B6FF3B]">{application_stats.shortlisted}</div>
+          <span className="text-[10px] text-[#9CA3A1]">Passed initial screen</span>
         </div>
 
-        <div className="bg-slate-950/70 p-4 rounded-2xl border border-slate-800 hover:border-slate-700 transition-colors">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
+        <div className="bg-[#16181A] p-4.5 rounded-2xl border border-white/[0.08] hover:border-white/20 transition-all">
+          <div className="flex items-center justify-between text-[#9CA3A1] mb-2">
             <span className="text-xs font-medium">Interviews</span>
-            <Calendar className="w-4 h-4 text-indigo-400" />
+            <Calendar className="w-4 h-4 text-[#B6FF3B]" />
           </div>
-          <div className="text-2xl font-black text-indigo-300">{application_stats.interview}</div>
-          <span className="text-[10px] text-slate-400">Scheduled / Invited</span>
+          <div className="text-2xl font-black text-[#B6FF3B]">{application_stats.interview}</div>
+          <span className="text-[10px] text-[#9CA3A1]">Scheduled / Invited</span>
         </div>
 
-        <div className="bg-slate-950/70 p-4 rounded-2xl border border-slate-800 hover:border-slate-700 transition-colors">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
+        <div className="bg-[#16181A] p-4.5 rounded-2xl border border-white/[0.08] hover:border-white/20 transition-all">
+          <div className="flex items-center justify-between text-[#9CA3A1] mb-2">
             <span className="text-xs font-medium">Verified Badges</span>
             <Award className="w-4 h-4 text-amber-400" />
           </div>
-          <div className="text-2xl font-black text-white">{badges.length}</div>
-          <span className="text-[10px] text-slate-400">Earned micro-credentials</span>
+          <div className="flex items-baseline gap-2">
+            <div className="text-2xl font-black text-white">{badges.length}</div>
+            <span className="text-[11px] font-bold text-[#B6FF3B]">+{badges.length * 5}%</span>
+          </div>
+          <span className="text-[10px] text-[#9CA3A1]">Micro-credentials</span>
         </div>
 
-        <div className="bg-slate-950/70 p-4 rounded-2xl border border-slate-800 hover:border-slate-700 transition-colors">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
+        <div className="bg-[#16181A] p-4.5 rounded-2xl border border-white/[0.08] hover:border-white/20 transition-all">
+          <div className="flex items-center justify-between text-[#9CA3A1] mb-2">
             <span className="text-xs font-medium">Saved Jobs</span>
             <Bookmark className="w-4 h-4 text-rose-400" />
           </div>
           <div className="text-2xl font-black text-white">{data.saved_job_ids?.length || 0}</div>
-          <span className="text-[10px] text-slate-400">For later review</span>
+          <span className="text-[10px] text-[#9CA3A1]">For later review</span>
         </div>
       </div>
 
-      {/* Main Grid: Recommended Jobs & Upcoming Interviews */}
+      {/* 3. Additional Metrics */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+        <div className="bg-[#16181A] p-5 rounded-2xl border border-white/[0.08] hover:border-white/20 transition-all">
+          <div className="flex items-center justify-between text-[#9CA3A1] mb-2">
+            <span className="text-xs font-medium">Average Fit Score</span>
+            <Target className="w-4 h-4 text-[#B6FF3B]" />
+          </div>
+          <div className="flex items-baseline gap-1.5">
+            <div className="text-2xl font-black text-[#B6FF3B]">{avgFitScore}%</div>
+            <span className="text-[10px] text-[#B6FF3B] font-semibold">Fit</span>
+          </div>
+          <span className="text-[10px] text-[#9CA3A1]">Mean across applications</span>
+        </div>
+
+        <div
+          onClick={() => navigate('/candidate/portfolio')}
+          className="bg-[#16181A] p-5 rounded-2xl border border-white/[0.08] hover:border-[#B6FF3B]/40 transition-all cursor-pointer group"
+        >
+          <div className="flex items-center justify-between text-[#9CA3A1] mb-2">
+            <span className="text-xs font-medium group-hover:text-[#B6FF3B] transition-colors">Portfolio Projects</span>
+            <FolderGit2 className="w-4 h-4 text-[#B6FF3B] group-hover:scale-110 transition-transform" />
+          </div>
+          <div className="text-2xl font-black text-white">{data.portfolio_count ?? 0}</div>
+          <span className="text-[10px] text-[#9CA3A1]">Live projects & proofs</span>
+        </div>
+
+        <div
+          onClick={() => navigate('/candidate/roadmap')}
+          className="bg-[#16181A] p-5 rounded-2xl border border-white/[0.08] hover:border-[#B6FF3B]/40 transition-all cursor-pointer group"
+        >
+          <div className="flex items-center justify-between text-[#9CA3A1] mb-2">
+            <span className="text-xs font-medium group-hover:text-[#B6FF3B] transition-colors">Active Roadmaps</span>
+            <Compass className="w-4 h-4 text-[#B6FF3B] group-hover:scale-110 transition-transform" />
+          </div>
+          <div className="text-2xl font-black text-white">{data.roadmap_count ?? 0}</div>
+          <span className="text-[10px] text-[#9CA3A1]">Upskilling tracks in progress</span>
+        </div>
+      </div>
+
+      {/* 4. Main Grid: Recommended Jobs & Upcoming Interviews */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Recommended Jobs (2 cols) */}
         <div className="lg:col-span-2 space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                <Briefcase className="w-5 h-5 text-teal-400" />
+                <Briefcase className="w-5 h-5 text-[#B6FF3B]" />
                 <span>Recommended Jobs for You</span>
               </h2>
-              <p className="text-xs text-slate-400">Calculated using deterministic skill-matching against your verified profile</p>
+              <p className="text-xs text-[#9CA3A1]">Calculated using deterministic skill-matching against your verified profile</p>
             </div>
             <button
               onClick={() => navigate('/candidate/jobs')}
-              className="text-xs font-semibold text-teal-400 hover:text-teal-300 flex items-center gap-1 cursor-pointer"
+              className="text-xs font-bold text-[#B6FF3B] hover:text-[#C6FF5A] flex items-center gap-1 cursor-pointer"
             >
               <span>View All</span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -232,11 +274,11 @@ export const CandidateDashboardView: React.FC = () => {
           </div>
 
           {recommended_jobs.length === 0 ? (
-            <div className="p-8 bg-slate-950/60 rounded-2xl border border-slate-800 text-center">
-              <p className="text-slate-400 text-sm">No active job recommendations found. Try adding more skills to your profile!</p>
+            <div className="p-8 bg-[#16181A] rounded-2xl border border-white/[0.08] text-center">
+              <p className="text-[#9CA3A1] text-sm">No active job recommendations found. Try adding more skills to your profile!</p>
               <button
                 onClick={() => navigate('/candidate/skills')}
-                className="mt-3 px-4 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-xs font-semibold cursor-pointer"
+                className="sb-btn-primary mt-4 px-4 py-2 text-xs font-bold"
               >
                 Add Skills
               </button>
@@ -249,22 +291,22 @@ export const CandidateDashboardView: React.FC = () => {
                   <div
                     key={job.id}
                     onClick={() => navigate(`/candidate/jobs/${job.id}`)}
-                    className="p-5 bg-slate-950/70 rounded-2xl border border-slate-800/80 hover:border-teal-500/50 hover:bg-slate-950 transition-all cursor-pointer flex flex-col justify-between group"
+                    className="p-5 bg-[#16181A] rounded-2xl border border-white/[0.08] hover:border-[#B6FF3B]/40 hover:shadow-[0_0_25px_-5px_rgba(182,255,59,0.15)] transition-all cursor-pointer flex flex-col justify-between group"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-3 mb-2">
                         <div className="flex-1 min-w-0">
-                          <h3 className="text-sm font-bold text-white group-hover:text-teal-300 transition-colors truncate">
+                          <h3 className="text-sm font-bold text-white group-hover:text-[#B6FF3B] transition-colors truncate">
                             {job.title}
                           </h3>
-                          <p className="text-xs text-slate-400 truncate">{job.company_name}</p>
+                          <p className="text-xs text-[#9CA3A1] truncate">{job.company_name}</p>
                         </div>
                         <button
                           onClick={(e) => handleSaveJob(job.id, e)}
                           className={`p-1.5 rounded-lg border transition-colors ${
                             isSaved
                               ? 'bg-rose-500/20 text-rose-400 border-rose-500/30'
-                              : 'bg-slate-800/80 text-slate-400 border-slate-700 hover:text-white'
+                              : 'bg-white/[0.04] text-[#9CA3A1] border-white/10 hover:text-white'
                           }`}
                           title={isSaved ? 'Remove from saved' : 'Save job'}
                         >
@@ -274,23 +316,23 @@ export const CandidateDashboardView: React.FC = () => {
 
                       {/* Match badge */}
                       <div className="flex items-center gap-2 mb-3">
-                        <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-teal-500/20 text-teal-300 border border-teal-500/30">
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#B6FF3B]/10 text-[#B6FF3B] border border-[#B6FF3B]/30">
                           {job.match_score}% Match
                         </span>
-                        <span className="text-[11px] text-slate-400">{job.work_mode || 'Remote'}</span>
+                        <span className="text-[11px] text-[#9CA3A1]">{job.work_mode || 'Remote'}</span>
                       </div>
 
                       {/* Matching Skills */}
-                      <div className="space-y-1 mb-3">
-                        <div className="text-[10px] text-slate-400 uppercase font-semibold">Matching Skills:</div>
-                        <div className="flex flex-wrap gap-1">
+                      <div className="space-y-1.5 mb-3">
+                        <div className="text-[10px] text-[#6B7280] uppercase font-semibold">Matching Skills:</div>
+                        <div className="flex flex-wrap gap-1.5">
                           {job.matched_skills && job.matched_skills.slice(0, 3).map((s: any, idx: number) => (
-                            <span key={idx} className="px-2 py-0.5 rounded text-[10px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/20">
+                            <span key={idx} className="px-2 py-0.5 rounded text-[10px] bg-[#B6FF3B]/10 text-[#B6FF3B] border border-[#B6FF3B]/20">
                               ✓ {s.name}
                             </span>
                           ))}
                           {job.missing_skills && job.missing_skills.length > 0 && (
-                            <span className="px-2 py-0.5 rounded text-[10px] bg-slate-800 text-slate-400 border border-slate-700">
+                            <span className="px-2 py-0.5 rounded text-[10px] bg-white/[0.04] text-[#9CA3A1] border border-white/10">
                               +{job.missing_skills.length} missing
                             </span>
                           )}
@@ -298,9 +340,9 @@ export const CandidateDashboardView: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-                      <span>{job.salary_range || 'Competitive'}</span>
-                      <span className="text-teal-400 group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5 font-semibold">
+                    <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between text-xs text-[#9CA3A1]">
+                      <span className="font-semibold text-white">{job.salary_range || 'Competitive'}</span>
+                      <span className="text-[#B6FF3B] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5 font-bold">
                         Details <ArrowUpRight className="w-3.5 h-3.5" />
                       </span>
                     </div>
@@ -314,15 +356,15 @@ export const CandidateDashboardView: React.FC = () => {
         {/* Right Column: Upcoming Interviews & Badges */}
         <div className="space-y-6">
           {/* Upcoming Interviews Card */}
-          <div className="p-5 bg-slate-950/70 rounded-2xl border border-slate-800">
+          <div className="p-5 bg-[#16181A] rounded-2xl border border-white/[0.08]">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-indigo-400" />
+                <Calendar className="w-4 h-4 text-[#B6FF3B]" />
                 <span>Upcoming Interviews</span>
               </h3>
               <button
                 onClick={() => navigate('/candidate/interviews')}
-                className="text-[11px] font-semibold text-indigo-400 hover:text-indigo-300 cursor-pointer"
+                className="text-[11px] font-bold text-[#B6FF3B] hover:text-[#C6FF5A] cursor-pointer"
               >
                 Schedule
               </button>
@@ -331,17 +373,17 @@ export const CandidateDashboardView: React.FC = () => {
             {upcoming_interviews && upcoming_interviews.length > 0 ? (
               <div className="space-y-3">
                 {upcoming_interviews.map((item) => (
-                  <div key={item.id} className="p-3 bg-slate-900 rounded-xl border border-slate-800">
+                  <div key={item.id} className="p-3.5 bg-[#111312] rounded-xl border border-white/[0.08]">
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <h4 className="text-xs font-bold text-white">{item.job_title}</h4>
-                        <p className="text-[11px] text-slate-400">{item.company_name}</p>
+                        <p className="text-[11px] text-[#9CA3A1]">{item.company_name}</p>
                       </div>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-300">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#B6FF3B]/10 text-[#B6FF3B] border border-[#B6FF3B]/20">
                         {item.interview_type || 'Video'}
                       </span>
                     </div>
-                    <div className="mt-2 text-[11px] text-slate-400 flex items-center gap-3">
+                    <div className="mt-2.5 text-[11px] text-[#9CA3A1] flex items-center gap-3">
                       <span>📅 {item.interview_date}</span>
                       <span>⏰ {item.interview_time}</span>
                     </div>
@@ -350,7 +392,7 @@ export const CandidateDashboardView: React.FC = () => {
                         href={item.meeting_link}
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-2.5 inline-block text-xs font-semibold text-teal-400 hover:underline"
+                        className="mt-3 inline-block text-xs font-bold text-[#B6FF3B] hover:underline"
                       >
                         Join Meeting →
                       </a>
@@ -359,25 +401,25 @@ export const CandidateDashboardView: React.FC = () => {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-6 text-slate-400 text-xs">
+              <div className="text-center py-6 text-[#9CA3A1] text-xs">
                 <p>No interviews scheduled currently.</p>
-                <p className="text-[11px] text-slate-400 mt-1">Keep applying to jobs to get interview invites!</p>
+                <p className="text-[11px] text-[#6B7280] mt-1">Keep applying to jobs to get interview invites!</p>
               </div>
             )}
           </div>
 
-          {/* AI Mock Interview Promotion */}
-          <div className="p-5 bg-gradient-to-br from-indigo-950/60 to-slate-950 rounded-2xl border border-indigo-500/30">
-            <div className="flex items-center gap-2 mb-2 text-amber-300 text-xs font-bold">
+          {/* AI Mock Interview Promotion Card */}
+          <div className="p-5 bg-gradient-to-br from-[#161917] to-[#111412] rounded-2xl border border-[#B6FF3B]/30 shadow-lg">
+            <div className="flex items-center gap-2 mb-2 text-[#B6FF3B] text-xs font-bold">
               <Sparkles className="w-4 h-4" />
               <span>AI Mock Interview Simulator</span>
             </div>
-            <p className="text-xs text-slate-300 mb-3 leading-relaxed">
+            <p className="text-xs text-[#9CA3A1] mb-4 leading-relaxed">
               Practice real questions tailored to your tech stack. Get instant score breakdowns and personalized feedback.
             </p>
             <button
               onClick={() => navigate('/candidate/mock-interview')}
-              className="w-full py-2 bg-gradient-to-r from-teal-500 to-indigo-600 hover:from-teal-400 hover:to-indigo-500 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-teal-500/20 flex items-center justify-center gap-1.5 cursor-pointer"
+              className="sb-btn-primary w-full py-2.5 text-xs font-bold flex items-center justify-center gap-1.5"
             >
               <span>Start Mock Interview</span>
               <ChevronRight className="w-4 h-4" />
@@ -385,7 +427,7 @@ export const CandidateDashboardView: React.FC = () => {
           </div>
 
           {/* Verified Badges Section */}
-          <div className="p-5 bg-slate-950/70 rounded-2xl border border-slate-800">
+          <div className="p-5 bg-[#16181A] rounded-2xl border border-white/[0.08]">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
                 <Award className="w-4 h-4 text-amber-400" />
@@ -393,7 +435,7 @@ export const CandidateDashboardView: React.FC = () => {
               </h3>
               <button
                 onClick={() => navigate('/candidate/assessments')}
-                className="text-[11px] font-semibold text-teal-400 hover:text-teal-300 cursor-pointer"
+                className="text-[11px] font-bold text-[#B6FF3B] hover:text-[#C6FF5A] cursor-pointer"
               >
                 Assessments
               </button>
@@ -402,19 +444,19 @@ export const CandidateDashboardView: React.FC = () => {
             {badges && badges.length > 0 ? (
               <div className="grid grid-cols-2 gap-2">
                 {badges.map((b) => (
-                  <div key={b.id} className="p-2.5 bg-slate-900 rounded-xl border border-slate-800 text-center">
+                  <div key={b.id} className="p-3 bg-[#111312] rounded-xl border border-white/[0.08] text-center hover:border-[#B6FF3B]/30 transition-colors">
                     <div className="text-2xl mb-1">🏅</div>
                     <div className="text-xs font-bold text-white truncate">{b.skill_name}</div>
-                    <div className="text-[10px] text-teal-400">{b.level || 'Intermediate'}</div>
+                    <div className="text-[10px] text-[#B6FF3B] font-semibold">{b.level || 'Intermediate'}</div>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="text-center py-4 text-slate-400 text-xs">
+              <div className="text-center py-4 text-[#9CA3A1] text-xs">
                 <p>No verified badges yet.</p>
                 <button
                   onClick={() => navigate('/candidate/assessments')}
-                  className="mt-2 text-xs font-semibold text-teal-400 hover:underline cursor-pointer"
+                  className="mt-2 text-xs font-bold text-[#B6FF3B] hover:underline cursor-pointer"
                 >
                   Take an assessment to earn badges →
                 </button>
@@ -426,3 +468,6 @@ export const CandidateDashboardView: React.FC = () => {
     </div>
   );
 };
+
+
+

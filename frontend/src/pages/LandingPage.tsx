@@ -1,195 +1,185 @@
 import React from 'react';
-import { useLanguage } from '../context/LanguageContext.js';
+import { ArrowRight, Award, BriefcaseBusiness, CheckCircle2, Compass, Mic, Search, ShieldCheck, Sparkles, UserRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.js';
-import {
-  Sparkles,
-  Award,
-  Compass,
-  Mic,
-  FolderGit2,
-  Languages,
-  ArrowRight,
-  Building2
-} from 'lucide-react';
 
-interface LandingPageProps {
-  onNavigateTab: (tab: string) => void;
-}
+interface LandingPageProps { onNavigateTab: (tab: string) => void; }
+const steps = [['Build your profile', 'Show employers the skills and projects behind your potential.'], ['Verify your skills', 'Turn assessments into credentials you can share with confidence.'], ['Discover matched jobs', 'Explore opportunities with a clear view of your skill fit.'], ['Prepare with AI', 'Practice interviews and use focused feedback to improve.'], ['Apply and get hired', 'Track every application in one focused workspace.']];
+const features: Array<[React.ElementType, string, string]> = [[Award, 'Verified skills', 'Earn credentials that show what you know.'], [Compass, 'Career roadmap', 'See the next practical step forward.'], [BriefcaseBusiness, 'Job matching', 'Find roles that fit your strengths.'], [Mic, 'AI mock interview', 'Practise before the real conversation.']];
 
 export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateTab }) => {
-  const { t } = useLanguage();
   const { user } = useAuth();
+  const recruiterAction = () => onNavigateTab(user?.role === 'employer' ? 'employer' : 'login');
 
   return (
-    <div className="space-y-16 py-6">
-      {/* Hero Section - Zoom Bonsai styling */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-blue-50/70 via-white to-slate-50/50 border border-slate-200/90 p-8 sm:p-14 text-center shadow-xs">
-        {/* Subtle Background Glows */}
-        <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-96 bg-blue-400/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 right-10 w-72 h-72 bg-sky-400/10 rounded-full blur-2xl pointer-events-none" />
-
-        <div className="max-w-3xl mx-auto space-y-6 relative z-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/80 text-[#0B5CFF] text-xs font-bold animate-in fade-in">
-            <Sparkles className="w-4 h-4 text-[#0B5CFF]" />
-            <span>AI-Powered Job & Skill Matching Platform</span>
+    <div className="sb-landing space-y-24 py-4 sm:py-8">
+      {/* 1. HERO SECTION */}
+      <section className="sb-hero relative overflow-hidden rounded-3xl border border-white/[0.08] bg-gradient-to-b from-[#131713] to-[#0D100E] p-8 sm:p-14 lg:p-16 shadow-2xl">
+        <div className="sb-hero-orb sb-hero-orb-one" />
+        <div className="sb-hero-orb sb-hero-orb-two" />
+        <div className="relative z-10 mx-auto max-w-3xl text-center flex flex-col items-center">
+          {/* Trust Badge */}
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/10 bg-white/[0.04] text-xs font-semibold text-white/90 shadow-sm backdrop-blur-md">
+            <CheckCircle2 className="h-3.5 w-3.5 text-[#B6FF3B]" />
+            <span>Skill-first hiring, made human</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
-            {t('hero_title')}
+          {/* Massive Headline */}
+          <h1 className="mt-6 text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white leading-[1.08]">
+            Find work that fits your <span className="text-[#B6FF3B] drop-shadow-[0_0_20px_rgba(182,255,59,0.3)]">strengths.</span>
           </h1>
 
-          <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl mx-auto">
-            {t('hero_subtitle')}
+          {/* Subtext */}
+          <p className="mt-5 max-w-xl text-base sm:text-lg leading-relaxed text-[#9CA3A1]">
+            Build verified skills, discover more meaningful opportunities, and prepare with clarity for every next step.
           </p>
 
-          {/* Action CTAs */}
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+          {/* Dual CTAs */}
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
             <button
               onClick={() => onNavigateTab('jobs')}
-              className="px-7 py-3.5 rounded-xl bg-[#0B5CFF] hover:bg-[#004CE6] text-white text-xs font-bold shadow-md shadow-blue-500/20 flex items-center gap-2 transition-all hover:scale-102"
+              className="sb-btn-primary px-7 py-3.5 text-sm font-bold shadow-[0_0_25px_rgba(182,255,59,0.35)]"
             >
-              <span>{t('hero_cta_candidate')}</span>
-              <ArrowRight className="w-4 h-4" />
+              <BriefcaseBusiness className="h-4 w-4" />
+              <span>Explore jobs</span>
+              <ArrowRight className="h-4 w-4" />
             </button>
-
             <button
-              onClick={() => onNavigateTab(user?.role === 'employer' ? 'employer' : 'login')}
-              className="px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold border border-slate-200 shadow-xs transition-all flex items-center gap-2"
+              onClick={() => onNavigateTab(user ? 'candidate-dashboard' : 'register')}
+              className="sb-btn-hero-secondary px-7 py-3.5 text-sm font-semibold"
             >
-              <Building2 className="w-4 h-4 text-slate-500" />
-              <span>{t('hero_cta_employer')}</span>
+              <Sparkles className="h-4 w-4 text-[#B6FF3B]" />
+              <span>Build your profile</span>
             </button>
           </div>
         </div>
 
-        {/* Live Platform Impact Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-12 pt-8 border-t border-slate-200/80 text-center bg-white/80 backdrop-blur-xs rounded-2xl p-4 shadow-xs">
-          <div className="p-3">
-            <p className="text-2xl sm:text-3xl font-extrabold text-slate-900">42%</p>
-            <p className="text-[11px] text-slate-500 mt-0.5">{t('stat_unemployment_reduced')}</p>
-          </div>
-          <div className="p-3">
-            <p className="text-2xl sm:text-3xl font-extrabold text-amber-600">1,240+</p>
-            <p className="text-[11px] text-slate-500 mt-0.5">{t('stat_verified_badges')}</p>
-          </div>
-          <div className="p-3">
-            <p className="text-2xl sm:text-3xl font-extrabold text-emerald-600">89.4%</p>
-            <p className="text-[11px] text-slate-500 mt-0.5">{t('stat_avg_job_fit')}</p>
-          </div>
-          <div className="p-3">
-            <p className="text-2xl sm:text-3xl font-extrabold text-[#0B5CFF]">3,800+</p>
-            <p className="text-[11px] text-slate-500 mt-0.5">{t('stat_active_learners')}</p>
-          </div>
+        {/* Hero Interactive Search Bar Widget */}
+        <div className="sb-hero-search mx-auto max-w-2xl">
+          <Search className="h-5 w-5 text-[#B6FF3B] shrink-0" />
+          <span className="text-sm text-[#9CA3A1]">What skill or role are you looking for?</span>
+          <button onClick={() => onNavigateTab('jobs')} className="text-sm">
+            <span>Find opportunities</span>
+            <ArrowRight className="h-4 w-4" />
+          </button>
         </div>
       </section>
 
-      {/* Core Innovation Modules Grid */}
-      <section className="space-y-8">
-        <div className="text-center max-w-xl mx-auto">
-          <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-            How SkillBridge Solves Youth Unemployment
-          </h2>
-          <p className="text-xs text-slate-500 mt-1.5">
-            Moving beyond resume keywords to verifiable competence, transparent AI explanations, and guided upskilling.
+      {/* 2. HOW IT WORKS SECTION */}
+      <section id="how-it-works" className="scroll-mt-24">
+        <div className="sb-section-heading">
+          <p className="sb-eyebrow">A simple, focused path</p>
+          <h2>Turn your abilities into opportunity.</h2>
+          <p>Everything you need to grow, prove your work, and make the next move with confidence.</p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {steps.map(([title, description], index) => (
+            <article key={title} className="sb-card p-6 flex flex-col justify-between">
+              <div>
+                <span className="sb-number text-sm">{index + 1}</span>
+                <h3 className="text-base font-bold text-white mt-4">{title}</h3>
+                <p className="mt-2 text-xs leading-relaxed text-[#9CA3A1]">{description}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* 3. CANDIDATE & FEATURES SECTION */}
+      <section className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+        <div>
+          <p className="sb-eyebrow">Made for candidates</p>
+          <h2 className="sb-display-heading">Make your skills visible.</h2>
+          <p className="sb-body-copy">
+            Build a profile that goes beyond keywords. Use assessments, a portfolio, a career roadmap, and interview practice to show what you can do.
           </p>
+          <button
+            onClick={() => onNavigateTab(user ? 'candidate-dashboard' : 'register')}
+            className="sb-btn-primary mt-8 px-6 py-3 text-sm font-bold"
+          >
+            <span>Start your profile</span>
+            <ArrowRight className="h-4 w-4" />
+          </button>
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Card 1 */}
-          <div
-            onClick={() => onNavigateTab('jobs')}
-            className="p-6 rounded-2xl bg-white border border-slate-200 hover:border-blue-300 hover:shadow-lg hover:shadow-blue-500/5 transition-all cursor-pointer group space-y-3"
-          >
-            <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#0B5CFF] group-hover:scale-110 transition-transform">
-              <Sparkles className="w-5 h-5" />
-            </div>
-            <h3 className="text-base font-bold text-slate-900 group-hover:text-[#0B5CFF] transition-colors">
-              {t('feature_1_title')}
-            </h3>
-            <p className="text-xs text-slate-500 leading-relaxed">{t('feature_1_desc')}</p>
-          </div>
-
-          {/* Card 2 */}
-          <div
-            onClick={() => onNavigateTab('roadmap')}
-            className="p-6 rounded-2xl bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-lg hover:shadow-emerald-500/5 transition-all cursor-pointer group space-y-3"
-          >
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 group-hover:scale-110 transition-transform">
-              <Compass className="w-5 h-5" />
-            </div>
-            <h3 className="text-base font-bold text-slate-900 group-hover:text-emerald-600 transition-colors">
-              {t('feature_2_title')}
-            </h3>
-            <p className="text-xs text-slate-500 leading-relaxed">{t('feature_2_desc')}</p>
-          </div>
-
-          {/* Card 3 */}
-          <div
-            onClick={() => onNavigateTab('assessments')}
-            className="p-6 rounded-2xl bg-white border border-slate-200 hover:border-amber-300 hover:shadow-lg hover:shadow-amber-500/5 transition-all cursor-pointer group space-y-3"
-          >
-            <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600 group-hover:scale-110 transition-transform">
-              <Award className="w-5 h-5" />
-            </div>
-            <h3 className="text-base font-bold text-slate-900 group-hover:text-amber-600 transition-colors">
-              {t('feature_3_title')}
-            </h3>
-            <p className="text-xs text-slate-500 leading-relaxed">{t('feature_3_desc')}</p>
-          </div>
-
-          {/* Card 4 */}
-          <div
-            onClick={() => onNavigateTab('interview')}
-            className="p-6 rounded-2xl bg-white border border-slate-200 hover:border-rose-300 hover:shadow-lg hover:shadow-rose-500/5 transition-all cursor-pointer group space-y-3"
-          >
-            <div className="w-10 h-10 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-600 group-hover:scale-110 transition-transform">
-              <Mic className="w-5 h-5" />
-            </div>
-            <h3 className="text-base font-bold text-slate-900 group-hover:text-rose-600 transition-colors">
-              {t('feature_4_title')}
-            </h3>
-            <p className="text-xs text-slate-500 leading-relaxed">{t('feature_4_desc')}</p>
-          </div>
-
-          {/* Card 5 */}
-          <div
-            onClick={() => onNavigateTab('portfolio')}
-            className="p-6 rounded-2xl bg-white border border-slate-200 hover:border-cyan-300 hover:shadow-lg hover:shadow-cyan-500/5 transition-all cursor-pointer group space-y-3"
-          >
-            <div className="w-10 h-10 rounded-xl bg-cyan-50 border border-cyan-100 flex items-center justify-center text-cyan-600 group-hover:scale-110 transition-transform">
-              <FolderGit2 className="w-5 h-5" />
-            </div>
-            <h3 className="text-base font-bold text-slate-900 group-hover:text-cyan-600 transition-colors">
-              {t('feature_5_title')}
-            </h3>
-            <p className="text-xs text-slate-500 leading-relaxed">{t('feature_5_desc')}</p>
-          </div>
-
-          {/* Card 6 */}
-          <div className="p-6 rounded-2xl bg-white border border-slate-200 hover:border-purple-300 hover:shadow-lg hover:shadow-purple-500/5 transition-all space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-50 border border-purple-100 flex items-center justify-center text-purple-600">
-              <Languages className="w-5 h-5" />
-            </div>
-            <h3 className="text-base font-bold text-slate-900">{t('feature_6_title')}</h3>
-            <p className="text-xs text-slate-500 leading-relaxed">{t('feature_6_desc')}</p>
-          </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {features.map(([Icon, label, description]) => (
+            <article key={label} className="sb-card sb-feature-card">
+              <span className="sb-feature-icon">
+                <Icon className="h-5 w-5 text-[#B6FF3B]" />
+              </span>
+              <h3 className="text-base font-bold text-white">{label}</h3>
+              <p className="text-xs leading-relaxed text-[#9CA3A1]">{description}</p>
+            </article>
+          ))}
         </div>
       </section>
 
-      {/* Quick Test Drive Banner */}
-      <section className="bg-gradient-to-r from-blue-600 via-[#0B5CFF] to-indigo-600 rounded-3xl p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-lg shadow-blue-500/15 text-white">
-        <div className="space-y-1.5 text-center md:text-left">
-          <h3 className="text-xl font-bold text-white">Ready to test your skills and earn verified badges?</h3>
-          <p className="text-xs text-blue-100 max-w-lg">
-            Take a 10-minute skill assessment and immediately verify your score with employers.
+      {/* 4. RECRUITERS SECTION */}
+      <section id="recruiters" className="sb-recruiter-panel">
+        <div className="sb-recruiter-workspace">
+          <div className="flex items-center gap-3">
+            <span className="sb-feature-icon">
+              <UserRound className="h-5 w-5 text-[#B6FF3B]" />
+            </span>
+            <div>
+              <p className="font-bold text-white text-base">Recruiter workspace</p>
+              <p className="text-xs text-[#9CA3A1]">A calm, clear hiring pipeline</p>
+            </div>
+          </div>
+          <div className="mt-6 grid grid-cols-2 gap-3 text-xs text-white">
+            <span className="flex items-center justify-between">Post jobs <ArrowRight className="h-3 w-3 text-[#B6FF3B]" /></span>
+            <span className="flex items-center justify-between">Find candidates <ArrowRight className="h-3 w-3 text-[#B6FF3B]" /></span>
+            <span className="flex items-center justify-between">Shortlist talent <ArrowRight className="h-3 w-3 text-[#B6FF3B]" /></span>
+            <span className="flex items-center justify-between">Schedule interviews <ArrowRight className="h-3 w-3 text-[#B6FF3B]" /></span>
+          </div>
+        </div>
+        <div>
+          <p className="sb-eyebrow">For recruiters</p>
+          <h2 className="sb-display-heading">Hire for demonstrated capability.</h2>
+          <p className="sb-body-copy">
+            Create roles, discover candidates, review applications, and manage interviews from one connected workspace.
+          </p>
+          <button onClick={recruiterAction} className="sb-btn-primary mt-8 px-6 py-3 text-sm font-bold">
+            <span>Explore recruiter tools</span>
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
+      </section>
+
+      {/* 5. AI MOCK INTERVIEW CALLOUT */}
+      <section className="sb-callout">
+        <div className="max-w-xl">
+          <p className="sb-eyebrow">AI mock interview</p>
+          <h2 className="sb-display-heading">Practice with purposeful feedback.</h2>
+          <p className="sb-body-copy">
+            Choose a role and difficulty, respond to interview questions, then use practical feedback to make the next round better.
           </p>
         </div>
         <button
-          onClick={() => onNavigateTab('assessments')}
-          className="px-6 py-3 rounded-xl bg-white hover:bg-blue-50 text-slate-900 text-xs font-black shadow-md transition-all shrink-0 flex items-center gap-2"
+          onClick={() => onNavigateTab(user ? 'interview' : 'login')}
+          className="sb-btn-secondary shrink-0 px-6 py-3.5 text-sm font-semibold"
         >
-          <span>Take a Skill Assessment</span>
-          <ArrowRight className="w-4 h-4 text-[#0B5CFF]" />
+          <Mic className="h-4 w-4 text-[#B6FF3B]" />
+          <span>Try interview practice</span>
+        </button>
+      </section>
+
+      {/* 6. BOTTOM CTA */}
+      <section className="py-12 text-center flex flex-col items-center">
+        <div className="w-14 h-14 rounded-2xl bg-[#B6FF3B]/10 border border-[#B6FF3B]/30 flex items-center justify-center shadow-[0_0_20px_rgba(182,255,59,0.2)]">
+          <ShieldCheck className="h-7 w-7 text-[#B6FF3B]" />
+        </div>
+        <h2 className="mt-6 text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+          Ready to bridge the gap?
+        </h2>
+        <p className="mx-auto mt-3 max-w-md text-base text-[#9CA3A1]">
+          Start building a skill-first path to your next opportunity.
+        </p>
+        <button
+          onClick={() => onNavigateTab(user ? 'candidate-dashboard' : 'register')}
+          className="sb-btn-primary mt-8 px-7 py-3.5 text-sm font-bold shadow-[0_0_25px_rgba(182,255,59,0.35)]"
+        >
+          <CheckCircle2 className="h-4 w-4" />
+          <span>Get started</span>
         </button>
       </section>
     </div>

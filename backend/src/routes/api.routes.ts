@@ -4,14 +4,13 @@ import { JobController } from '../controllers/job.controller.js';
 import { MatchController } from '../controllers/match.controller.js';
 import { AssessmentController } from '../controllers/assessment.controller.js';
 import { RoadmapController } from '../controllers/roadmap.controller.js';
-import { InterviewController } from '../controllers/interview.controller.js';
 import { PortfolioController } from '../controllers/portfolio.controller.js';
 import { ApplicationController } from '../controllers/application.controller.js';
 import { AdminController } from '../controllers/admin.controller.js';
 import { PlatformController } from '../controllers/platform.controller.js';
 import { CandidateProfileController } from '../controllers/candidateProfile.controller.js';
 import { MockInterviewController } from '../controllers/mockInterview.controller.js';
-import { authenticateToken, requireRole } from '../middleware/auth.middleware.js';
+import { authenticateToken, optionalAuthenticateToken, requireRole } from '../middleware/auth.middleware.js';
 
 const router = Router();
 
@@ -20,31 +19,14 @@ router.post('/auth/register', AuthController.register);
 router.post('/auth/login', AuthController.login);
 router.get('/auth/me', authenticateToken, AuthController.getMe);
 router.put('/auth/profile', authenticateToken, AuthController.updateProfile);
-router.post('/auth/biometric/register', authenticateToken, AuthController.registerBiometric);
-router.post('/auth/biometric/login', AuthController.loginBiometric);
 
 // --- Public Badge Verification ---
 router.get('/badges/verify/:badgeCode', AssessmentController.verifyBadgePublic);
 
-// --- Jobs & Matching ---
-router.get('/jobs', (req, res, next) => {
-  const authHeader = req.headers['authorization'];
-  if (authHeader) {
-    authenticateToken(req as any, res, () => JobController.getAllJobs(req as any, res));
-  } else {
-    JobController.getAllJobs(req as any, res);
-  }
-});
-
+// --- Jobs & Matching (Public, with optional auth for candidate fit scoring) ---
+router.get('/jobs', optionalAuthenticateToken, JobController.getAllJobs);
 router.get('/jobs/recommendations', authenticateToken, MatchController.getRecommendations);
-router.get('/jobs/:id', (req, res, next) => {
-  const authHeader = req.headers['authorization'];
-  if (authHeader) {
-    authenticateToken(req as any, res, () => JobController.getJobById(req as any, res));
-  } else {
-    JobController.getJobById(req as any, res);
-  }
-});
+router.get('/jobs/:id', optionalAuthenticateToken, JobController.getJobById);
 router.get('/jobs/:jobId/match-explanation', authenticateToken, MatchController.getJobFitExplanation);
 router.post('/jobs', authenticateToken, requireRole(['employer', 'admin']), JobController.createJob);
 router.get('/employer/my-jobs', authenticateToken, requireRole(['employer', 'admin']), JobController.getMyPostedJobs);
@@ -59,12 +41,6 @@ router.get('/badges/my', authenticateToken, AssessmentController.getMyBadges);
 router.post('/roadmap/generate', authenticateToken, RoadmapController.generateRoadmap);
 router.get('/roadmap/my', authenticateToken, RoadmapController.getMyRoadmaps);
 router.put('/roadmap/:id/step', authenticateToken, RoadmapController.toggleStepItem);
-
-// --- AI Mock Interview Simulator ---
-router.get('/interview/questions', authenticateToken, InterviewController.getQuestions);
-router.post('/interview/evaluate', authenticateToken, InterviewController.evaluateResponse);
-router.post('/interview/save', authenticateToken, InterviewController.saveSession);
-router.get('/interview/history', authenticateToken, InterviewController.getHistory);
 
 // --- Dedicated AI Mock Interview Engine ---
 router.post('/mock-interview/start', authenticateToken, requireRole(['job_seeker', 'admin']), MockInterviewController.startSession);

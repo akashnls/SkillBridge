@@ -66,7 +66,7 @@ export const authAPI = {
 };
 
 export const jobsAPI = {
-  getJobs: (params?: { search?: string; job_type?: string; experience_level?: string; location?: string }) =>
+  getJobs: (params?: { search?: string; job_type?: string; experience_level?: string; location?: string; status?: string }) =>
     api.get<{ success: boolean; count: number; jobs: Job[] }>('/jobs', { params }),
   getJobById: (id: string) => api.get<{ success: boolean; job: Job & { fit_explanation?: JobFitExplanation; has_applied?: boolean } }>(`/jobs/${id}`),
   getMatchExplanation: (jobId: string) => api.get<{ success: boolean; match: JobFitExplanation }>(`/jobs/${jobId}/match-explanation`),
@@ -323,3 +323,5 @@ export const mockInterviewAPI = {
 };
 
 export default api;
+
+

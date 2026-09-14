@@ -50,24 +50,25 @@ export const SkillAssessmentsPage: React.FC = () => {
 
   return (
     <div className="space-y-10 max-w-7xl mx-auto">
-      {/* Header Banner - Zoom Bonsai style */}
-      <div className="bg-white rounded-3xl border border-slate-200 p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xs">
-        <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="px-2.5 py-0.5 rounded text-[11px] font-bold bg-blue-50 text-[#0B5CFF] border border-blue-200">
+      {/* Header Banner - Dark Fintech style */}
+      <div className="bg-[#16181A] rounded-3xl border border-white/10 p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xl relative overflow-hidden">
+        <div className="absolute -top-24 -right-24 w-60 h-60 bg-[#B6FF3B]/5 rounded-full blur-3xl pointer-events-none" />
+        <div className="relative z-10">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#B6FF3B]/10 text-[#B6FF3B] border border-[#B6FF3B]/25">
               Verifiable Micro-Credentialing Engine
             </span>
           </div>
-          <h2 className="text-2xl font-extrabold text-slate-900">{t('assessments_title')}</h2>
-          <p className="text-xs text-slate-500 mt-1 max-w-xl">{t('assessments_subtitle')}</p>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">{t('assessments_title')}</h2>
+          <p className="text-xs sm:text-sm text-[#9CA3A1] mt-1.5 max-w-xl leading-relaxed">{t('assessments_subtitle')}</p>
         </div>
 
-        <div className="bg-blue-50/50 p-4 rounded-2xl border border-blue-200 text-xs space-y-1">
-          <div className="flex items-center gap-2 text-[#0B5CFF] font-bold">
+        <div className="bg-[#101211] p-4 rounded-2xl border border-[#B6FF3B]/20 text-xs space-y-1.5 relative z-10">
+          <div className="flex items-center gap-2 text-[#B6FF3B] font-bold">
             <ShieldCheck className="w-4 h-4" />
             <span>Cryptographic Proof</span>
           </div>
-          <p className="text-[11px] text-slate-600">
+          <p className="text-[11px] text-[#9CA3A1] max-w-xs">
             Earned badges receive a unique SHA-256 hash verifiable by employers.
           </p>
         </div>
@@ -77,11 +78,11 @@ export const SkillAssessmentsPage: React.FC = () => {
       {user && user.role === 'job_seeker' && badges.length > 0 && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <Award className="w-5 h-5 text-amber-500" />
+            <h3 className="text-lg font-bold text-white flex items-center gap-2">
+              <Award className="w-5 h-5 text-amber-400" />
               <span>Your Earned Micro-Credentials ({badges.length})</span>
             </h3>
-            <span className="text-xs text-emerald-800 font-semibold bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+            <span className="text-xs text-[#B6FF3B] font-semibold bg-[#B6FF3B]/10 px-3.5 py-1 rounded-full border border-[#B6FF3B]/30">
               +{badges.length * 5}% Job-Fit Bonus Active
             </span>
           </div>
@@ -96,13 +97,13 @@ export const SkillAssessmentsPage: React.FC = () => {
 
       {/* Available Assessments Grid */}
       <div className="space-y-4">
-        <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-          <Zap className="w-5 h-5 text-[#0B5CFF]" />
+        <h3 className="text-lg font-bold text-white flex items-center gap-2">
+          <Zap className="w-5 h-5 text-[#B6FF3B]" />
           <span>Available Skill Certifications</span>
         </h3>
 
         {loading ? (
-          <div className="text-center py-12 text-slate-500 text-xs">Loading skill assessment directory...</div>
+          <div className="text-center py-12 text-[#9CA3A1] text-xs">Loading skill assessment directory...</div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {assessments.map((asm) => {
@@ -110,37 +111,37 @@ export const SkillAssessmentsPage: React.FC = () => {
               return (
                 <div
                   key={asm.id}
-                  className={`p-6 rounded-2xl border transition-all flex flex-col justify-between bg-white ${
+                  className={`p-6 rounded-2xl border transition-all flex flex-col justify-between bg-[#16181A] ${
                     alreadyEarned
-                      ? 'border-emerald-300 shadow-xs'
-                      : 'border-slate-200 hover:border-blue-300 hover:shadow-md hover:shadow-blue-500/5'
+                      ? 'border-[#B6FF3B]/50 shadow-lg shadow-[#B6FF3B]/5'
+                      : 'border-white/8 hover:border-[#B6FF3B]/30 hover:shadow-xl hover:shadow-[#B6FF3B]/5'
                   }`}
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3 mb-3">
-                      <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-[#0B5CFF] border border-blue-200">
+                      <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/5 text-[#B6FF3B] border border-white/10">
                         {asm.category}
                       </span>
                       {alreadyEarned && (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#B6FF3B]/10 text-[#B6FF3B] border border-[#B6FF3B]/30 flex items-center gap-1">
                           <CheckCircle2 className="w-3 h-3" /> Badge Earned
                         </span>
                       )}
                     </div>
 
-                    <h4 className="text-base font-bold text-slate-900 mb-2">{asm.title}</h4>
-                    <p className="text-xs text-slate-500 mb-4 leading-relaxed">
+                    <h4 className="text-base font-bold text-white mb-2">{asm.title}</h4>
+                    <p className="text-xs text-[#9CA3A1] mb-4 leading-relaxed">
                       Evaluate fundamental concepts, debugging proficiency, and architecture principles for{' '}
-                      <strong className="text-slate-800">{asm.skill_name}</strong>.
+                      <strong className="text-white">{asm.skill_name}</strong>.
                     </p>
 
-                    <div className="flex items-center gap-4 text-xs text-slate-500 border-t border-slate-100 pt-3 mb-4">
+                    <div className="flex items-center gap-4 text-xs text-[#9CA3A1] border-t border-white/8 pt-3 mb-4">
                       <span className="flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 text-slate-400" />
+                        <Clock className="w-3.5 h-3.5 text-[#9CA3A1]" />
                         {asm.duration_minutes} Mins
                       </span>
                       <span className="flex items-center gap-1">
-                        <BookOpen className="w-3.5 h-3.5 text-slate-400" />
+                        <BookOpen className="w-3.5 h-3.5 text-[#9CA3A1]" />
                         {asm.total_questions} Questions
                       </span>
                       <span>Pass: {asm.pass_percentage}%</span>
@@ -149,10 +150,10 @@ export const SkillAssessmentsPage: React.FC = () => {
 
                   <button
                     onClick={() => setActiveQuizId(asm.id)}
-                    className={`w-full py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
+                    className={`w-full py-2.5 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-2 ${
                       alreadyEarned
-                        ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200'
-                        : 'bg-[#0B5CFF] hover:bg-[#004CE6] text-white shadow-md shadow-blue-500/20'
+                        ? 'bg-white/5 hover:bg-white/10 text-white border border-white/10'
+                        : 'bg-[#B6FF3B] hover:bg-[#C6FF5A] text-[#0B0D0C] shadow-lg shadow-[#B6FF3B]/20 hover:scale-[1.02] active:scale-[0.98]'
                     }`}
                   >
                     <span>{alreadyEarned ? 'Retake Assessment' : t('btn_start_assessment')}</span>
@@ -176,3 +177,5 @@ export const SkillAssessmentsPage: React.FC = () => {
     </div>
   );
 };
+
+

@@ -175,28 +175,29 @@ export const MockInterviewRoom: React.FC = () => {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      {/* Session Header / Setup - Zoom Bonsai style */}
+      {/* Session Header / Setup - Dark Fintech style */}
       {!started ? (
-        <div className="bg-white rounded-3xl border border-slate-200 p-8 shadow-xs text-center space-y-6">
-          <div className="w-16 h-16 rounded-2xl bg-blue-50 border border-blue-200 p-3 mx-auto flex items-center justify-center text-[#0B5CFF] shadow-xs">
+        <div className="bg-[#16181A] rounded-3xl border border-white/10 p-8 shadow-xl text-center space-y-6 relative overflow-hidden">
+          <div className="absolute -top-24 -right-24 w-60 h-60 bg-[#B6FF3B]/5 rounded-full blur-3xl pointer-events-none" />
+          <div className="w-16 h-16 rounded-2xl bg-[#B6FF3B]/10 border border-[#B6FF3B]/30 p-3 mx-auto flex items-center justify-center text-[#B6FF3B] shadow-lg relative z-10">
             <BrainCircuit className="w-9 h-9" />
           </div>
 
-          <div className="max-w-xl mx-auto">
-            <h2 className="text-2xl font-extrabold text-slate-900">{t('interview_title')}</h2>
-            <p className="text-xs text-slate-500 mt-2 leading-relaxed">{t('interview_subtitle')}</p>
+          <div className="max-w-xl mx-auto relative z-10">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">{t('interview_title')}</h2>
+            <p className="text-xs sm:text-sm text-[#9CA3A1] mt-2 leading-relaxed">{t('interview_subtitle')}</p>
           </div>
 
           {/* Configuration Form */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-lg mx-auto text-left">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-lg mx-auto text-left relative z-10">
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-[#9CA3A1] uppercase tracking-wider mb-2">
                 Target Role
               </label>
               <select
                 value={selectedRole}
                 onChange={(e) => setSelectedRole(e.target.value)}
-                className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-[#0B5CFF] focus:bg-white"
+                className="w-full bg-[#101211] border border-white/10 rounded-full px-4 py-2.5 text-xs text-white focus:outline-none focus:border-[#B6FF3B] focus:ring-1 focus:ring-[#B6FF3B]"
               >
                 <option>Full Stack Web Developer</option>
                 <option>Frontend Engineer (React)</option>
@@ -207,13 +208,13 @@ export const MockInterviewRoom: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-[#9CA3A1] uppercase tracking-wider mb-2">
                 Difficulty Tier
               </label>
               <select
                 value={selectedDifficulty}
                 onChange={(e) => setSelectedDifficulty(e.target.value)}
-                className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-[#0B5CFF] focus:bg-white"
+                className="w-full bg-[#101211] border border-white/10 rounded-full px-4 py-2.5 text-xs text-white focus:outline-none focus:border-[#B6FF3B] focus:ring-1 focus:ring-[#B6FF3B]"
               >
                 <option>Junior / Entry-Level</option>
                 <option>Intermediate</option>
@@ -225,24 +226,24 @@ export const MockInterviewRoom: React.FC = () => {
           <button
             onClick={startSession}
             disabled={loadingQuestions}
-            className="px-8 py-3.5 rounded-xl bg-[#0B5CFF] hover:bg-[#004CE6] text-white text-sm font-bold shadow-md shadow-blue-500/20 transition-all inline-flex items-center gap-2"
+            className="px-8 py-3.5 rounded-full bg-[#B6FF3B] hover:bg-[#C6FF5A] text-[#0B0D0C] text-sm font-bold shadow-lg shadow-[#B6FF3B]/20 transition-all inline-flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98] relative z-10"
           >
-            <Sparkles className="w-4 h-4 text-white" />
+            <Sparkles className="w-4 h-4 text-[#0B0D0C]" />
             <span>{loadingQuestions ? 'Preparing Interview Room...' : 'Start AI Interview Session'}</span>
           </button>
         </div>
       ) : (
         /* Active Interview Simulator */
-        <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs flex flex-col">
+        <div className="bg-[#16181A] rounded-3xl border border-white/10 overflow-hidden shadow-2xl flex flex-col">
           {/* Top Status Bar */}
-          <div className="p-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between">
+          <div className="p-4 bg-[#101211] border-b border-white/8 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-[#0B5CFF]">
+              <div className="w-8 h-8 rounded-full bg-[#B6FF3B]/10 border border-[#B6FF3B]/30 flex items-center justify-center text-[#B6FF3B]">
                 <Bot className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-xs font-bold text-slate-900">{selectedRole} Interview Room</p>
-                <p className="text-[10px] text-slate-500">
+                <p className="text-xs font-bold text-white">{selectedRole} Interview Room</p>
+                <p className="text-[10px] text-[#9CA3A1]">
                   Question {currentQIndex + 1} of {questions.length} • {selectedDifficulty}
                 </p>
               </div>
@@ -252,15 +253,15 @@ export const MockInterviewRoom: React.FC = () => {
               <button
                 onClick={() => setTtsEnabled(!ttsEnabled)}
                 title="Toggle AI Speech"
-                className={`p-2 rounded-xl text-xs border transition-all ${
-                  ttsEnabled ? 'bg-blue-50 border-blue-200 text-[#0B5CFF]' : 'bg-white border-slate-200 text-slate-400'
+                className={`p-2 rounded-full text-xs border transition-all ${
+                  ttsEnabled ? 'bg-[#B6FF3B]/10 border-[#B6FF3B]/30 text-[#B6FF3B]' : 'bg-white/5 border-white/10 text-[#6B7280]'
                 }`}
               >
                 {ttsEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
               </button>
               <button
                 onClick={() => setStarted(false)}
-                className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200 shadow-xs"
+                className="px-4 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-white text-xs font-semibold border border-white/10 transition-all"
               >
                 End Session
               </button>
@@ -268,28 +269,28 @@ export const MockInterviewRoom: React.FC = () => {
           </div>
 
           {/* Chat Transcript Area */}
-          <div className="p-6 space-y-4 max-h-[420px] overflow-y-auto bg-[#F8FAFC]">
+          <div className="p-6 space-y-4 max-h-[420px] overflow-y-auto bg-[#0B0D0C]">
             {chatHistory.map((item, idx) => (
               <div
                 key={idx}
                 className={`flex gap-3 ${item.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 {item.role === 'ai' && (
-                  <div className="w-8 h-8 rounded-full bg-blue-50 border border-blue-200 text-[#0B5CFF] flex items-center justify-center shrink-0 mt-1">
+                  <div className="w-8 h-8 rounded-full bg-[#B6FF3B]/10 border border-[#B6FF3B]/30 text-[#B6FF3B] flex items-center justify-center shrink-0 mt-1">
                     <Bot className="w-4 h-4" />
                   </div>
                 )}
                 <div
                   className={`max-w-xl p-4 rounded-2xl text-xs leading-relaxed ${
                     item.role === 'user'
-                      ? 'bg-[#0B5CFF] text-white rounded-br-none shadow-sm'
-                      : 'bg-white border border-slate-200 text-slate-800 rounded-bl-none shadow-xs'
+                      ? 'bg-[#B6FF3B] text-[#0B0D0C] font-medium rounded-br-none shadow-lg shadow-[#B6FF3B]/10'
+                      : 'bg-[#16181A] border border-white/8 text-white rounded-bl-none shadow-sm'
                   }`}
                 >
                   <p className="whitespace-pre-wrap">{item.text}</p>
                 </div>
                 {item.role === 'user' && (
-                  <div className="w-8 h-8 rounded-full bg-blue-100 border border-blue-200 text-[#0B5CFF] flex items-center justify-center shrink-0 mt-1">
+                  <div className="w-8 h-8 rounded-full bg-white/10 border border-white/20 text-white flex items-center justify-center shrink-0 mt-1">
                     <User className="w-4 h-4" />
                   </div>
                 )}
@@ -299,88 +300,88 @@ export const MockInterviewRoom: React.FC = () => {
 
           {/* Real-Time AI Scorecard (if last evaluation available) */}
           {currentEvaluation && (
-            <div className="p-4 bg-blue-50/40 border-t border-b border-blue-100 space-y-3">
+            <div className="p-4 bg-[#101211] border-t border-b border-white/8 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#0B5CFF] uppercase tracking-wider flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#0B5CFF]" /> AI Real-Time Feedback
+                <span className="text-xs font-bold text-[#B6FF3B] uppercase tracking-wider flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[#B6FF3B]" /> AI Real-Time Feedback
                 </span>
-                <span className="text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                <span className="text-xs font-bold text-[#B6FF3B] bg-[#B6FF3B]/10 px-3 py-1 rounded-full border border-[#B6FF3B]/30">
                   {currentEvaluation.overall_score}% Evaluation Score
                 </span>
               </div>
 
               {/* 4 Metrics Progress */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
-                <div className="p-2 rounded-xl bg-white border border-slate-200 shadow-xs">
-                  <span className="text-[10px] text-slate-500 uppercase block font-medium">Clarity</span>
-                  <span className="text-sm font-bold text-slate-900">{currentEvaluation.clarity_score}%</span>
+                <div className="p-2.5 rounded-xl bg-[#16181A] border border-white/8">
+                  <span className="text-[10px] text-[#6B7280] uppercase block font-medium">Clarity</span>
+                  <span className="text-sm font-bold text-white">{currentEvaluation.clarity_score}%</span>
                 </div>
-                <div className="p-2 rounded-xl bg-white border border-slate-200 shadow-xs">
-                  <span className="text-[10px] text-slate-500 uppercase block font-medium">Technical Depth</span>
-                  <span className="text-sm font-bold text-[#0B5CFF]">
+                <div className="p-2.5 rounded-xl bg-[#16181A] border border-white/8">
+                  <span className="text-[10px] text-[#6B7280] uppercase block font-medium">Technical Depth</span>
+                  <span className="text-sm font-bold text-[#B6FF3B]">
                     {currentEvaluation.technical_relevance_score}%
                   </span>
                 </div>
-                <div className="p-2 rounded-xl bg-white border border-slate-200 shadow-xs">
-                  <span className="text-[10px] text-slate-500 uppercase block font-medium">Completeness</span>
-                  <span className="text-sm font-bold text-cyan-700">{currentEvaluation.completeness_score}%</span>
+                <div className="p-2.5 rounded-xl bg-[#16181A] border border-white/8">
+                  <span className="text-[10px] text-[#6B7280] uppercase block font-medium">Completeness</span>
+                  <span className="text-sm font-bold text-[#B6FF3B]">{currentEvaluation.completeness_score}%</span>
                 </div>
-                <div className="p-2 rounded-xl bg-white border border-slate-200 shadow-xs">
-                  <span className="text-[10px] text-slate-500 uppercase block font-medium">STAR Method</span>
-                  <span className="text-sm font-bold text-amber-700">{currentEvaluation.star_alignment_score}%</span>
+                <div className="p-2.5 rounded-xl bg-[#16181A] border border-white/8">
+                  <span className="text-[10px] text-[#6B7280] uppercase block font-medium">STAR Method</span>
+                  <span className="text-sm font-bold text-amber-400">{currentEvaluation.star_alignment_score}%</span>
                 </div>
               </div>
 
               {/* Coaching Tip */}
-              <p className="text-[11px] text-slate-700 bg-white p-2.5 rounded-xl border border-slate-200">
-                💡 <strong className="text-[#0B5CFF]">Coaching Tip:</strong> {currentEvaluation.actionable_tip}
+              <p className="text-[11px] text-[#9CA3A1] bg-[#16181A] p-3 rounded-xl border border-white/5">
+                💡 <strong className="text-[#B6FF3B]">Coaching Tip:</strong> {currentEvaluation.actionable_tip}
               </p>
             </div>
           )}
 
           {/* User Input Controls */}
           {!sessionCompleted ? (
-            <div className="p-4 bg-white border-t border-slate-200 space-y-3">
+            <div className="p-4 bg-[#101211] border-t border-white/8 space-y-3">
               <textarea
                 value={userAnswerText}
                 onChange={(e) => setUserAnswerText(e.target.value)}
                 placeholder="Type your structured answer here, or click the mic button to speak..."
                 rows={3}
-                className="w-full bg-[#F8FAFC] border border-slate-200 rounded-2xl p-3 text-xs text-slate-900 focus:outline-none focus:border-[#0B5CFF] focus:bg-white resize-none"
+                className="w-full bg-[#16181A] border border-white/10 rounded-2xl p-3 text-xs text-white placeholder-[#6B7280] focus:outline-none focus:border-[#B6FF3B] focus:ring-1 focus:ring-[#B6FF3B] resize-none"
               />
 
               <div className="flex items-center justify-between">
                 <button
                   onClick={toggleSpeechRecognition}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 border transition-all ${
+                  className={`px-4 py-2 rounded-full text-xs font-bold flex items-center gap-2 border transition-all ${
                     isRecording
                       ? 'bg-rose-600 text-white border-rose-500 animate-pulse'
-                      : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200 shadow-xs'
+                      : 'bg-white/5 hover:bg-white/10 text-white border-white/10'
                   }`}
                 >
-                  {isRecording ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4 text-rose-500" />}
+                  {isRecording ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4 text-rose-400" />}
                   <span>{isRecording ? 'Listening... Click to Stop' : t('btn_record_voice')}</span>
                 </button>
 
                 <button
                   onClick={handleEvaluateAnswer}
                   disabled={evaluating || !userAnswerText.trim()}
-                  className="px-6 py-2 rounded-xl bg-[#0B5CFF] hover:bg-[#004CE6] disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-blue-500/20 transition-all"
+                  className="px-6 py-2.5 rounded-full bg-[#B6FF3B] hover:bg-[#C6FF5A] disabled:opacity-40 text-[#0B0D0C] text-xs font-bold flex items-center gap-2 shadow-lg shadow-[#B6FF3B]/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-white" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#0B0D0C]" />
                   <span>{evaluating ? 'Analyzing Speech & Content...' : t('btn_submit_answer')}</span>
                 </button>
               </div>
             </div>
           ) : (
             /* Completed Session Card */
-            <div className="p-6 bg-slate-50/80 border-t border-slate-200 text-center space-y-4">
-              <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto">
-                <Award className="w-6 h-6" />
+            <div className="p-8 bg-[#101211] border-t border-white/8 text-center space-y-4">
+              <div className="w-14 h-14 rounded-full bg-[#B6FF3B]/10 border border-[#B6FF3B]/30 text-[#B6FF3B] flex items-center justify-center mx-auto shadow-lg">
+                <Award className="w-7 h-7" />
               </div>
               <div>
-                <h4 className="text-base font-bold text-slate-900">Mock Interview Practice Completed!</h4>
-                <p className="text-xs text-slate-500 mt-1">
+                <h4 className="text-lg font-bold text-white">Mock Interview Practice Completed!</h4>
+                <p className="text-xs text-[#9CA3A1] mt-1">
                   You have successfully answered all role-specific simulation questions.
                 </p>
               </div>
@@ -389,14 +390,14 @@ export const MockInterviewRoom: React.FC = () => {
                 <button
                   onClick={handleSaveSession}
                   disabled={saving || saveSuccess}
-                  className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition-all"
+                  className="px-6 py-2.5 rounded-full bg-[#B6FF3B] hover:bg-[#C6FF5A] text-[#0B0D0C] text-xs font-bold shadow-lg shadow-[#B6FF3B]/20 flex items-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.98]"
                 >
                   <CheckCircle2 className="w-4 h-4" />
                   <span>{saveSuccess ? 'Session Saved to Profile!' : saving ? 'Saving...' : 'Save Session Record'}</span>
                 </button>
                 <button
                   onClick={() => setStarted(false)}
-                  className="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200 shadow-xs"
+                  className="px-5 py-2.5 rounded-full bg-white/5 hover:bg-white/10 text-white text-xs font-semibold border border-white/10 transition-all"
                 >
                   New Session
                 </button>
@@ -408,3 +409,5 @@ export const MockInterviewRoom: React.FC = () => {
     </div>
   );
 };
+
+

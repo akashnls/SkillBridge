@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from '../../context/RouterContext.js';
 import { candidateAPI } from '../../services/api.js';
+import { PageHeader } from '../../components/PageHeader.js';
 import {
   BookOpen,
   CheckCircle2,
@@ -164,7 +165,7 @@ export const CandidateInterviewPrepView: React.FC = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <div className="w-10 h-10 border-4 border-teal-500/20 border-t-teal-500 rounded-full animate-spin" />
+        <div className="w-10 h-10 border-4 border-[#4a5e2f]/20 border-t-[#4a5e2f] rounded-full animate-spin" />
       </div>
     );
   }
@@ -172,65 +173,55 @@ export const CandidateInterviewPrepView: React.FC = () => {
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
       {/* Header */}
-      <div className="bg-slate-950/70 p-6 sm:p-8 rounded-2xl border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xl">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-teal-500/20 text-teal-300 border border-teal-500/30">
-              Curated Question Bank
-            </span>
-            <span className="text-xs text-slate-400">STAR Method & Architecture Frameworks</span>
+      <PageHeader
+        badge="CURATED QUESTION BANK"
+        badgeSubtext="STAR Method & Architecture Frameworks"
+        icon={<BookOpen className="w-6 h-6" />}
+        title="Interview Preparation"
+        subtitle="Master high-frequency Technical, HR, Behavioral, and Coding questions. Track completed topics and save your talking points."
+        actions={
+          <div className="p-4 bg-white/[0.03] backdrop-blur-sm rounded-xl border border-white/[0.08] text-center space-y-2 shrink-0 max-w-xs shadow-lg">
+            <div className="flex items-center justify-center gap-1.5 text-[#B6FF3B] text-xs font-bold">
+              <Sparkles className="w-4 h-4" />
+              <span>Ready for Live Simulation?</span>
+            </div>
+            <p className="text-[11px] text-[#9CA3A1] leading-relaxed">
+              Practice conversational responses with our adaptive AI interview coach.
+            </p>
+            <button
+              onClick={() => navigate('/candidate/mock-interview')}
+              className="sb-btn-primary w-full py-2 text-xs font-bold"
+            >
+              Start AI Mock Interview
+            </button>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white flex items-center gap-2.5">
-            <BookOpen className="w-7 h-7 text-teal-400" />
-            <span>Interview Preparation</span>
-          </h1>
-          <p className="text-sm text-slate-300 mt-1 max-w-xl">
-            Master high-frequency Technical, HR, Behavioral, and Coding questions. Track completed topics and save your talking points.
-          </p>
-        </div>
-
-        {/* AI Mock Interview CTA */}
-        <div className="p-4 bg-gradient-to-br from-indigo-950/60 to-slate-900 rounded-2xl border border-indigo-500/30 text-center space-y-2 shrink-0 max-w-xs">
-          <div className="flex items-center justify-center gap-1.5 text-amber-300 text-xs font-bold">
-            <Sparkles className="w-4 h-4" />
-            <span>Ready for Live Simulation?</span>
-          </div>
-          <p className="text-[11px] text-slate-400 leading-relaxed">
-            Practice conversational responses with our adaptive AI interview coach.
-          </p>
-          <button
-            onClick={() => navigate('/candidate/mock-interview')}
-            className="w-full py-2 bg-gradient-to-r from-teal-500 to-indigo-600 hover:from-teal-400 hover:to-indigo-500 text-white rounded-xl text-xs font-bold shadow-md shadow-teal-500/20 transition-all cursor-pointer"
-          >
-            Start AI Mock Interview
-          </button>
-        </div>
-      </div>
+        }
+      />
 
       {/* Progress Bar */}
-      <div className="bg-slate-950/70 p-5 rounded-2xl border border-slate-800">
+      <div className="bg-[#f5f0e8]/70 p-5 rounded-2xl border border-[#4a4636]">
         <div className="flex items-center justify-between text-xs mb-2">
-          <span className="font-semibold text-slate-300">Preparation Progress</span>
-          <span className="font-bold text-teal-400">{completedCount} of {PREP_BANK.length} Mastered ({progressPercent}%)</span>
+          <span className="font-semibold text-[#b5aa96]">Preparation Progress</span>
+          <span className="font-bold text-[#4a5e2f]">{completedCount} of {PREP_BANK.length} Mastered ({progressPercent}%)</span>
         </div>
-        <div className="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+        <div className="w-full bg-[#3a3828] rounded-full h-2.5 overflow-hidden">
           <div
-            className="bg-gradient-to-r from-teal-500 to-indigo-500 h-2.5 rounded-full transition-all duration-500"
+            className="bg-gradient-to-r from-[#4a5e2f] to-[#4a5e2f] h-2.5 rounded-full transition-all duration-500"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
       </div>
 
       {/* Category Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-3 text-xs font-semibold">
+      <div className="flex flex-wrap gap-2 border-b border-[#4a4636] pb-3 text-xs font-semibold">
         {['All', 'Technical', 'Coding', 'Behavioral', 'HR'].map((cat) => (
           <button
             key={cat}
             onClick={() => setActiveCategory(cat)}
             className={`px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer ${
               activeCategory === cat
-                ? 'bg-teal-500/20 text-teal-300 border border-teal-500/40 font-bold'
-                : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                ? 'bg-[#4a5e2f]/20 text-[#4a5e2f] border border-[#4a5e2f]/40 font-bold'
+                : 'text-[#9a8e7a] hover:text-[#f0ebe0] hover:bg-[#f5f0e8]'
             }`}
           >
             {cat} Questions
@@ -249,8 +240,8 @@ export const CandidateInterviewPrepView: React.FC = () => {
               key={q.id}
               className={`rounded-2xl border transition-all ${
                 isExpanded
-                  ? 'bg-slate-950/90 border-teal-500/40 shadow-lg'
-                  : 'bg-slate-950/60 border-slate-800 hover:border-slate-700'
+                  ? 'bg-[#f5f0e8]/90 border-[#4a5e2f]/40 shadow-lg'
+                  : 'bg-[#f5f0e8]/60 border-[#4a4636] hover:border-[#4a4636]'
               }`}
             >
               {/* Question Header */}
@@ -266,56 +257,56 @@ export const CandidateInterviewPrepView: React.FC = () => {
                       toggleComplete(q);
                     }}
                     className={`mt-0.5 p-1 rounded-lg transition-colors ${
-                      isDone ? 'text-teal-400' : 'text-slate-500 hover:text-slate-300'
+                      isDone ? 'text-[#4a5e2f]' : 'text-[#9a8e7a] hover:text-[#b5aa96]'
                     }`}
                   >
                     {isDone ? <CheckCircle2 className="w-5 h-5 fill-current" /> : <Circle className="w-5 h-5" />}
                   </button>
                   <div>
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-900 text-teal-300 border border-slate-800">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#f5f0e8] text-[#4a5e2f] border border-[#4a4636]">
                         {q.category}
                       </span>
                       {isDone && (
-                        <span className="text-[10px] text-teal-400 font-semibold">Mastered</span>
+                        <span className="text-[10px] text-[#4a5e2f] font-semibold">Mastered</span>
                       )}
                     </div>
-                    <h3 className="text-sm sm:text-base font-bold text-white">{q.question}</h3>
+                    <h3 className="text-sm sm:text-base font-bold text-[#f0ebe0]">{q.question}</h3>
                   </div>
                 </div>
 
-                <button className="p-1 text-slate-400 hover:text-white shrink-0 mt-1">
+                <button className="p-1 text-[#9a8e7a] hover:text-[#f0ebe0] shrink-0 mt-1">
                   {isExpanded ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
                 </button>
               </div>
 
               {/* Accordion Body */}
               {isExpanded && (
-                <div className="px-5 pb-5 pt-2 border-t border-slate-800/80 space-y-4">
+                <div className="px-5 pb-5 pt-2 border-t border-[#4a4636]/80 space-y-4">
                   {/* Framework & Tips */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div className="p-3.5 bg-slate-900 rounded-xl border border-slate-800 space-y-1">
-                      <span className="text-[11px] font-bold text-teal-400 uppercase tracking-wider">
+                    <div className="p-3.5 bg-[#f5f0e8] rounded-xl border border-[#4a4636] space-y-1">
+                      <span className="text-[11px] font-bold text-[#4a5e2f] uppercase tracking-wider">
                         Answering Framework:
                       </span>
-                      <p className="text-xs text-slate-300 font-mono leading-relaxed">{q.framework}</p>
+                      <p className="text-xs text-[#b5aa96] font-mono leading-relaxed">{q.framework}</p>
                     </div>
 
-                    <div className="p-3.5 bg-slate-900 rounded-xl border border-slate-800 space-y-1">
-                      <span className="text-[11px] font-bold text-indigo-400 uppercase tracking-wider">
+                    <div className="p-3.5 bg-[#f5f0e8] rounded-xl border border-[#4a4636] space-y-1">
+                      <span className="text-[11px] font-bold text-[#4a5e2f] uppercase tracking-wider">
                         Strategy & Tips:
                       </span>
-                      <p className="text-xs text-slate-300 leading-relaxed">{q.tips}</p>
+                      <p className="text-xs text-[#b5aa96] leading-relaxed">{q.tips}</p>
                     </div>
                   </div>
 
                   {/* Key Points */}
                   <div>
-                    <span className="text-xs font-bold text-slate-300 block mb-2">Key Talking Points:</span>
-                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-300">
+                    <span className="text-xs font-bold text-[#b5aa96] block mb-2">Key Talking Points:</span>
+                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#b5aa96]">
                       {q.keyPoints.map((point, idx) => (
-                        <li key={idx} className="flex items-start gap-2 bg-slate-900/50 p-2.5 rounded-lg border border-slate-850">
-                          <span className="text-teal-400 font-bold">•</span>
+                        <li key={idx} className="flex items-start gap-2 bg-[#f5f0e8]/50 p-2.5 rounded-lg border border-[#4a4636]">
+                          <span className="text-[#4a5e2f] font-bold">•</span>
                           <span>{point}</span>
                         </li>
                       ))}
@@ -325,13 +316,13 @@ export const CandidateInterviewPrepView: React.FC = () => {
                   {/* Candidate Private Talking Points / Notes */}
                   <div className="pt-2">
                     <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-xs font-semibold text-slate-300">
+                      <label className="text-xs font-semibold text-[#b5aa96]">
                         Your Personalized Talking Points & Experience Example:
                       </label>
                       <button
                         type="button"
                         onClick={() => handleSaveNote(q.id, q.category)}
-                        className="text-xs font-bold text-teal-400 hover:text-teal-300 flex items-center gap-1 cursor-pointer"
+                        className="text-xs font-bold text-[#4a5e2f] hover:text-[#4a5e2f] flex items-center gap-1 cursor-pointer"
                       >
                         <Save className="w-3.5 h-3.5" />
                         <span>{savingNoteId === q.id ? 'Saved!' : 'Save Notes'}</span>
@@ -342,7 +333,7 @@ export const CandidateInterviewPrepView: React.FC = () => {
                       value={userNotes[q.id] || ''}
                       onChange={(e) => setUserNotes({ ...userNotes, [q.id]: e.target.value })}
                       placeholder="Write your specific project stories, metrics, or technologies to mention for this question..."
-                      className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-teal-500 resize-none"
+                      className="w-full px-3.5 py-2.5 bg-[#f5f0e8] border border-[#4a4636] rounded-xl text-xs text-[#f0ebe0] focus:outline-none focus:border-[#4a5e2f] resize-none"
                     />
                   </div>
                 </div>
@@ -354,3 +345,5 @@ export const CandidateInterviewPrepView: React.FC = () => {
     </div>
   );
 };
+
+

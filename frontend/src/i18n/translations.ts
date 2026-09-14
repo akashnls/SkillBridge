@@ -443,3 +443,5 @@ export const translations: Record<SupportedLanguage, Translations> = {
     biometric_success: 'ബയോമെട്രിക് പരിശോധന വിജയകരം!'
   }
 };
+
+

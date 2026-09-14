@@ -20,43 +20,43 @@ export const AdminApplicationsView: React.FC = () => {
   });
 
   const statusColor = (s: string) => {
-    const m: Record<string, string> = { applied: 'text-blue-400 bg-blue-500/10 border-blue-500/20', under_review: 'text-indigo-400 bg-indigo-500/10 border-indigo-500/20', shortlisted: 'text-purple-400 bg-purple-500/10 border-purple-500/20', interview: 'text-amber-400 bg-amber-500/10 border-amber-500/20', selected: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20', rejected: 'text-rose-400 bg-rose-500/10 border-rose-500/20', withdrawn: 'text-slate-400 bg-slate-500/10 border-slate-500/20' };
-    return m[s] || 'text-slate-400 bg-slate-500/10 border-slate-500/20';
+    const m: Record<string, string> = { applied: 'text-[#4a5e2f] bg-[#c8d5a8]/10 border-[#4a5e2f]/20', under_review: 'text-[#4a5e2f] bg-[#4a5e2f]/10 border-[#4a5e2f]/20', shortlisted: 'text-[#6b7f47] bg-[#4a5e2f]/10 border-[#4a5e2f]/20', interview: 'text-[#b45309] bg-[#fde9c0]/10 border-[#b45309]/20', selected: 'text-[#3d6b35] bg-[#3d6b35]/10 border-[#3d6b35]/20', rejected: 'text-rose-400 bg-rose-500/10 border-rose-500/20', withdrawn: 'text-[#9a8e7a] bg-[#9a8e7a]/10 border-[#4a4636]/20' };
+    return m[s] || 'text-[#9a8e7a] bg-[#9a8e7a]/10 border-[#4a4636]/20';
   };
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       <div>
-        <h1 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">Platform Applications Monitor</h1>
-        <p className="text-slate-400 text-xs md:text-sm mt-1">Read-only visibility into all candidate-job applications for compliance and analytics purposes.</p>
+        <h1 className="text-2xl md:text-3xl font-extrabold text-[#f0ebe0] tracking-tight">Platform Applications Monitor</h1>
+        <p className="text-[#9a8e7a] text-xs md:text-sm mt-1">Read-only visibility into all candidate-job applications for compliance and analytics purposes.</p>
       </div>
 
-      <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 flex flex-col md:flex-row gap-4">
-        <div className="relative flex-1"><Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-3" /><input type="text" placeholder="Search candidate, job, or company..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white placeholder-slate-500 focus:ring-2 focus:ring-emerald-500" /></div>
-        <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300 focus:ring-2 focus:ring-emerald-500">
+      <div className="bg-[#f5f0e8]/80 border border-[#4a4636] rounded-2xl p-4 flex flex-col md:flex-row gap-4">
+        <div className="relative flex-1"><Search className="w-4 h-4 text-[#9a8e7a] absolute left-3.5 top-3" /><input type="text" placeholder="Search candidate, job, or company..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#f5f0e8] border border-[#4a4636] text-xs text-[#2c2a1e] placeholder-[#9a8e7a] focus:ring-2 focus:ring-[#3d6b35]" /></div>
+        <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="px-3 py-2 rounded-xl bg-[#f5f0e8] border border-[#4a4636] text-xs text-[#b5aa96] focus:ring-2 focus:ring-[#3d6b35]">
           <option value="all">All Statuses</option><option value="applied">Applied</option><option value="under_review">Under Review</option><option value="shortlisted">Shortlisted</option><option value="interview">Interviewing</option><option value="selected">Selected</option><option value="rejected">Rejected</option><option value="withdrawn">Withdrawn</option>
         </select>
       </div>
 
       {loading ? (
-        <div className="p-12 flex items-center justify-center"><div className="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div></div>
+        <div className="p-12 flex items-center justify-center"><div className="w-8 h-8 border-4 border-[#3d6b35] border-t-transparent rounded-full animate-spin"></div></div>
       ) : filtered.length === 0 ? (
-        <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-12 text-center text-slate-400 space-y-2"><FileSpreadsheet className="w-8 h-8 mx-auto text-slate-600" /><p className="text-sm font-semibold text-white">No applications match the filter</p></div>
+        <div className="bg-[#f5f0e8]/80 border border-[#4a4636] rounded-2xl p-12 text-center text-[#9a8e7a] space-y-2"><FileSpreadsheet className="w-8 h-8 mx-auto text-[#6b6151]" /><p className="text-sm font-semibold text-[#f0ebe0]">No applications match the filter</p></div>
       ) : (
-        <div className="bg-slate-950/80 border border-slate-800 rounded-2xl overflow-hidden">
+        <div className="bg-[#f5f0e8]/80 border border-[#4a4636] rounded-2xl overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-slate-300">
-              <thead className="bg-slate-900/80 text-slate-400 font-semibold uppercase tracking-wider border-b border-slate-800">
+            <table className="w-full text-left text-xs text-[#b5aa96]">
+              <thead className="bg-[#f5f0e8]/80 text-[#9a8e7a] font-semibold uppercase tracking-wider border-b border-[#4a4636]">
                 <tr><th className="px-6 py-4">Candidate</th><th className="px-6 py-4">Job Requisition</th><th className="px-6 py-4">Company</th><th className="px-6 py-4">Status</th><th className="px-6 py-4">Applied</th></tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60">
+              <tbody className="divide-y divide-[#d5cec3]">
                 {filtered.map(a => (
-                  <tr key={a.id} className="hover:bg-slate-900/40 transition">
-                    <td className="px-6 py-4"><span className="font-bold text-white block">{a.candidate_name || 'Candidate #' + a.candidate_id}</span><span className="text-[11px] text-slate-500">{a.candidate_email || ''}</span></td>
-                    <td className="px-6 py-4 font-semibold text-white">{a.job_title}</td>
-                    <td className="px-6 py-4 text-slate-400">{a.company_name || 'Enterprise'}</td>
+                  <tr key={a.id} className="hover:bg-[#2c2a1e]/40 transition">
+                    <td className="px-6 py-4"><span className="font-bold text-[#f0ebe0] block">{a.candidate_name || 'Candidate #' + a.candidate_id}</span><span className="text-[11px] text-[#9a8e7a]">{a.candidate_email || ''}</span></td>
+                    <td className="px-6 py-4 font-semibold text-[#f0ebe0]">{a.job_title}</td>
+                    <td className="px-6 py-4 text-[#9a8e7a]">{a.company_name || 'Enterprise'}</td>
                     <td className="px-6 py-4"><span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border capitalize ${statusColor(a.status)}`}>{a.status?.replace('_', ' ')}</span></td>
-                    <td className="px-6 py-4 text-slate-500">{new Date(a.created_at || Date.now()).toLocaleDateString()}</td>
+                    <td className="px-6 py-4 text-[#9a8e7a]">{new Date(a.created_at || Date.now()).toLocaleDateString()}</td>
                   </tr>
                 ))}
               </tbody>
@@ -68,3 +68,5 @@ export const AdminApplicationsView: React.FC = () => {
   );
 };
 export default AdminApplicationsView;
+
+

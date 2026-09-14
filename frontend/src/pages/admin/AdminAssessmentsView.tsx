@@ -61,50 +61,50 @@ export const AdminAssessmentsView: React.FC = () => {
     <div className="space-y-6 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">Assessment & Question Bank</h1>
-          <p className="text-slate-400 text-xs md:text-sm mt-1">Create, edit, and manage micro-credential assessments with questions, difficulty levels, and scoring.</p>
+          <h1 className="text-2xl md:text-3xl font-extrabold text-[#f0ebe0] tracking-tight">Assessment & Question Bank</h1>
+          <p className="text-[#9a8e7a] text-xs md:text-sm mt-1">Create, edit, and manage micro-credential assessments with questions, difficulty levels, and scoring.</p>
         </div>
-        <button onClick={() => { resetForm(); setEditingAssessment(null); setCreateOpen(true); }} className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center gap-2 shadow self-start sm:self-auto"><Plus className="w-4 h-4" />Create Assessment</button>
+        <button onClick={() => { resetForm(); setEditingAssessment(null); setCreateOpen(true); }} className="px-4 py-2 rounded-xl bg-[#3d6b35] hover:bg-[#3d6b35] text-[#f0ebe0] text-xs font-bold transition flex items-center gap-2 shadow self-start sm:self-auto"><Plus className="w-4 h-4" />Create Assessment</button>
       </div>
 
-      <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-4">
-        <div className="relative max-w-md"><Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-3" /><input type="text" placeholder="Search by title or skill..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white placeholder-slate-500 focus:ring-2 focus:ring-emerald-500" /></div>
+      <div className="bg-[#f5f0e8]/80 border border-[#4a4636] rounded-2xl p-4">
+        <div className="relative max-w-md"><Search className="w-4 h-4 text-[#9a8e7a] absolute left-3.5 top-3" /><input type="text" placeholder="Search by title or skill..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#f5f0e8] border border-[#4a4636] text-xs text-[#2c2a1e] placeholder-[#9a8e7a] focus:ring-2 focus:ring-[#3d6b35]" /></div>
       </div>
 
       {loading ? (
-        <div className="p-12 flex items-center justify-center"><div className="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div></div>
+        <div className="p-12 flex items-center justify-center"><div className="w-8 h-8 border-4 border-[#3d6b35] border-t-transparent rounded-full animate-spin"></div></div>
       ) : filtered.length === 0 ? (
-        <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-12 text-center text-slate-400 space-y-2"><BookOpen className="w-8 h-8 mx-auto text-slate-600" /><p className="text-sm font-semibold text-white">No assessments configured</p></div>
+        <div className="bg-[#f5f0e8]/80 border border-[#4a4636] rounded-2xl p-12 text-center text-[#9a8e7a] space-y-2"><BookOpen className="w-8 h-8 mx-auto text-[#6b6151]" /><p className="text-sm font-semibold text-[#f0ebe0]">No assessments configured</p></div>
       ) : (
         <div className="space-y-4">
           {filtered.map(a => {
             const questions = Array.isArray(a.questions) ? a.questions : typeof a.questions === 'string' ? JSON.parse(a.questions || '[]') : [];
             const expanded = expandedId === a.id;
             return (
-              <div key={a.id} className="bg-slate-950/80 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition">
+              <div key={a.id} className="bg-[#f5f0e8]/80 border border-[#4a4636] rounded-2xl p-5 hover:border-[#4a4636] transition">
                 <div className="flex items-center justify-between gap-4">
                   <div className="space-y-1 flex-1">
                     <div className="flex items-center gap-3 flex-wrap">
-                      <h3 className="font-bold text-white text-sm">{a.title}</h3>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">{a.skill_name}</span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 capitalize">{a.difficulty}</span>
+                      <h3 className="font-bold text-[#f0ebe0] text-sm">{a.title}</h3>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#3d6b35]/10 text-[#3d6b35] border border-[#3d6b35]/20">{a.skill_name}</span>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#3a3828] text-[#b5aa96] capitalize">{a.difficulty}</span>
                     </div>
-                    <p className="text-[11px] text-slate-500">{questions.length} questions • {a.duration_minutes || 30} min • Pass: {a.passing_score || 70}%</p>
+                    <p className="text-[11px] text-[#9a8e7a]">{questions.length} questions • {a.duration_minutes || 30} min • Pass: {a.passing_score || 70}%</p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <button onClick={() => setExpandedId(expanded ? null : a.id)} className="p-1.5 rounded-lg bg-slate-900 text-slate-400 hover:text-white transition">{expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}</button>
-                    <button onClick={() => openEdit(a)} className="p-1.5 rounded-lg bg-slate-900 text-slate-400 hover:text-emerald-400 transition"><Edit3 className="w-4 h-4" /></button>
+                    <button onClick={() => setExpandedId(expanded ? null : a.id)} className="p-1.5 rounded-lg bg-[#f5f0e8] text-[#9a8e7a] hover:text-[#f0ebe0] transition">{expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}</button>
+                    <button onClick={() => openEdit(a)} className="p-1.5 rounded-lg bg-[#f5f0e8] text-[#9a8e7a] hover:text-[#3d6b35] transition"><Edit3 className="w-4 h-4" /></button>
                     <button onClick={() => handleDelete(a.id)} className="p-1.5 rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition"><Trash2 className="w-4 h-4" /></button>
                   </div>
                 </div>
                 {expanded && questions.length > 0 && (
-                  <div className="mt-4 pt-4 border-t border-slate-800 space-y-3">
+                  <div className="mt-4 pt-4 border-t border-[#4a4636] space-y-3">
                     {questions.map((q: any, idx: number) => (
-                      <div key={idx} className="p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300 space-y-2">
-                        <div className="flex justify-between"><span className="font-semibold text-white">Q{idx + 1}: {q.question}</span><span className="text-slate-500 capitalize">{q.difficulty} • {q.marks || 1} pt</span></div>
+                      <div key={idx} className="p-3 rounded-xl bg-[#f5f0e8] border border-[#4a4636] text-xs text-[#b5aa96] space-y-2">
+                        <div className="flex justify-between"><span className="font-semibold text-[#f0ebe0]">Q{idx + 1}: {q.question}</span><span className="text-[#9a8e7a] capitalize">{q.difficulty} • {q.marks || 1} pt</span></div>
                         <div className="grid grid-cols-2 gap-1.5 text-[11px]">
                           {(q.options || []).map((opt: string, oi: number) => (
-                            <span key={oi} className={`px-2.5 py-1 rounded-lg border ${oi === q.correct_index ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300 font-semibold' : 'border-slate-700 bg-slate-800/50 text-slate-400'}`}>{String.fromCharCode(65 + oi)}. {opt}</span>
+                            <span key={oi} className={`px-2.5 py-1 rounded-lg border ${oi === q.correct_index ? 'border-[#3d6b35]/40 bg-[#3d6b35]/10 text-[#3d6b35] font-semibold' : 'border-[#4a4636] bg-[#3a3828]/50 text-[#9a8e7a]'}`}>{String.fromCharCode(65 + oi)}. {opt}</span>
                           ))}
                         </div>
                       </div>
@@ -119,43 +119,43 @@ export const AdminAssessmentsView: React.FC = () => {
 
       {createOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-slate-950 border border-slate-800 rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
-            <h3 className="font-bold text-white text-base sticky top-0 bg-slate-950 py-2 z-10">{editingAssessment ? 'Edit Assessment' : 'Create New Assessment'}</h3>
+          <div className="bg-[#f5f0e8] border border-[#4a4636] rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
+            <h3 className="font-bold text-[#f0ebe0] text-base sticky top-0 bg-[#f5f0e8] py-2 z-10">{editingAssessment ? 'Edit Assessment' : 'Create New Assessment'}</h3>
             <div className="grid grid-cols-2 gap-4">
-              <div><label className="block text-xs font-semibold text-slate-300 mb-1">Title *</label><input type="text" value={formData.title} onChange={e => setFormData(p => ({ ...p, title: e.target.value }))} className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white" placeholder="e.g. Python Fundamentals" /></div>
-              <div><label className="block text-xs font-semibold text-slate-300 mb-1">Skill Name *</label><input type="text" value={formData.skill_name} onChange={e => setFormData(p => ({ ...p, skill_name: e.target.value }))} className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white" placeholder="e.g. Python" /></div>
-              <div><label className="block text-xs font-semibold text-slate-300 mb-1">Difficulty</label><select value={formData.difficulty} onChange={e => setFormData(p => ({ ...p, difficulty: e.target.value }))} className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></div>
-              <div><label className="block text-xs font-semibold text-slate-300 mb-1">Duration (mins)</label><input type="number" value={formData.duration_minutes} onChange={e => setFormData(p => ({ ...p, duration_minutes: parseInt(e.target.value) || 30 }))} className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white" /></div>
-              <div><label className="block text-xs font-semibold text-slate-300 mb-1">Passing Score (%)</label><input type="number" min="0" max="100" value={formData.passing_score} onChange={e => setFormData(p => ({ ...p, passing_score: parseInt(e.target.value) || 70 }))} className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white" /></div>
+              <div><label className="block text-xs font-semibold text-[#b5aa96] mb-1">Title *</label><input type="text" value={formData.title} onChange={e => setFormData(p => ({ ...p, title: e.target.value }))} className="w-full px-3 py-2 rounded-xl bg-[#f5f0e8] border border-[#4a4636] text-xs text-[#f0ebe0]" placeholder="e.g. Python Fundamentals" /></div>
+              <div><label className="block text-xs font-semibold text-[#b5aa96] mb-1">Skill Name *</label><input type="text" value={formData.skill_name} onChange={e => setFormData(p => ({ ...p, skill_name: e.target.value }))} className="w-full px-3 py-2 rounded-xl bg-[#f5f0e8] border border-[#4a4636] text-xs text-[#f0ebe0]" placeholder="e.g. Python" /></div>
+              <div><label className="block text-xs font-semibold text-[#b5aa96] mb-1">Difficulty</label><select value={formData.difficulty} onChange={e => setFormData(p => ({ ...p, difficulty: e.target.value }))} className="w-full px-3 py-2 rounded-xl bg-[#f5f0e8] border border-[#4a4636] text-xs text-[#f0ebe0]"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></div>
+              <div><label className="block text-xs font-semibold text-[#b5aa96] mb-1">Duration (mins)</label><input type="number" value={formData.duration_minutes} onChange={e => setFormData(p => ({ ...p, duration_minutes: parseInt(e.target.value) || 30 }))} className="w-full px-3 py-2 rounded-xl bg-[#f5f0e8] border border-[#4a4636] text-xs text-[#f0ebe0]" /></div>
+              <div><label className="block text-xs font-semibold text-[#b5aa96] mb-1">Passing Score (%)</label><input type="number" min="0" max="100" value={formData.passing_score} onChange={e => setFormData(p => ({ ...p, passing_score: parseInt(e.target.value) || 70 }))} className="w-full px-3 py-2 rounded-xl bg-[#f5f0e8] border border-[#4a4636] text-xs text-[#f0ebe0]" /></div>
             </div>
 
-            <div className="pt-4 border-t border-slate-800">
-              <div className="flex items-center justify-between mb-3"><h4 className="font-bold text-white text-xs">Questions ({formData.questions.length})</h4><button onClick={addQuestion} className="px-3 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold flex items-center gap-1"><Plus className="w-3 h-3" />Add Question</button></div>
+            <div className="pt-4 border-t border-[#4a4636]">
+              <div className="flex items-center justify-between mb-3"><h4 className="font-bold text-[#f0ebe0] text-xs">Questions ({formData.questions.length})</h4><button onClick={addQuestion} className="px-3 py-1 rounded-lg bg-[#3d6b35] text-[#f0ebe0] text-[11px] font-semibold flex items-center gap-1"><Plus className="w-3 h-3" />Add Question</button></div>
               <div className="space-y-4">
                 {formData.questions.map((q: any, qi: number) => (
-                  <div key={qi} className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-3">
-                    <div className="flex items-center justify-between"><span className="text-xs font-bold text-white">Question {qi + 1}</span><button onClick={() => removeQuestion(qi)} className="text-rose-400 hover:text-rose-300 text-[11px]">Remove</button></div>
-                    <input type="text" value={q.question} onChange={e => updateQuestion(qi, 'question', e.target.value)} placeholder="Enter question text..." className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white" />
+                  <div key={qi} className="p-4 rounded-xl bg-[#f5f0e8] border border-[#4a4636] space-y-3">
+                    <div className="flex items-center justify-between"><span className="text-xs font-bold text-[#f0ebe0]">Question {qi + 1}</span><button onClick={() => removeQuestion(qi)} className="text-rose-400 hover:text-rose-300 text-[11px]">Remove</button></div>
+                    <input type="text" value={q.question} onChange={e => updateQuestion(qi, 'question', e.target.value)} placeholder="Enter question text..." className="w-full px-3 py-2 rounded-xl bg-[#f5f0e8] border border-[#4a4636] text-xs text-[#f0ebe0]" />
                     <div className="grid grid-cols-2 gap-2">
                       {q.options.map((opt: string, oi: number) => (
                         <div key={oi} className="flex items-center gap-2">
-                          <input type="radio" name={`correct-${qi}`} checked={q.correct_index === oi} onChange={() => updateQuestion(qi, 'correct_index', oi)} className="accent-emerald-500" />
-                          <input type="text" value={opt} onChange={e => updateOption(qi, oi, e.target.value)} placeholder={`Option ${String.fromCharCode(65 + oi)}`} className="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-[11px] text-white" />
+                          <input type="radio" name={`correct-${qi}`} checked={q.correct_index === oi} onChange={() => updateQuestion(qi, 'correct_index', oi)} className="accent-[#3d6b35]" />
+                          <input type="text" value={opt} onChange={e => updateOption(qi, oi, e.target.value)} placeholder={`Option ${String.fromCharCode(65 + oi)}`} className="flex-1 px-2.5 py-1.5 rounded-lg bg-[#f5f0e8] border border-[#4a4636] text-[11px] text-[#f0ebe0]" />
                         </div>
                       ))}
                     </div>
                     <div className="grid grid-cols-2 gap-2">
-                      <div><label className="text-[10px] text-slate-500">Difficulty</label><select value={q.difficulty} onChange={e => updateQuestion(qi, 'difficulty', e.target.value)} className="w-full px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] text-white"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></div>
-                      <div><label className="text-[10px] text-slate-500">Points</label><input type="number" min="1" value={q.marks} onChange={e => updateQuestion(qi, 'marks', parseInt(e.target.value) || 1)} className="w-full px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] text-white" /></div>
+                      <div><label className="text-[10px] text-[#9a8e7a]">Difficulty</label><select value={q.difficulty} onChange={e => updateQuestion(qi, 'difficulty', e.target.value)} className="w-full px-2 py-1 rounded-lg bg-[#f5f0e8] border border-[#4a4636] text-[11px] text-[#f0ebe0]"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></div>
+                      <div><label className="text-[10px] text-[#9a8e7a]">Points</label><input type="number" min="1" value={q.marks} onChange={e => updateQuestion(qi, 'marks', parseInt(e.target.value) || 1)} className="w-full px-2 py-1 rounded-lg bg-[#f5f0e8] border border-[#4a4636] text-[11px] text-[#f0ebe0]" /></div>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800 sticky bottom-0 bg-slate-950 py-3">
-              <button onClick={() => setCreateOpen(false)} className="px-3.5 py-1.5 rounded-xl bg-slate-900 text-slate-400 text-xs font-semibold">Cancel</button>
-              <button disabled={!formData.title.trim() || !formData.skill_name.trim() || saving} onClick={handleSave} className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition disabled:opacity-50">{saving ? 'Saving...' : editingAssessment ? 'Update Assessment' : 'Create Assessment'}</button>
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#4a4636] sticky bottom-0 bg-[#f5f0e8] py-3">
+              <button onClick={() => setCreateOpen(false)} className="px-3.5 py-1.5 rounded-xl bg-[#f5f0e8] text-[#9a8e7a] text-xs font-semibold">Cancel</button>
+              <button disabled={!formData.title.trim() || !formData.skill_name.trim() || saving} onClick={handleSave} className="px-4 py-1.5 rounded-xl bg-[#3d6b35] hover:bg-[#3d6b35] text-[#f0ebe0] text-xs font-bold transition disabled:opacity-50">{saving ? 'Saving...' : editingAssessment ? 'Update Assessment' : 'Create Assessment'}</button>
             </div>
           </div>
         </div>
@@ -164,3 +164,5 @@ export const AdminAssessmentsView: React.FC = () => {
   );
 };
 export default AdminAssessmentsView;
+
+

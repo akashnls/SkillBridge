@@ -188,7 +188,7 @@ export const PostJobView: React.FC = () => {
   if (loading) {
     return (
       <div className="p-8 flex items-center justify-center min-h-[400px]">
-        <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+        <div className="w-8 h-8 border-4 border-[#4a5e2f] border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
   }
@@ -200,15 +200,15 @@ export const PostJobView: React.FC = () => {
         <div>
           <button
             onClick={() => navigate('/recruiter/jobs')}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 transition mb-2"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9a8e7a] hover:text-[#2c2a1e] transition mb-2"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Back to Job Listings
           </button>
-          <h1 className="text-2xl md:text-3xl font-bold text-slate-900">
+          <h1 className="text-2xl md:text-3xl font-bold text-[#2c2a1e]">
             {editJobId ? 'Edit Job Requisition' : 'Create Job Opening'}
           </h1>
-          <p className="text-slate-500 text-sm mt-1">
+          <p className="text-[#9a8e7a] text-sm mt-1">
             Fill in job requirements. SkillBridge uses these parameters for deterministic 50/20/15/10/5 candidate matching.
           </p>
         </div>
@@ -217,16 +217,16 @@ export const PostJobView: React.FC = () => {
           <button
             type="button"
             onClick={() => setPreviewOpen(true)}
-            className="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm transition flex items-center gap-2 shadow-sm"
+            className="px-4 py-2.5 rounded-xl border border-[#d5cec3] hover:bg-[#e4ddd2] text-[#6b6151] font-semibold text-sm transition flex items-center gap-2 shadow-sm"
           >
-            <Eye className="w-4 h-4 text-slate-500" />
+            <Eye className="w-4 h-4 text-[#9a8e7a]" />
             Preview
           </button>
           <button
             type="button"
             disabled={submitting}
             onClick={() => handleSave('draft')}
-            className="px-4 py-2.5 rounded-xl border border-indigo-200 bg-indigo-50/50 hover:bg-indigo-50 text-indigo-700 font-semibold text-sm transition flex items-center gap-2"
+            className="px-4 py-2.5 rounded-xl border border-[#4a5e2f] bg-[#c8d5a8]/30/50 hover:bg-[#c8d5a8]/30 text-[#4a5e2f] font-semibold text-sm transition flex items-center gap-2"
           >
             <Save className="w-4 h-4" />
             Save as Draft
@@ -235,7 +235,7 @@ export const PostJobView: React.FC = () => {
             type="button"
             disabled={submitting}
             onClick={() => handleSave('open')}
-            className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md hover:shadow-lg transition flex items-center gap-2 disabled:opacity-50"
+            className="px-5 py-2.5 rounded-xl bg-[#4a5e2f] hover:bg-[#4a5e2f] text-[#f0ebe0] font-semibold text-sm shadow-md hover:shadow-lg transition flex items-center gap-2 disabled:opacity-50"
           >
             {submitting ? (
               <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
@@ -255,8 +255,8 @@ export const PostJobView: React.FC = () => {
         </div>
       )}
       {successMsg && (
-        <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-center gap-3">
-          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+        <div className="p-4 rounded-xl bg-[#c6ddb8]/50 border border-[#3d6b35]/30 text-[#3d6b35] text-sm flex items-center gap-3">
+          <CheckCircle2 className="w-5 h-5 text-[#3d6b35] shrink-0" />
           <span>{successMsg}</span>
         </div>
       )}
@@ -266,14 +266,14 @@ export const PostJobView: React.FC = () => {
         {/* Left 2 Cols: Details */}
         <div className="lg:col-span-2 space-y-6">
           {/* Card 1: Primary Title & Department */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
-            <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
-              <Briefcase className="w-4 h-4 text-indigo-600" />
+          <div className="bg-[#ede8df] rounded-2xl border border-[#d5cec3] shadow-sm p-6 space-y-5">
+            <h2 className="text-base font-bold text-[#2c2a1e] border-b border-[#d5cec3]/60 pb-3 flex items-center gap-2">
+              <Briefcase className="w-4 h-4 text-[#4a5e2f]" />
               Role Overview
             </h2>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#6b6151] mb-1.5">
                 Job Title *
               </label>
               <input
@@ -283,13 +283,13 @@ export const PostJobView: React.FC = () => {
                 value={formData.title}
                 onChange={handleChange}
                 placeholder="e.g. Senior Full-Stack Engineer"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#d5cec3] text-[#2c2a1e] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#4a5e2f]"
               />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#6b6151] mb-1.5">
                   Department / Team
                 </label>
                 <input
@@ -298,19 +298,19 @@ export const PostJobView: React.FC = () => {
                   value={formData.department}
                   onChange={handleChange}
                   placeholder="e.g. Platform Engineering"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#d5cec3] text-[#2c2a1e] text-sm focus:outline-none focus:ring-2 focus:ring-[#4a5e2f]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#6b6151] mb-1.5">
                   Work Mode *
                 </label>
                 <select
                   name="work_mode"
                   value={formData.work_mode}
                   onChange={handleChange}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#d5cec3] text-[#2c2a1e] text-sm focus:outline-none focus:ring-2 focus:ring-[#4a5e2f] bg-[#ede8df]"
                 >
                   <option value="remote">Remote (Work from Anywhere)</option>
                   <option value="hybrid">Hybrid (Flexible Office/Home)</option>
@@ -319,14 +319,14 @@ export const PostJobView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#6b6151] mb-1.5">
                   Employment Type
                 </label>
                 <select
                   name="type"
                   value={formData.type}
                   onChange={handleChange}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#d5cec3] text-[#2c2a1e] text-sm focus:outline-none focus:ring-2 focus:ring-[#4a5e2f] bg-[#ede8df]"
                 >
                   <option value="full-time">Full-Time</option>
                   <option value="part-time">Part-Time</option>
@@ -336,18 +336,18 @@ export const PostJobView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#6b6151] mb-1.5">
                   Office / Target Location
                 </label>
                 <div className="relative">
-                  <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                  <MapPin className="w-4 h-4 text-[#9a8e7a] absolute left-3.5 top-3" />
                   <input
                     type="text"
                     name="location"
                     value={formData.location}
                     onChange={handleChange}
                     placeholder="e.g. San Francisco, CA or Remote - USA"
-                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[#d5cec3] text-[#2c2a1e] text-sm focus:outline-none focus:ring-2 focus:ring-[#4a5e2f]"
                   />
                 </div>
               </div>
@@ -355,23 +355,23 @@ export const PostJobView: React.FC = () => {
           </div>
 
           {/* Card 2: Candidate Matching Parameters */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <Layers className="w-4 h-4 text-indigo-600" />
+          <div className="bg-[#ede8df] rounded-2xl border border-[#d5cec3] shadow-sm p-6 space-y-5">
+            <div className="flex items-center justify-between border-b border-[#d5cec3]/60 pb-3">
+              <h2 className="text-base font-bold text-[#2c2a1e] flex items-center gap-2">
+                <Layers className="w-4 h-4 text-[#4a5e2f]" />
                 Matching Engine Parameters
               </h2>
-              <span className="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full border border-indigo-100">
+              <span className="text-[11px] font-semibold text-[#4a5e2f] bg-[#c8d5a8]/30 px-2.5 py-1 rounded-full border border-[#d5cec3]">
                 50% Req Skills • 20% Pref • 15% Exp • 10% Edu • 5% Loc
               </span>
             </div>
 
             {/* Required Skills */}
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#6b6151] mb-1">
                 Required Skills (50% Weight) *
               </label>
-              <p className="text-xs text-slate-500 mb-2">
+              <p className="text-xs text-[#9a8e7a] mb-2">
                 Key technical capabilities candidates must possess. Checked against verified assessment badges for extra verification credibility.
               </p>
               <div className="flex gap-2 mb-2.5">
@@ -381,12 +381,12 @@ export const PostJobView: React.FC = () => {
                   onChange={e => setReqSkillInput(e.target.value)}
                   onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addSkill('req'); } }}
                   placeholder="e.g. React, Python, PostgreSQL..."
-                  className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="flex-1 px-3.5 py-2 rounded-xl border border-[#d5cec3] text-sm text-[#2c2a1e] focus:outline-none focus:ring-2 focus:ring-[#4a5e2f]"
                 />
                 <button
                   type="button"
                   onClick={() => addSkill('req')}
-                  className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 transition"
+                  className="px-4 py-2 rounded-xl bg-[#f5f0e8] hover:bg-[#3a3828] text-[#f0ebe0] text-xs font-semibold flex items-center gap-1.5 transition"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Add
@@ -396,15 +396,15 @@ export const PostJobView: React.FC = () => {
                 {formData.required_skills.map((skill, idx) => (
                   <span
                     key={idx}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#B6FF3B]/10 text-white border border-[#B6FF3B]/30 text-xs font-semibold"
                   >
-                    {skill}
+                    <span>{skill}</span>
                     <button
                       type="button"
                       onClick={() => removeSkill('req', skill)}
-                      className="hover:text-rose-600 transition"
+                      className="text-[#9CA3A1] hover:text-rose-400 transition ml-0.5"
                     >
-                      <X className="w-3 h-3" />
+                      <X className="w-3.5 h-3.5" />
                     </button>
                   </span>
                 ))}
@@ -413,10 +413,10 @@ export const PostJobView: React.FC = () => {
 
             {/* Preferred Skills */}
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#9CA3A1] mb-1">
                 Preferred / Nice-to-Have Skills (20% Weight)
               </label>
-              <p className="text-xs text-slate-500 mb-2">
+              <p className="text-xs text-[#6B7280] mb-2">
                 Bonus competencies that boost candidate fit scores.
               </p>
               <div className="flex gap-2 mb-2.5">
@@ -426,12 +426,12 @@ export const PostJobView: React.FC = () => {
                   onChange={e => setPrefSkillInput(e.target.value)}
                   onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addSkill('pref'); } }}
                   placeholder="e.g. GraphQL, Kubernetes, Redis..."
-                  className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="flex-1 px-3.5 py-2 rounded-xl border border-white/10 bg-[#16181A] text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#B6FF3B]"
                 />
                 <button
                   type="button"
                   onClick={() => addSkill('pref')}
-                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold flex items-center gap-1.5 transition border border-slate-200"
+                  className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white text-xs font-semibold flex items-center gap-1.5 transition border border-white/10"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Add
@@ -441,15 +441,15 @@ export const PostJobView: React.FC = () => {
                 {formData.preferred_skills.map((skill, idx) => (
                   <span
                     key={idx}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-xs font-medium"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 text-white border border-white/10 text-xs font-medium"
                   >
-                    {skill}
+                    <span>{skill}</span>
                     <button
                       type="button"
                       onClick={() => removeSkill('pref', skill)}
-                      className="hover:text-rose-600 transition"
+                      className="text-[#9CA3A1] hover:text-rose-400 transition ml-0.5"
                     >
-                      <X className="w-3 h-3" />
+                      <X className="w-3.5 h-3.5" />
                     </button>
                   </span>
                 ))}
@@ -457,16 +457,16 @@ export const PostJobView: React.FC = () => {
             </div>
 
             {/* Experience & Education */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-slate-100">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-[#d5cec3]/60">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#6b6151] mb-1.5">
                   Seniority Level
                 </label>
                 <select
                   name="experience_level"
                   value={formData.experience_level}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm text-slate-900 focus:ring-2 focus:ring-indigo-500 bg-white"
+                  className="w-full px-3 py-2 rounded-xl border border-[#d5cec3] text-sm text-[#2c2a1e] focus:ring-2 focus:ring-[#4a5e2f] bg-[#ede8df]"
                 >
                   <option value="entry">Entry Level</option>
                   <option value="mid">Mid Level</option>
@@ -476,7 +476,7 @@ export const PostJobView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#6b6151] mb-1.5">
                   Min. Years Experience (15%)
                 </label>
                 <input
@@ -486,19 +486,19 @@ export const PostJobView: React.FC = () => {
                   max="30"
                   value={formData.experience_years_required}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm text-slate-900 focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 rounded-xl border border-[#d5cec3] text-sm text-[#2c2a1e] focus:ring-2 focus:ring-[#4a5e2f]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#6b6151] mb-1.5">
                   Education Degree (10%)
                 </label>
                 <select
                   name="education_requirement"
                   value={formData.education_requirement}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm text-slate-900 focus:ring-2 focus:ring-indigo-500 bg-white"
+                  className="w-full px-3 py-2 rounded-xl border border-[#d5cec3] text-sm text-[#2c2a1e] focus:ring-2 focus:ring-[#4a5e2f] bg-[#ede8df]"
                 >
                   <option value="Any">Any / High School</option>
                   <option value="Associate Degree">Associate Degree</option>
@@ -511,13 +511,13 @@ export const PostJobView: React.FC = () => {
           </div>
 
           {/* Card 3: Detailed Description */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
-            <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-3">
+          <div className="bg-[#ede8df] rounded-2xl border border-[#d5cec3] shadow-sm p-6 space-y-4">
+            <h2 className="text-base font-bold text-[#2c2a1e] border-b border-[#d5cec3]/60 pb-3">
               Description & Responsibilities
             </h2>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#6b6151] mb-1.5">
                 Role Description *
               </label>
               <textarea
@@ -527,12 +527,12 @@ export const PostJobView: React.FC = () => {
                 value={formData.description}
                 onChange={handleChange}
                 placeholder="Describe the opportunity, key missions, and who the candidate will work with..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#d5cec3] text-[#2c2a1e] text-sm focus:outline-none focus:ring-2 focus:ring-[#4a5e2f] leading-relaxed"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#6b6151] mb-1.5">
                 Core Responsibilities
               </label>
               <textarea
@@ -541,12 +541,12 @@ export const PostJobView: React.FC = () => {
                 value={formData.responsibilities}
                 onChange={handleChange}
                 placeholder="• Architect scalable frontend architectures&#10;• Collaborate with cross-functional product teams&#10;• Mentor junior and mid-level engineers"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed font-mono text-xs"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#d5cec3] text-[#2c2a1e] text-sm focus:outline-none focus:ring-2 focus:ring-[#4a5e2f] leading-relaxed font-mono text-xs"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#6b6151] mb-1.5">
                 Benefits, Compensation & Perks
               </label>
               <textarea
@@ -555,7 +555,7 @@ export const PostJobView: React.FC = () => {
                 value={formData.benefits_text}
                 onChange={handleChange}
                 placeholder="List health insurance, 401k, remote stipend, PTO, equity..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed font-mono text-xs"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#d5cec3] text-[#2c2a1e] text-sm focus:outline-none focus:ring-2 focus:ring-[#4a5e2f] leading-relaxed font-mono text-xs"
               />
             </div>
           </div>
@@ -563,20 +563,20 @@ export const PostJobView: React.FC = () => {
 
         {/* Right Col: Hiring Logistics */}
         <div className="space-y-6">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
-            <h3 className="font-bold text-slate-900 text-base border-b border-slate-100 pb-3">
+          <div className="bg-[#ede8df] rounded-2xl border border-[#d5cec3] shadow-sm p-6 space-y-5">
+            <h3 className="font-bold text-[#2c2a1e] text-base border-b border-[#d5cec3]/60 pb-3">
               Compensation & Capacity
             </h3>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#6b6151] mb-1.5">
                 Currency
               </label>
               <select
                 name="currency"
                 value={formData.currency}
                 onChange={handleChange}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-indigo-500 bg-white"
+                className="w-full px-3 py-2 rounded-xl border border-[#d5cec3] text-sm font-semibold text-[#2c2a1e] focus:ring-2 focus:ring-[#4a5e2f] bg-[#ede8df]"
               >
                 <option value="USD">USD ($)</option>
                 <option value="INR">INR (₹)</option>
@@ -588,7 +588,7 @@ export const PostJobView: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#6b6151] mb-1.5">
                   Min Salary
                 </label>
                 <input
@@ -597,12 +597,12 @@ export const PostJobView: React.FC = () => {
                   step="1000"
                   value={formData.salary_min}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm text-slate-900 focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 rounded-xl border border-[#d5cec3] text-sm text-[#2c2a1e] focus:ring-2 focus:ring-[#4a5e2f]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#6b6151] mb-1.5">
                   Max Salary
                 </label>
                 <input
@@ -611,17 +611,17 @@ export const PostJobView: React.FC = () => {
                   step="1000"
                   value={formData.salary_max}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm text-slate-900 focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 rounded-xl border border-[#d5cec3] text-sm text-[#2c2a1e] focus:ring-2 focus:ring-[#4a5e2f]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#6b6151] mb-1.5">
                 Number of Openings
               </label>
               <div className="relative">
-                <Users className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                <Users className="w-4 h-4 text-[#9a8e7a] absolute left-3 top-2.5" />
                 <input
                   type="number"
                   name="openings"
@@ -629,32 +629,32 @@ export const PostJobView: React.FC = () => {
                   max="100"
                   value={formData.openings}
                   onChange={handleChange}
-                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-sm text-slate-900 focus:ring-2 focus:ring-indigo-500"
+                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#d5cec3] text-sm text-[#2c2a1e] focus:ring-2 focus:ring-[#4a5e2f]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#6b6151] mb-1.5">
                 Application Deadline
               </label>
               <div className="relative">
-                <Calendar className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                <Calendar className="w-4 h-4 text-[#9a8e7a] absolute left-3 top-2.5" />
                 <input
                   type="date"
                   name="application_deadline"
                   value={formData.application_deadline}
                   onChange={handleChange}
-                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-sm text-slate-900 focus:ring-2 focus:ring-indigo-500"
+                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#d5cec3] text-sm text-[#2c2a1e] focus:ring-2 focus:ring-[#4a5e2f]"
                 />
               </div>
             </div>
           </div>
 
           {/* Guidelines Box */}
-          <div className="p-5 rounded-2xl bg-indigo-50/60 border border-indigo-100 space-y-3 text-xs text-indigo-950">
-            <div className="font-bold flex items-center gap-1.5 text-indigo-900">
-              <CheckCircle2 className="w-4 h-4 text-indigo-600" />
+          <div className="p-5 rounded-2xl bg-[#c8d5a8]/30/60 border border-[#d5cec3] space-y-3 text-xs text-[#4a5e2f]">
+            <div className="font-bold flex items-center gap-1.5 text-[#4a5e2f]">
+              <CheckCircle2 className="w-4 h-4 text-[#4a5e2f]" />
               Recruiter Best Practices
             </div>
             <p>
@@ -666,36 +666,36 @@ export const PostJobView: React.FC = () => {
 
       {/* Preview Modal */}
       {previewOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-6 my-8">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+        <div className="fixed inset-0 z-50 bg-[#f5f0e8]/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-[#ede8df] rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-[#d5cec3] space-y-6 my-8">
+            <div className="flex items-center justify-between border-b border-[#d5cec3]/60 pb-4">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">Candidate View Preview</span>
-                <h3 className="text-xl font-bold text-slate-900">{formData.title || 'Untitled Role'}</h3>
+                <span className="text-xs font-bold uppercase tracking-wider text-[#4a5e2f]">Candidate View Preview</span>
+                <h3 className="text-xl font-bold text-[#2c2a1e]">{formData.title || 'Untitled Role'}</h3>
               </div>
               <button
                 onClick={() => setPreviewOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition"
+                className="p-1.5 rounded-lg text-[#9a8e7a] hover:text-[#6b6151] hover:bg-[#e4ddd2] transition"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="flex flex-wrap gap-2 text-xs font-semibold text-slate-600">
-              <span className="px-2.5 py-1 bg-slate-100 rounded-lg">{formData.work_mode.toUpperCase()}</span>
-              <span className="px-2.5 py-1 bg-slate-100 rounded-lg">{formData.type}</span>
-              <span className="px-2.5 py-1 bg-slate-100 rounded-lg">{formData.location}</span>
-              <span className="px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-lg">
+            <div className="flex flex-wrap gap-2 text-xs font-semibold text-[#6b6151]">
+              <span className="px-2.5 py-1 bg-[#ede8df] rounded-lg">{formData.work_mode.toUpperCase()}</span>
+              <span className="px-2.5 py-1 bg-[#ede8df] rounded-lg">{formData.type}</span>
+              <span className="px-2.5 py-1 bg-[#ede8df] rounded-lg">{formData.location}</span>
+              <span className="px-2.5 py-1 bg-[#c6ddb8]/50 text-[#3d6b35] rounded-lg">
                 {formData.currency} {formData.salary_min?.toLocaleString()} - {formData.salary_max?.toLocaleString()}
               </span>
             </div>
 
-            <div className="space-y-4 text-sm text-slate-700">
+            <div className="space-y-4 text-sm text-[#6b6151]">
               <div>
-                <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider mb-2">Required Skills</h4>
+                <h4 className="font-bold text-[#2c2a1e] text-xs uppercase tracking-wider mb-2">Required Skills</h4>
                 <div className="flex flex-wrap gap-1.5">
                   {formData.required_skills.map((s, i) => (
-                    <span key={i} className="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold text-xs border border-indigo-100">
+                    <span key={i} className="px-2.5 py-0.5 rounded-full bg-[#c8d5a8]/30 text-[#4a5e2f] font-semibold text-xs border border-[#d5cec3]">
                       {s}
                     </span>
                   ))}
@@ -703,26 +703,26 @@ export const PostJobView: React.FC = () => {
               </div>
 
               <div>
-                <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider mb-1">About the Role</h4>
-                <p className="whitespace-pre-wrap leading-relaxed text-slate-600 text-xs">
+                <h4 className="font-bold text-[#2c2a1e] text-xs uppercase tracking-wider mb-1">About the Role</h4>
+                <p className="whitespace-pre-wrap leading-relaxed text-[#6b6151] text-xs">
                   {formData.description || 'No description provided.'}
                 </p>
               </div>
 
               {formData.responsibilities && (
                 <div>
-                  <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider mb-1">Key Responsibilities</h4>
-                  <pre className="whitespace-pre-wrap font-sans leading-relaxed text-slate-600 text-xs">
+                  <h4 className="font-bold text-[#2c2a1e] text-xs uppercase tracking-wider mb-1">Key Responsibilities</h4>
+                  <pre className="whitespace-pre-wrap font-sans leading-relaxed text-[#6b6151] text-xs">
                     {formData.responsibilities}
                   </pre>
                 </div>
               )}
             </div>
 
-            <div className="border-t border-slate-100 pt-4 flex justify-end">
+            <div className="border-t border-[#d5cec3]/60 pt-4 flex justify-end">
               <button
                 onClick={() => setPreviewOpen(false)}
-                className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition"
+                className="px-4 py-2 rounded-xl bg-[#ede8df] text-[#2c2a1e] text-xs font-semibold hover:bg-[#3a3828] transition"
               >
                 Close Preview
               </button>
@@ -734,3 +734,5 @@ export const PostJobView: React.FC = () => {
   );
 };
 export default PostJobView;
+
+

@@ -107,10 +107,10 @@ export const AssessmentQuiz: React.FC<AssessmentQuizProps> = ({ assessmentId, on
 
   if (loading) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
-        <div className="bg-white border border-slate-200 p-8 rounded-2xl text-center shadow-xl">
-          <div className="w-10 h-10 border-4 border-[#0B5CFF] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-          <p className="text-sm font-semibold text-slate-700">Loading Micro-Credential Assessment...</p>
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in">
+        <div className="bg-[#16181A] border border-white/10 p-8 rounded-3xl text-center shadow-2xl">
+          <div className="w-10 h-10 border-3 border-[#B6FF3B] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <p className="text-sm font-semibold text-white">Loading Micro-Credential Assessment...</p>
         </div>
       </div>
     );
@@ -125,34 +125,34 @@ export const AssessmentQuiz: React.FC<AssessmentQuizProps> = ({ assessmentId, on
   const answeredCount = Object.keys(answers).length;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in">
-      <div className="bg-white border border-slate-200 w-full max-w-3xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
+      <div className="bg-[#16181A] border border-white/10 w-full max-w-3xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="p-5 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
+        <div className="p-5 border-b border-white/8 bg-[#101211] flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center">
-              <Award className="w-5 h-5 text-[#0B5CFF]" />
+            <div className="w-10 h-10 rounded-full bg-[#B6FF3B]/10 border border-[#B6FF3B]/30 flex items-center justify-center">
+              <Award className="w-5 h-5 text-[#B6FF3B]" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-[#0B5CFF] uppercase tracking-wider">
+                <span className="text-xs font-bold text-[#B6FF3B] uppercase tracking-wider">
                   {assessment.skill_name} Micro-Credential
                 </span>
-                <span className="text-xs text-slate-500">• Pass: {assessment.pass_percentage}%</span>
+                <span className="text-xs text-[#9CA3A1]">• Pass: {assessment.pass_percentage}%</span>
               </div>
-              <h3 className="text-sm font-bold text-slate-900">{assessment.title}</h3>
+              <h3 className="text-sm font-bold text-white">{assessment.title}</h3>
             </div>
           </div>
 
           {!submitted ? (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800">
-              <Clock className="w-4 h-4 text-amber-600" />
+            <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-xs font-bold text-amber-400">
+              <Clock className="w-4 h-4 text-amber-400" />
               <span>{formatTime(timeLeft)}</span>
             </div>
           ) : (
             <button
               onClick={onClose}
-              className="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 border border-slate-200 shadow-xs"
+              className="px-4 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-xs font-semibold text-white border border-white/10 transition-all"
             >
               Close
             </button>
@@ -161,9 +161,9 @@ export const AssessmentQuiz: React.FC<AssessmentQuizProps> = ({ assessmentId, on
 
         {/* Progress Bar */}
         {!submitted && (
-          <div className="w-full bg-slate-100 h-1.5">
+          <div className="w-full bg-[#101211] h-1.5">
             <div
-              className="bg-[#0B5CFF] h-full transition-all duration-300"
+              className="bg-[#B6FF3B] h-full transition-all duration-300 shadow-sm shadow-[#B6FF3B]/50"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
@@ -174,19 +174,19 @@ export const AssessmentQuiz: React.FC<AssessmentQuizProps> = ({ assessmentId, on
           {!submitted ? (
             <div className="space-y-6">
               {/* Question Stepper Indicator */}
-              <div className="flex items-center justify-between text-xs text-slate-500">
+              <div className="flex items-center justify-between text-xs text-[#9CA3A1]">
                 <span>
-                  Question <strong className="text-slate-900">{currentIdx + 1}</strong> of{' '}
-                  <strong className="text-slate-900">{assessment.questions.length}</strong>
+                  Question <strong className="text-white">{currentIdx + 1}</strong> of{' '}
+                  <strong className="text-white">{assessment.questions.length}</strong>
                 </span>
                 <span>
-                  Answered: <strong className="text-[#0B5CFF]">{answeredCount}</strong> / {assessment.questions.length}
+                  Answered: <strong className="text-[#B6FF3B]">{answeredCount}</strong> / {assessment.questions.length}
                 </span>
               </div>
 
               {/* Question Text */}
-              <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200">
-                <h4 className="text-base font-bold text-slate-900 leading-relaxed">{currentQ.question}</h4>
+              <div className="p-5 rounded-2xl bg-[#101211] border border-white/8">
+                <h4 className="text-base font-bold text-white leading-relaxed">{currentQ.question}</h4>
               </div>
 
               {/* Options */}
@@ -199,18 +199,18 @@ export const AssessmentQuiz: React.FC<AssessmentQuizProps> = ({ assessmentId, on
                       onClick={() => handleSelectOption(currentQ.id, optIdx)}
                       className={`w-full text-left p-4 rounded-xl border text-xs font-medium transition-all flex items-start gap-3 ${
                         isSelected
-                          ? 'bg-blue-50 border-[#0B5CFF] text-slate-900 shadow-sm ring-1 ring-[#0B5CFF]'
-                          : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700 hover:border-slate-300 shadow-xs'
+                          ? 'bg-[#B6FF3B]/10 border-[#B6FF3B] text-white shadow-lg shadow-[#B6FF3B]/5 ring-1 ring-[#B6FF3B]'
+                          : 'bg-[#101211] hover:bg-white/5 border-white/8 text-[#9CA3A1] hover:border-white/20'
                       }`}
                     >
                       <div
                         className={`w-5 h-5 rounded-full border flex items-center justify-center text-[10px] font-bold mt-0.5 shrink-0 ${
-                          isSelected ? 'bg-[#0B5CFF] border-[#0B5CFF] text-white' : 'border-slate-300 text-slate-500'
+                          isSelected ? 'bg-[#B6FF3B] border-[#B6FF3B] text-[#0B0D0C]' : 'border-white/20 text-[#9CA3A1]'
                         }`}
                       >
                         {String.fromCharCode(65 + optIdx)}
                       </div>
-                      <span className="leading-relaxed">{opt}</span>
+                      <span className="leading-relaxed flex-1">{opt}</span>
                     </button>
                   );
                 })}
@@ -223,45 +223,45 @@ export const AssessmentQuiz: React.FC<AssessmentQuizProps> = ({ assessmentId, on
               <div
                 className={`p-6 rounded-2xl border text-center ${
                   result.passed
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                    : 'bg-rose-50 border-rose-200 text-rose-900'
+                    ? 'bg-[#B6FF3B]/10 border-[#B6FF3B]/40 text-[#B6FF3B]'
+                    : 'bg-rose-500/10 border-rose-500/30 text-rose-400'
                 }`}
               >
-                <div className="w-16 h-16 rounded-2xl mx-auto mb-3 flex items-center justify-center bg-white border border-slate-200 shadow-md">
+                <div className="w-16 h-16 rounded-full mx-auto mb-3 flex items-center justify-center bg-[#101211] border border-white/10 shadow-lg">
                   {result.passed ? (
-                    <Award className="w-8 h-8 text-amber-500 animate-bounce" />
+                    <Award className="w-8 h-8 text-[#B6FF3B] animate-bounce" />
                   ) : (
                     <XCircle className="w-8 h-8 text-rose-500" />
                   )}
                 </div>
 
-                <h3 className="text-xl font-extrabold text-slate-900 mb-1">
+                <h3 className="text-xl font-extrabold text-white mb-1">
                   {result.passed ? '🎉 Congratulations! Assessment Passed!' : 'Assessment Not Passed'}
                 </h3>
-                <p className="text-xs text-slate-600 max-w-md mx-auto mb-4 leading-relaxed">
+                <p className="text-xs text-[#9CA3A1] max-w-md mx-auto mb-4 leading-relaxed">
                   {result.passed
                     ? `You scored ${result.score_percentage}% (Required: ${result.pass_percentage}%). A tamper-proof digital micro-credential badge has been cryptographically generated and added to your profile!`
                     : `You scored ${result.score_percentage}% (Required: ${result.pass_percentage}%). Review the questions below, practice via the Skill Gap Roadmap, and re-attempt.`}
                 </p>
 
-                <div className="inline-flex items-center gap-6 px-6 py-2.5 rounded-xl bg-white border border-slate-200 shadow-xs text-xs">
+                <div className="inline-flex items-center gap-6 px-6 py-2.5 rounded-2xl bg-[#101211] border border-white/10 shadow-xl text-xs">
                   <div>
-                    <span className="text-slate-500 block text-[10px] uppercase font-semibold">Your Score</span>
-                    <span className="text-lg font-black text-slate-900">{result.score_percentage}%</span>
+                    <span className="text-[#6B7280] block text-[10px] uppercase font-semibold">Your Score</span>
+                    <span className="text-lg font-black text-white">{result.score_percentage}%</span>
                   </div>
-                  <div className="h-6 w-px bg-slate-200" />
+                  <div className="h-6 w-px bg-white/10" />
                   <div>
-                    <span className="text-slate-500 block text-[10px] uppercase font-semibold">Correct</span>
-                    <span className="text-lg font-black text-emerald-700">
+                    <span className="text-[#6B7280] block text-[10px] uppercase font-semibold">Correct</span>
+                    <span className="text-lg font-black text-[#B6FF3B]">
                       {result.correct_count} / {result.total_questions}
                     </span>
                   </div>
                   {result.badge && (
                     <>
-                      <div className="h-6 w-px bg-slate-200" />
+                      <div className="h-6 w-px bg-white/10" />
                       <div>
-                        <span className="text-slate-500 block text-[10px] uppercase font-semibold">Badge Code</span>
-                        <span className="text-xs font-mono font-bold text-amber-700">{result.badge.badge_code}</span>
+                        <span className="text-[#6B7280] block text-[10px] uppercase font-semibold">Badge Code</span>
+                        <span className="text-xs font-mono font-bold text-amber-400">{result.badge.badge_code}</span>
                       </div>
                     </>
                   )}
@@ -270,7 +270,7 @@ export const AssessmentQuiz: React.FC<AssessmentQuizProps> = ({ assessmentId, on
 
               {/* Question Breakdown */}
               <div>
-                <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">
+                <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-3">
                   Detailed Answer Breakdown
                 </h4>
                 <div className="space-y-3">
@@ -279,32 +279,32 @@ export const AssessmentQuiz: React.FC<AssessmentQuizProps> = ({ assessmentId, on
                       key={idx}
                       className={`p-4 rounded-xl border text-xs space-y-2 ${
                         item.is_correct
-                          ? 'bg-emerald-50/50 border-emerald-200'
-                          : 'bg-rose-50/50 border-rose-200'
+                          ? 'bg-[#B6FF3B]/5 border-[#B6FF3B]/20'
+                          : 'bg-rose-500/5 border-rose-500/20'
                       }`}
                     >
                       <div className="flex items-start gap-2">
                         {item.is_correct ? (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-4 h-4 text-[#B6FF3B] shrink-0 mt-0.5" />
                         ) : (
-                          <XCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                          <XCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
                         )}
                         <div>
-                          <p className="font-bold text-slate-900">
+                          <p className="font-bold text-white">
                             {idx + 1}. {item.question}
                           </p>
-                          <p className="text-slate-500 text-[11px] mt-1">
+                          <p className="text-[#9CA3A1] text-[11px] mt-1">
                             Your answer:{' '}
-                            <span className={item.is_correct ? 'text-emerald-700 font-semibold' : 'text-rose-700 line-through'}>
+                            <span className={item.is_correct ? 'text-[#B6FF3B] font-semibold' : 'text-rose-400 line-through'}>
                               {item.user_selected >= 0 ? item.options[item.user_selected] : 'None (Skipped)'}
                             </span>
                           </p>
                           {!item.is_correct && (
-                            <p className="text-emerald-700 text-[11px] font-semibold mt-0.5">
+                            <p className="text-[#B6FF3B] text-[11px] font-semibold mt-0.5">
                               Correct answer: {item.options[item.correct_index]}
                             </p>
                           )}
-                          <p className="text-blue-900 text-[11px] mt-1.5 bg-white p-2.5 rounded-lg border border-slate-200">
+                          <p className="text-[#9CA3A1] text-[11px] mt-1.5 bg-[#101211] p-2.5 rounded-lg border border-white/5">
                             💡 {item.explanation}
                           </p>
                         </div>
@@ -318,13 +318,13 @@ export const AssessmentQuiz: React.FC<AssessmentQuizProps> = ({ assessmentId, on
         </div>
 
         {/* Footer Navigation */}
-        <div className="p-4 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between">
+        <div className="p-4 border-t border-white/8 bg-[#101211] flex items-center justify-between">
           {!submitted ? (
             <>
               <button
                 onClick={() => setCurrentIdx(prev => Math.max(0, prev - 1))}
                 disabled={currentIdx === 0}
-                className="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 disabled:opacity-40 text-xs font-semibold text-slate-700 border border-slate-200 shadow-xs flex items-center gap-1.5 transition-all"
+                className="px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 disabled:opacity-40 text-xs font-semibold text-white border border-white/10 flex items-center gap-1.5 transition-all"
               >
                 <ChevronLeft className="w-4 h-4" />
                 <span>Previous</span>
@@ -334,7 +334,7 @@ export const AssessmentQuiz: React.FC<AssessmentQuizProps> = ({ assessmentId, on
                 {currentIdx < assessment.questions.length - 1 ? (
                   <button
                     onClick={() => setCurrentIdx(prev => Math.min(assessment.questions!.length - 1, prev + 1))}
-                    className="px-5 py-2 rounded-xl bg-[#0B5CFF] hover:bg-[#004CE6] text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-blue-500/20 transition-all"
+                    className="px-5 py-2 rounded-full bg-[#B6FF3B] hover:bg-[#C6FF5A] text-[#0B0D0C] text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-[#B6FF3B]/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
                   >
                     <span>Next</span>
                     <ChevronRight className="w-4 h-4" />
@@ -343,7 +343,7 @@ export const AssessmentQuiz: React.FC<AssessmentQuizProps> = ({ assessmentId, on
                   <button
                     onClick={handleSubmit}
                     disabled={submitting}
-                    className="px-6 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition-all"
+                    className="px-6 py-2 rounded-full bg-[#B6FF3B] hover:bg-[#C6FF5A] text-[#0B0D0C] text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-[#B6FF3B]/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
                   >
                     <ShieldCheck className="w-4 h-4" />
                     <span>{submitting ? 'Evaluating...' : 'Submit & Verify Badge'}</span>
@@ -355,7 +355,7 @@ export const AssessmentQuiz: React.FC<AssessmentQuizProps> = ({ assessmentId, on
             <div className="w-full flex items-center justify-end">
               <button
                 onClick={onClose}
-                className="px-6 py-2 rounded-xl bg-[#0B5CFF] hover:bg-[#004CE6] text-white text-xs font-bold shadow-md shadow-blue-500/20 transition-all"
+                className="px-6 py-2 rounded-full bg-[#B6FF3B] hover:bg-[#C6FF5A] text-[#0B0D0C] text-xs font-bold shadow-lg shadow-[#B6FF3B]/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
               >
                 Done
               </button>
@@ -366,3 +366,5 @@ export const AssessmentQuiz: React.FC<AssessmentQuizProps> = ({ assessmentId, on
     </div>
   );
 };
+
+

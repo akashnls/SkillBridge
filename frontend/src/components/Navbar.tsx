@@ -1,23 +1,7 @@
 import React, { useState } from 'react';
+import { Menu, X, ChevronDown, LayoutDashboard, LogOut, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.js';
-import { useLanguage } from '../context/LanguageContext.js';
-import { SupportedLanguage } from '../types/index.js';
-import {
-  Briefcase,
-  Award,
-  Compass,
-  Mic,
-  FolderGit2,
-  LayoutDashboard,
-  ShieldCheck,
-  Languages,
-  LogOut,
-  Fingerprint,
-  CheckCircle2,
-  ChevronDown,
-  User
-} from 'lucide-react';
-
+import { useRouter } from '../context/RouterContext.js';
 import { SkillBridgeLogo } from './SkillBridgeLogo.js';
 
 interface NavbarProps {
@@ -26,317 +10,193 @@ interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
-  const { user, logout, registerBiometric } = useAuth();
-  const { language, setLanguage, t, languageNames } = useLanguage();
-  const [langMenuOpen, setLangMenuOpen] = useState(false);
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [bioToast, setBioToast] = useState<string | null>(null);
+  const { user, logout } = useAuth();
+  const { navigate } = useRouter();
+  const [open, setOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
 
-  const handleBiometricEnable = async () => {
-    try {
-      const msg = await registerBiometric();
-      setBioToast(msg);
-      setTimeout(() => setBioToast(null), 4000);
-    } catch (e: any) {
-      setBioToast(e.message || 'Failed');
-      setTimeout(() => setBioToast(null), 4000);
-    }
+  const workspace = () => setActiveTab(user?.role === 'job_seeker' ? 'candidate-dashboard' : 'employer');
+
+  const handleNavigate = (path: string, tab: string) => {
+    setActiveTab(tab);
+    navigate(path);
+    setOpen(false);
   };
 
+  const link = (label: string, tab: string) => (
+    <button
+      key={tab}
+      onClick={() => {
+        setActiveTab(tab);
+        setOpen(false);
+      }}
+      className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
+        activeTab === tab
+          ? 'bg-white/10 text-white border border-white/15 shadow-sm'
+          : 'text-[#9CA3A1] hover:text-white hover:bg-white/[0.04]'
+      }`}
+    >
+      {label}
+    </button>
+  );
+
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
-      {bioToast && (
-        <div className="bg-emerald-50 border-b border-emerald-200 text-emerald-700 text-xs px-4 py-2 text-center flex items-center justify-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-          <span>{bioToast}</span>
-        </div>
-      )}
+    <header className="sticky top-3 z-50 mx-3 rounded-full border border-white/[0.08] bg-[#121412]/85 shadow-2xl shadow-black/80 backdrop-blur-xl sm:mx-6">
+      <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <button onClick={() => { setActiveTab('home'); navigate('/'); }} className="flex items-center gap-2.5 group">
+          <SkillBridgeLogo size="md" />
+          <span className="text-xl font-extrabold tracking-tight text-white group-hover:text-white/90 transition">SkillBridge</span>
+        </button>
 
-      {/* Main Navbar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Brand Logo - Unique Rounded Top-Left */}
-          <div className="flex items-center gap-3 cursor-pointer group" onClick={() => setActiveTab('home')}>
-            <SkillBridgeLogo size="md" />
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="font-extrabold text-xl tracking-tight text-slate-900">
-                  {t('app_name')}
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-500 font-medium hidden sm:block">Skill-First Hiring Platform</p>
-            </div>
-          </div>
-
-          {/* Navigation Links */}
-          <nav className="hidden md:flex items-center space-x-1 lg:space-x-1.5">
-            <button
-              onClick={() => setActiveTab('home')}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                activeTab === 'home'
-                  ? 'bg-blue-50 text-[#0B5CFF] font-semibold border border-blue-200/80 shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-              }`}
-            >
-              {t('nav_home')}
-            </button>
-
-            <button
-              onClick={() => setActiveTab('jobs')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                activeTab === 'jobs'
-                  ? 'bg-blue-50 text-[#0B5CFF] font-semibold border border-blue-200/80 shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-              }`}
-            >
-              <Briefcase className="w-4 h-4 text-[#0B5CFF]" />
-              <span>{t('nav_jobs')}</span>
-            </button>
-
-            {(!user || user.role === 'job_seeker') && (
-              <>
-                <button
-                  onClick={() => setActiveTab('assessments')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                    activeTab === 'assessments'
-                      ? 'bg-blue-50 text-[#0B5CFF] font-semibold border border-blue-200/80 shadow-xs'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                  }`}
-                >
-                  <Award className="w-4 h-4 text-amber-500" />
-                  <span>{t('nav_assessments')}</span>
-                </button>
-
-                <button
-                  onClick={() => setActiveTab('roadmap')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                    activeTab === 'roadmap'
-                      ? 'bg-blue-50 text-[#0B5CFF] font-semibold border border-blue-200/80 shadow-xs'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                  }`}
-                >
-                  <Compass className="w-4 h-4 text-emerald-600" />
-                  <span>{t('nav_roadmap')}</span>
-                </button>
-
-                <button
-                  onClick={() => setActiveTab('interview')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                    activeTab === 'interview'
-                      ? 'bg-blue-50 text-[#0B5CFF] font-semibold border border-blue-200/80 shadow-xs'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                  }`}
-                >
-                  <Mic className="w-4 h-4 text-rose-500" />
-                  <span>{t('nav_interview')}</span>
-                </button>
-
-                <button
-                  onClick={() => setActiveTab('portfolio')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                    activeTab === 'portfolio'
-                      ? 'bg-blue-50 text-[#0B5CFF] font-semibold border border-blue-200/80 shadow-xs'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                  }`}
-                >
-                  <FolderGit2 className="w-4 h-4 text-cyan-600" />
-                  <span>{t('nav_portfolio')}</span>
-                </button>
-              </>
-            )}
-
-            {user && user.role === 'job_seeker' && (
+        {user ? (
+          <>
+            {/* Authenticated Desktop Nav */}
+            <nav className="hidden items-center gap-1.5 md:flex">
+              {link('Jobs', 'jobs')}
               <button
-                onClick={() => {
-                  window.history.pushState(null, '', '/candidate/dashboard');
-                  window.dispatchEvent(new PopStateEvent('popstate'));
-                }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all bg-teal-50 text-teal-700 border border-teal-200 shadow-xs hover:bg-teal-100 cursor-pointer"
+                onClick={() => document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' })}
+                className="rounded-full px-4 py-1.5 text-sm font-medium text-[#9CA3A1] hover:text-white hover:bg-white/[0.04] transition"
               >
-                <LayoutDashboard className="w-4 h-4 text-teal-600" />
-                <span>Candidate Portal</span>
+                How It Works
               </button>
-            )}
-
-            {user && (user.role === 'employer' || user.role === 'admin') && (
               <button
-                onClick={() => {
-                  window.history.pushState(null, '', '/recruiter/dashboard');
-                  setActiveTab('employer');
-                }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all bg-indigo-50 text-indigo-700 border border-indigo-200 shadow-xs hover:bg-indigo-100"
+                onClick={() => document.getElementById('recruiters')?.scrollIntoView({ behavior: 'smooth' })}
+                className="rounded-full px-4 py-1.5 text-sm font-medium text-[#9CA3A1] hover:text-white hover:bg-white/[0.04] transition"
               >
-                <LayoutDashboard className="w-4 h-4 text-indigo-600" />
-                <span>Recruiter Workspace</span>
+                For Recruiters
               </button>
-            )}
-          </nav>
+            </nav>
 
-          {/* Right Actions: Language Switcher & Profile */}
-          <div className="flex items-center gap-2.5">
-            {/* Regional Language Switcher */}
-            <div className="relative">
-              <button
-                onClick={() => setLangMenuOpen(!langMenuOpen)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold border border-slate-200 shadow-xs transition-all"
-              >
-                <Languages className="w-3.5 h-3.5 text-[#0B5CFF]" />
-                <span>{languageNames[language].native}</span>
-                <ChevronDown className="w-3 h-3 text-slate-400" />
-              </button>
-
-              {langMenuOpen && (
-                <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 animate-in fade-in slide-in-from-top-2">
-                  <div className="px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100">
-                    Choose Language
-                  </div>
-                  {(Object.keys(languageNames) as SupportedLanguage[]).map(langKey => (
-                    <button
-                      key={langKey}
-                      onClick={() => {
-                        setLanguage(langKey);
-                        setLangMenuOpen(false);
-                      }}
-                      className={`w-full text-left px-3 py-2 text-xs flex items-center justify-between hover:bg-slate-50 transition-colors ${
-                        language === langKey ? 'text-[#0B5CFF] font-bold bg-blue-50/60' : 'text-slate-700'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <span>{languageNames[langKey].flag}</span>
-                        <span>{languageNames[langKey].native}</span>
-                      </div>
-                      <span className="text-[10px] text-slate-400">{languageNames[langKey].label}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* User Session / Login Button */}
-            {user ? (
+            <div className="hidden items-center gap-2 md:flex">
               <div className="relative">
                 <button
-                  onClick={() => setUserMenuOpen(!userMenuOpen)}
-                  className="flex items-center gap-2 p-1 pr-2.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 shadow-xs transition-all"
+                  onClick={() => setProfileOpen(!profileOpen)}
+                  className="flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-sm font-semibold text-white hover:bg-white/[0.08] transition"
                 >
                   <img
-                    src={user.avatar_url || 'https://api.dicebear.com/7.x/initials/svg?seed=' + user.name}
-                    alt={user.name}
-                    className="w-7 h-7 rounded-full bg-slate-100 ring-1 ring-blue-500/30 object-cover"
+                    src={user.avatar_url || `https://api.dicebear.com/7.x/initials/svg?seed=${user.name}`}
+                    alt=""
+                    className="h-6 w-6 rounded-full ring-1 ring-[#B6FF3B]/50"
                   />
-                  <div className="text-left hidden sm:block">
-                    <p className="text-xs font-semibold text-slate-900 leading-tight">{user.name.split(' ')[0]}</p>
-                    <p className="text-[10px] text-slate-500 capitalize">{user.role.replace('_', ' ')}</p>
-                  </div>
-                  <ChevronDown className="w-3 h-3 text-slate-400" />
+                  <span>{user.name.split(' ')[0]}</span>
+                  <ChevronDown className="h-3.5 w-3.5 text-[#9CA3A1]" />
                 </button>
-
-                {userMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-xl border border-slate-200 py-2 z-50">
-                    <div className="px-4 py-2 border-b border-slate-100">
-                      <p className="text-xs font-bold text-slate-900">{user.name}</p>
-                      <p className="text-[11px] text-slate-500 truncate">{user.email}</p>
-                      <div className="mt-1.5 flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-[#0B5CFF] border border-blue-200">
-                          {user.role === 'job_seeker' ? 'Candidate' : user.role === 'employer' ? 'Recruiter' : 'Admin'}
-                        </span>
-                        {user.biometric_enabled ? (
-                          <span className="flex items-center gap-1 text-[10px] text-emerald-600 font-medium">
-                            <Fingerprint className="w-3 h-3" /> Biometrics Active
-                          </span>
-                        ) : null}
-                      </div>
-                    </div>
-
-                    <div className="py-1">
-                      {!user.biometric_enabled && (
-                        <button
-                          onClick={() => {
-                            handleBiometricEnable();
-                            setUserMenuOpen(false);
-                          }}
-                          className="w-full text-left px-4 py-2 text-xs text-[#0B5CFF] hover:bg-blue-50 flex items-center gap-2"
-                        >
-                          <Fingerprint className="w-4 h-4 text-[#0B5CFF]" />
-                          <span>{t('biometric_register_btn')}</span>
-                        </button>
-                      )}
-
-                      {user.role === 'job_seeker' && (
-                        <button
-                          onClick={() => {
-                            window.history.pushState(null, '', '/candidate/dashboard');
-                            window.dispatchEvent(new PopStateEvent('popstate'));
-                            setUserMenuOpen(false);
-                          }}
-                          className="w-full text-left px-4 py-2 text-xs text-teal-700 hover:bg-teal-50 flex items-center gap-2 font-medium cursor-pointer"
-                        >
-                          <LayoutDashboard className="w-4 h-4 text-teal-600" />
-                          <span>Candidate Portal</span>
-                        </button>
-                      )}
-
-                      {(user.role === 'employer' || user.role === 'admin') && (
-                        <button
-                          onClick={() => {
-                            window.history.pushState(null, '', '/recruiter/dashboard');
-                            setActiveTab('employer');
-                            setUserMenuOpen(false);
-                          }}
-                          className="w-full text-left px-4 py-2 text-xs text-indigo-700 hover:bg-indigo-50 flex items-center gap-2 font-medium"
-                        >
-                          <LayoutDashboard className="w-4 h-4 text-indigo-600" />
-                          <span>Recruiter Workspace</span>
-                        </button>
-                      )}
-
-                      {user.role === 'admin' && (
-                        <button
-                          onClick={() => {
-                            window.history.pushState(null, '', '/admin/dashboard');
-                            setActiveTab('admin');
-                            setUserMenuOpen(false);
-                          }}
-                          className="w-full text-left px-4 py-2 text-xs text-emerald-700 hover:bg-emerald-50 flex items-center gap-2 font-medium"
-                        >
-                          <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                          <span>Admin Console</span>
-                        </button>
-                      )}
-
-                      <button
-                        onClick={() => {
-                          logout();
-                          setUserMenuOpen(false);
-                        }}
-                        className="w-full text-left px-4 py-2 text-xs text-rose-600 hover:bg-rose-50 flex items-center gap-2"
-                      >
-                        <LogOut className="w-4 h-4" />
-                        <span>{t('nav_logout')}</span>
-                      </button>
-                    </div>
+                {profileOpen && (
+                  <div className="absolute right-0 mt-2 w-52 rounded-2xl border border-white/10 bg-[#16181A] p-1.5 shadow-2xl backdrop-blur-xl">
+                    <button
+                      onClick={workspace}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm text-[#9CA3A1] hover:text-white hover:bg-white/[0.06] transition"
+                    >
+                      <LayoutDashboard className="h-4 w-4 text-[#B6FF3B]" />
+                      Open workspace
+                    </button>
+                    <button
+                      onClick={logout}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm text-rose-400 hover:bg-rose-500/10 transition"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      Log out
+                    </button>
                   </div>
                 )}
               </div>
-            ) : (
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setActiveTab('register')}
-                  className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold transition-all shadow-xs"
-                >
-                  {t('nav_register')}
-                </button>
-                <button
-                  onClick={() => setActiveTab('login')}
-                  className="px-4 py-2 rounded-xl bg-[#0B5CFF] hover:bg-[#004CE6] text-white text-xs font-bold shadow-md shadow-blue-500/20 transition-all"
-                >
-                  {t('nav_login')}
-                </button>
-              </div>
-            )}
+            </div>
+          </>
+        ) : (
+          /* Public (Logged-Out) Desktop Nav: Exactly Jobs -> Login -> Get Started */
+          <div className="hidden items-center gap-4 md:flex">
+            <button
+              onClick={() => handleNavigate('/jobs', 'jobs')}
+              className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
+                activeTab === 'jobs'
+                  ? 'bg-white/10 text-white border border-white/15 font-semibold shadow-sm'
+                  : 'text-[#9CA3A1] hover:text-white hover:bg-white/[0.04]'
+              }`}
+            >
+              Jobs
+            </button>
+            <button
+              onClick={() => handleNavigate('/login', 'login')}
+              className="px-3 py-1.5 text-sm font-medium text-[#9CA3A1] hover:text-white transition"
+            >
+              Log in
+            </button>
+            <button
+              onClick={() => handleNavigate('/register', 'register')}
+              className="sb-btn-primary px-4 py-2 text-sm font-bold shadow-[0_0_20px_rgba(182,255,59,0.35)]"
+            >
+              Get Started <ArrowRight className="h-4 w-4" />
+            </button>
           </div>
-        </div>
+        )}
+
+        <button
+          aria-label="Toggle navigation"
+          onClick={() => setOpen(!open)}
+          className="rounded-lg p-2 text-[#9CA3A1] hover:text-white md:hidden"
+        >
+          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
       </div>
+
+      {/* Mobile Drawer */}
+      {open && (
+        <div className="border-t border-white/[0.08] px-4 py-4 rounded-b-2xl bg-[#121412]/95 backdrop-blur-xl md:hidden">
+          {user ? (
+            <nav className="flex flex-col gap-1.5">
+              {link('Jobs', 'jobs')}
+              <button
+                onClick={() => {
+                  setActiveTab('home');
+                  setTimeout(() => document.getElementById('how-it-works')?.scrollIntoView(), 0);
+                  setOpen(false);
+                }}
+                className="rounded-xl px-3 py-2 text-left text-sm font-medium text-[#9CA3A1] hover:text-white"
+              >
+                How It Works
+              </button>
+              <button
+                onClick={workspace}
+                className="rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#B6FF3B] hover:bg-[#B6FF3B]/10"
+              >
+                Open workspace
+              </button>
+              <button
+                onClick={logout}
+                className="rounded-xl px-3 py-2 text-left text-sm font-semibold text-rose-400 hover:bg-rose-500/10"
+              >
+                Log out
+              </button>
+            </nav>
+          ) : (
+            /* Public (Logged-Out) Mobile Nav */
+            <nav className="flex flex-col gap-2">
+              <button
+                onClick={() => handleNavigate('/jobs', 'jobs')}
+                className={`rounded-xl px-3 py-2 text-left text-sm font-medium transition ${
+                  activeTab === 'jobs' ? 'bg-white/10 text-white font-semibold' : 'text-[#9CA3A1] hover:text-white'
+                }`}
+              >
+                Jobs
+              </button>
+              <button
+                onClick={() => handleNavigate('/login', 'login')}
+                className="rounded-xl px-3 py-2 text-left text-sm font-medium text-[#9CA3A1] hover:text-white"
+              >
+                Log in
+              </button>
+              <button
+                onClick={() => handleNavigate('/register', 'register')}
+                className="sb-btn-primary justify-center px-4 py-2 text-sm font-bold mt-1"
+              >
+                Get Started <ArrowRight className="h-4 w-4" />
+              </button>
+            </nav>
+          )}
+        </div>
+      )}
     </header>
   );
 };
+
+

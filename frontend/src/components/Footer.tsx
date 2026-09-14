@@ -1,65 +1,47 @@
 import React from 'react';
-import { Heart, Shield, Sparkles } from 'lucide-react';
-import { useLanguage } from '../context/LanguageContext.js';
 import { SkillBridgeLogo } from './SkillBridgeLogo.js';
 
-export const Footer: React.FC = () => {
-  const { t } = useLanguage();
+const FooterColumn: React.FC<{ title: string; links: string[] }> = ({ title, links }) => (
+  <div>
+    <h2 className="text-sm font-bold text-white tracking-wide">{title}</h2>
+    <ul className="mt-3.5 space-y-2.5 text-sm">
+      {links.map(link => (
+        <li key={link}>
+          <a href="#" className="text-[#9CA3A1] hover:text-[#B6FF3B] transition-colors duration-150">
+            {link}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+);
 
-  return (
-    <footer className="bg-white border-t border-slate-200 mt-20 text-slate-600 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-        <div className="md:col-span-2">
-          <div className="flex items-center gap-2.5 mb-3">
-            <SkillBridgeLogo size="sm" />
-            <span className="font-extrabold text-lg text-slate-900">SkillBridge</span>
-          </div>
-          <p className="text-xs text-slate-500 max-w-md leading-relaxed mb-4">
-            An AI-Powered Job and Skill Matching Platform designed to reduce youth unemployment, bridge structural skill mismatch, and empower non-traditional learners through explainable AI scoring and tamper-proof micro-credentials.
-          </p>
-          <div className="flex items-center gap-3 text-xs text-slate-500">
-            <span className="flex items-center gap-1">
-              <Shield className="w-3.5 h-3.5 text-emerald-600" /> WebAuthn/FIDO2 Biometrics
-            </span>
-            <span>•</span>
-            <span className="flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5 text-[#0B5CFF]" /> Explainable Matching AI
-            </span>
-          </div>
+export const Footer: React.FC = () => (
+  <footer className="mt-20 border-t border-white/[0.08] bg-[#0E100F] px-4 py-12 text-[#9CA3A1] sm:px-6">
+    <div className="mx-auto grid max-w-7xl gap-8 sm:grid-cols-2 lg:grid-cols-4">
+      <div>
+        <div className="flex items-center gap-2.5">
+          <SkillBridgeLogo size="sm" />
+          <span className="text-lg font-extrabold text-white tracking-tight">SkillBridge</span>
         </div>
-
-        <div>
-          <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3">Core Modules</h4>
-          <ul className="space-y-2 text-xs">
-            <li className="hover:text-[#0B5CFF] transition-colors cursor-pointer">Explainable Job-Fit Engine</li>
-            <li className="hover:text-[#0B5CFF] transition-colors cursor-pointer">Micro-Credentialing & Badges</li>
-            <li className="hover:text-[#0B5CFF] transition-colors cursor-pointer">Skill Gap Roadmap Generator</li>
-            <li className="hover:text-[#0B5CFF] transition-colors cursor-pointer">AI Mock Interview Simulator</li>
-            <li className="hover:text-[#0B5CFF] transition-colors cursor-pointer">Non-Traditional Portfolio Showcase</li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3">Regional Languages</h4>
-          <ul className="space-y-1.5 text-xs text-slate-600">
-            <li>🌐 English (Global)</li>
-            <li>🇮🇳 Hindi (हिन्दी)</li>
-            <li>🇮🇳 Tamil (தமிழ்)</li>
-            <li>🇮🇳 Kannada (ಕನ್ನಡ)</li>
-            <li>🇮🇳 Malayalam (മലയാളം)</li>
-          </ul>
-          <p className="mt-3 text-[11px] text-slate-400">
-            Master of Science / M.Tech in Computer Science Dissertation Project
-          </p>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
-        <p>© 2026 SkillBridge Platform. Built for inclusive, skill-first employment.</p>
-        <p className="flex items-center gap-1">
-          Designed with <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" /> for equitable tech hiring
+        <p className="mt-3.5 text-sm leading-6 text-[#9CA3A1]">
+          A skill-first platform for candidates to grow and employers to hire with confidence.
         </p>
       </div>
-    </footer>
-  );
-};
+      <FooterColumn title="Platform" links={['Jobs', 'Assessments', 'AI Mock Interview', 'Career Roadmap']} />
+      <FooterColumn title="For recruiters" links={['Recruiter Platform', 'Post a Job']} />
+      <FooterColumn title="Company" links={['About', 'Contact']} />
+    </div>
+    <div className="mx-auto mt-10 max-w-7xl border-t border-white/[0.06] pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#6B7280]">
+      <p>© 2026 SkillBridge. Skill-first hiring for meaningful work.</p>
+      <div className="flex items-center gap-6">
+        <span className="inline-flex items-center gap-1.5 text-emerald-400/80">
+          <span className="w-2 h-2 rounded-full bg-[#B6FF3B] animate-pulse"></span>
+          All Systems Operational
+        </span>
+      </div>
+    </div>
+  </footer>
+);
+
+

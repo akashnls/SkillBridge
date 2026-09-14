@@ -92,7 +92,7 @@ export class CandidateProfileController {
     `).all(userId) as any[];
 
     // Badges & Skills
-    const badges = db.prepare("SELECT * FROM badges WHERE user_id = ? AND status = 'active' ORDER BY earned_at DESC").all(userId) as any[];
+    const badges = db.prepare("SELECT * FROM badges WHERE user_id = ? AND status = 'active' ORDER BY issued_at DESC").all(userId) as any[];
     const assessmentAttempts = db.prepare(`
       SELECT aa.*, a.title as assessment_title, a.category
       FROM assessment_attempts aa
@@ -105,7 +105,7 @@ export class CandidateProfileController {
 
     // Mock Interviews
     const mockInterviews = db.prepare(`
-      SELECT id, role, interview_type, overall_score, status, created_at
+      SELECT id, target_role as role, interview_type, overall_score, status, created_at
       FROM mock_interviews
       WHERE user_id = ?
       ORDER BY created_at DESC
@@ -141,6 +141,17 @@ export class CandidateProfileController {
     // Saved Jobs IDs
     const savedJobIds = (db.prepare('SELECT job_id FROM saved_jobs WHERE user_id = ?').all(userId) as any[]).map(r => r.job_id);
 
+    // Calculate average fit score across applications (matching legacy calculation: mean of fit_score, fallback 88.5)
+    const avgFitScore = applications.length > 0
+      ? Math.round(applications.reduce((sum, a) => sum + (Number(a.fit_score) || 0), 0) / applications.length)
+      : 88.5;
+
+    // Portfolio project count
+    const portfolioCount = (db.prepare('SELECT COUNT(*) as count FROM portfolios WHERE user_id = ?').get(userId) as any)?.count || 0;
+
+    // Active roadmap count
+    const roadmapCount = (db.prepare('SELECT COUNT(*) as count FROM roadmaps WHERE user_id = ?').get(userId) as any)?.count || 0;
+
     res.json({
       success: true,
       dashboard: {
@@ -156,7 +167,10 @@ export class CandidateProfileController {
         verified_skills_count: candidateSkills.filter(s => s.is_verified === 1).length,
         mock_interviews: mockInterviews,
         recommended_jobs: recommendedJobs,
-        saved_job_ids: savedJobIds
+        saved_job_ids: savedJobIds,
+        avg_fit_score: avgFitScore,
+        portfolio_count: portfolioCount,
+        roadmap_count: roadmapCount
       }
     });
   }
@@ -169,25 +183,41 @@ export class CandidateProfileController {
     const user = db.prepare('SELECT id, name, email, role, avatar_url, created_at FROM users WHERE id = ?').get(userId) as any;
     let profile = db.prepare('SELECT * FROM profiles WHERE user_id = ?').get(userId) as any;
     if (!profile) {
-      db.prepare('INSERT INTO profiles (id, user_id, skills) VALUES (?, ?, ?)').run(uuidv4(), userId, '[]');
+      db.prepare("INSERT INTO profiles (user_id, skills) VALUES (?, ?)").run(userId, '[]');
       profile = db.prepare('SELECT * FROM profiles WHERE user_id = ?').get(userId) as any;
     }
 
     const { percent, missing } = calculateProfileCompletion(profile, user);
+
+    const prefLocations = parseJson(profile.preferred_locations, []);
+    const locationsList = prefLocations.length > 0
+      ? prefLocations
+      : profile.preferred_location
+      ? profile.preferred_location.split(',').map((s: string) => s.trim()).filter(Boolean)
+      : [];
 
     res.json({
       success: true,
       user,
       profile: {
         ...profile,
+        target_role: profile.preferred_job_role || '',
+        preferred_job_role: profile.preferred_job_role || '',
+        work_mode: profile.work_preference || 'Remote',
+        work_preference: profile.work_preference || 'Remote',
+        expected_salary: Number(profile.expected_salary) || 0,
+        linkedin_url: profile.linkedin_url || '',
+        github_url: profile.github_url || '',
+        portfolio_url: profile.portfolio_website || '',
+        portfolio_website: profile.portfolio_website || '',
+        preferred_locations: locationsList,
         skills: parseJson(profile.skills, []),
         soft_skills: parseJson(profile.soft_skills, []),
         internships: parseJson(profile.internships, []),
         education_entries: parseJson(profile.education_entries, []),
         experience_entries: parseJson(profile.experience_entries, []),
         certifications: parseJson(profile.certifications, []),
-        achievements: parseJson(profile.achievements, []),
-        preferred_locations: parseJson(profile.preferred_locations, [])
+        achievements: parseJson(profile.achievements, [])
       },
       profile_completion: percent,
       missing_fields: missing
@@ -198,82 +228,111 @@ export class CandidateProfileController {
    * Update Candidate Profile
    */
   static updateProfile(req: AuthRequest, res: Response): void {
-    const userId = req.user!.id;
-    const b = req.body;
+    try {
+      const userId = req.user!.id;
+      const b = req.body;
 
-    if (b.name !== undefined || b.avatar_url !== undefined) {
-      if (b.name !== undefined) {
-        db.prepare('UPDATE users SET name = ? WHERE id = ?').run(b.name, userId);
-      }
-      if (b.avatar_url !== undefined) {
-        db.prepare('UPDATE users SET avatar_url = ? WHERE id = ?').run(b.avatar_url, userId);
-      }
-    }
-
-    let existing = db.prepare('SELECT id FROM profiles WHERE user_id = ?').get(userId) as any;
-    if (!existing) {
-      db.prepare('INSERT INTO profiles (id, user_id) VALUES (?, ?)').run(uuidv4(), userId);
-    }
-
-    const updates: string[] = [];
-    const params: any[] = [];
-
-    const fieldMap: Record<string, 'string' | 'json' | 'number'> = {
-      phone: 'string',
-      location: 'string',
-      headline: 'string',
-      bio: 'string',
-      experience_years: 'number',
-      education: 'string',
-      preferred_job_role: 'string',
-      expected_salary: 'number',
-      work_preference: 'string',
-      linkedin_url: 'string',
-      github_url: 'string',
-      portfolio_website: 'string',
-      skills: 'json',
-      soft_skills: 'json',
-      internships: 'json',
-      education_entries: 'json',
-      experience_entries: 'json',
-      certifications: 'json',
-      achievements: 'json',
-      preferred_locations: 'json'
-    };
-
-    for (const [key, type] of Object.entries(fieldMap)) {
-      if (b[key] !== undefined) {
-        updates.push(`${key} = ?`);
-        if (type === 'json') {
-          params.push(typeof b[key] === 'string' ? b[key] : JSON.stringify(b[key]));
-        } else if (type === 'number') {
-          params.push(b[key] === '' ? null : Number(b[key]));
-        } else {
-          params.push(b[key]);
+      if (b.name !== undefined || b.avatar_url !== undefined) {
+        if (b.name !== undefined) {
+          db.prepare('UPDATE users SET name = ? WHERE id = ?').run(b.name, userId);
+        }
+        if (b.avatar_url !== undefined) {
+          db.prepare('UPDATE users SET avatar_url = ? WHERE id = ?').run(b.avatar_url, userId);
         }
       }
-    }
 
-    if (updates.length > 0) {
-      params.push(userId);
-      db.prepare(`UPDATE profiles SET ${updates.join(', ')} WHERE user_id = ?`).run(...params);
-    }
+      let existing = db.prepare('SELECT user_id FROM profiles WHERE user_id = ?').get(userId) as any;
+      if (!existing) {
+        db.prepare("INSERT INTO profiles (user_id, skills) VALUES (?, ?)").run(userId, '[]');
+      }
 
-    // Sync technical skills to candidate_skills table
-    if (b.skills && Array.isArray(b.skills)) {
-      const existingCandidateSkills = (db.prepare('SELECT skill_name FROM candidate_skills WHERE user_id = ?').all(userId) as any[]).map(s => s.skill_name.toLowerCase());
-      const insertSkill = db.prepare(`
-        INSERT INTO candidate_skills (id, user_id, skill_name, proficiency, is_verified, source)
-        VALUES (?, ?, ?, 'Intermediate', 0, 'self')
-      `);
-      for (const skill of b.skills) {
-        if (typeof skill === 'string' && !existingCandidateSkills.includes(skill.trim().toLowerCase())) {
-          insertSkill.run(uuidv4(), userId, skill.trim());
+      // Handle aliases for target_role, work_mode, portfolio_url, preferred_locations
+      if (b.target_role !== undefined && b.preferred_job_role === undefined) {
+        b.preferred_job_role = b.target_role;
+      }
+      if (b.work_mode !== undefined && b.work_preference === undefined) {
+        b.work_preference = b.work_mode;
+      }
+      if (b.portfolio_url !== undefined && b.portfolio_website === undefined) {
+        b.portfolio_website = b.portfolio_url;
+      }
+      if (b.preferred_locations !== undefined) {
+        if (Array.isArray(b.preferred_locations)) {
+          b.preferred_location = b.preferred_locations.join(', ');
+        }
+      } else if (b.preferred_location !== undefined && b.preferred_locations === undefined) {
+        b.preferred_locations = typeof b.preferred_location === 'string'
+          ? b.preferred_location.split(',').map((s: string) => s.trim()).filter(Boolean)
+          : b.preferred_location;
+      }
+
+      const updates: string[] = [];
+      const params: any[] = [];
+
+      const fieldMap: Record<string, 'string' | 'json' | 'number'> = {
+        phone: 'string',
+        location: 'string',
+        headline: 'string',
+        bio: 'string',
+        experience_years: 'number',
+        education: 'string',
+        preferred_job_role: 'string',
+        preferred_location: 'string',
+        expected_salary: 'number',
+        work_preference: 'string',
+        linkedin_url: 'string',
+        github_url: 'string',
+        portfolio_website: 'string',
+        skills: 'json',
+        soft_skills: 'json',
+        internships: 'json',
+        education_entries: 'json',
+        experience_entries: 'json',
+        certifications: 'json',
+        achievements: 'json',
+        preferred_locations: 'json'
+      };
+
+      for (const [key, type] of Object.entries(fieldMap)) {
+        if (b[key] !== undefined) {
+          updates.push(`${key} = ?`);
+          if (type === 'json') {
+            params.push(typeof b[key] === 'string' ? b[key] : JSON.stringify(b[key]));
+          } else if (type === 'number') {
+            params.push(b[key] === '' || b[key] === null ? null : Number(b[key]));
+          } else {
+            params.push(b[key]);
+          }
         }
       }
-    }
 
-    CandidateProfileController.getProfile(req, res);
+      if (updates.length > 0) {
+        params.push(userId);
+        db.prepare(`UPDATE profiles SET ${updates.join(', ')} WHERE user_id = ?`).run(...params);
+      }
+
+      // Sync technical skills to candidate_skills table
+      if (b.skills && Array.isArray(b.skills)) {
+        const existingCandidateSkills = (db.prepare('SELECT skill_name FROM candidate_skills WHERE user_id = ?').all(userId) as any[]).map(s => s.skill_name.toLowerCase());
+        const insertSkill = db.prepare(`
+          INSERT INTO candidate_skills (id, user_id, skill_name, proficiency, is_verified, source)
+          VALUES (?, ?, ?, 'Intermediate', 0, 'self')
+        `);
+        for (const skill of b.skills) {
+          if (typeof skill === 'string' && !existingCandidateSkills.includes(skill.trim().toLowerCase())) {
+            insertSkill.run(uuidv4(), userId, skill.trim());
+          }
+        }
+      }
+
+      CandidateProfileController.getProfile(req, res);
+    } catch (error: any) {
+      console.error('Update candidate profile error:', error);
+      res.status(500).json({
+        success: false,
+        message: error.message || 'Failed to update candidate profile'
+      });
+    }
   }
 
   /**

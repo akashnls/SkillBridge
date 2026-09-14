@@ -14,9 +14,7 @@ import { LandingPage } from './pages/LandingPage.js';
 import { JobsExplorerPage } from './pages/JobsExplorerPage.js';
 import { SkillAssessmentsPage } from './pages/SkillAssessmentsPage.js';
 import { RoadmapPage } from './pages/RoadmapPage.js';
-import { MockInterviewPage } from './pages/MockInterviewPage.js';
 import { PortfolioPage } from './pages/PortfolioPage.js';
-import { CandidateDashboard } from './pages/CandidateDashboard.js';
 import { PublicBadgeVerifyPage } from './pages/PublicBadgeVerifyPage.js';
 import { LoginPage } from './pages/LoginPage.js';
 import { RegisterPage } from './pages/RegisterPage.js';
@@ -73,7 +71,18 @@ import { AdminSettingsView } from './pages/admin/AdminSettingsView.js';
 const MainRouterApp: React.FC = () => {
   const { user, loading } = useAuth();
   const { path, navigate, params } = useRouter();
-  const [activeTab, setActiveTab] = useState<string>('home');
+  const [activeTab, setActiveTab] = useState<string>(() => {
+    const p = typeof window !== 'undefined' ? window.location.pathname || '/' : '/';
+    if (p.startsWith('/jobs')) return 'jobs';
+    if (p.startsWith('/assessments')) return 'assessments';
+    if (p.startsWith('/roadmap')) return 'roadmap';
+    if (p.startsWith('/portfolio')) return 'portfolio';
+    if (p.startsWith('/candidate-dashboard') || p.startsWith('/candidate/dashboard')) return 'candidate-dashboard';
+    if (p.startsWith('/verify')) return 'verify';
+    if (p.startsWith('/login')) return 'login';
+    if (p.startsWith('/register')) return 'register';
+    return 'home';
+  });
 
   // Synchronize path with activeTab for candidate pages
   useEffect(() => {
@@ -84,7 +93,7 @@ const MainRouterApp: React.FC = () => {
     else if (path.startsWith('/jobs')) setActiveTab('jobs');
     else if (path.startsWith('/assessments')) setActiveTab('assessments');
     else if (path.startsWith('/roadmap')) setActiveTab('roadmap');
-    else if (path.startsWith('/interview')) setActiveTab('interview');
+    else if (path.startsWith('/interview')) navigate('/candidate/mock-interview');
     else if (path.startsWith('/portfolio')) setActiveTab('portfolio');
     else if (path.startsWith('/candidate-dashboard') || path.startsWith('/candidate/dashboard')) setActiveTab('candidate-dashboard');
     else if (path.startsWith('/verify')) setActiveTab('verify');
@@ -98,9 +107,9 @@ const MainRouterApp: React.FC = () => {
     else if (tab === 'jobs') navigate('/jobs');
     else if (tab === 'assessments') navigate('/assessments');
     else if (tab === 'roadmap') navigate('/roadmap');
-    else if (tab === 'interview') navigate('/interview');
+    else if (tab === 'interview') navigate('/candidate/mock-interview');
     else if (tab === 'portfolio') navigate('/portfolio');
-    else if (tab === 'candidate-dashboard') navigate('/candidate-dashboard');
+    else if (tab === 'candidate-dashboard') navigate('/candidate/dashboard');
     else if (tab === 'login') navigate('/login');
     else if (tab === 'register') navigate('/register');
     else if (tab === 'employer') navigate('/recruiter/dashboard');
@@ -109,7 +118,7 @@ const MainRouterApp: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-900 flex items-center justify-center text-slate-400 text-xs">
+      <div className="min-h-screen bg-[#0B0D0C] flex items-center justify-center text-[#9CA3A1] text-xs">
         Initializing SkillBridge session...
       </div>
     );
@@ -253,7 +262,7 @@ const MainRouterApp: React.FC = () => {
           handleTabChange('login');
           return null;
         }
-        return <MockInterviewPage />;
+        return <CandidateMockInterviewView />;
       case 'portfolio':
         if (!user) {
           handleTabChange('login');
@@ -269,7 +278,7 @@ const MainRouterApp: React.FC = () => {
           navigate('/recruiter/dashboard');
           return null;
         }
-        return <CandidateDashboard onNavigateTab={handleTabChange} />;
+        return <CandidateDashboardView />;
       case 'verify':
         return (
           <PublicBadgeVerifyPage
@@ -287,10 +296,12 @@ const MainRouterApp: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col justify-between selection:bg-blue-100 selection:text-[#0B5CFF] font-sans antialiased">
+    <div className="relative min-h-screen bg-[#0B0D0C] text-[#9CA3A1] flex flex-col justify-between selection:bg-[#B6FF3B] selection:text-[#0B0D0C] font-sans antialiased overflow-x-hidden">
+      {/* Subtle top ambient radial beam */}
+      <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-radial from-[#B6FF3B]/[0.06] via-[#B6FF3B]/[0.01] to-transparent blur-3xl" />
       <div>
         <Navbar activeTab={activeTab} setActiveTab={handleTabChange} />
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16">
+        <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16">
           {renderCandidateContent()}
         </main>
       </div>
@@ -310,3 +321,5 @@ export default function App() {
     </AuthProvider>
   );
 }
+
+

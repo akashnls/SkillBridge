@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from '../../context/RouterContext.js';
 import { useAuth } from '../../context/AuthContext.js';
+import { PageHeader } from '../../components/PageHeader.js';
 import {
   mockInterviewAPI,
   jobsAPI,
@@ -345,46 +346,37 @@ export const CandidateMockInterviewView: React.FC = () => {
     return (
       <div className="space-y-6 max-w-4xl mx-auto">
         {/* Header */}
-        <div className="bg-slate-950/70 p-6 sm:p-8 rounded-2xl border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xl">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                AI Interview Simulator
-              </span>
-              <span className="text-xs text-slate-400">Conversational Practice & Evaluation</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-white flex items-center gap-2.5">
-              <Sparkles className="w-7 h-7 text-amber-300" />
-              <span>AI Mock Interview</span>
-            </h1>
-            <p className="text-sm text-slate-300 mt-1 max-w-xl">
-              Simulate realistic interviews with our adaptive AI coach. Questions personalize to your portfolio projects, target role, and verified skills.
-            </p>
-          </div>
-
-          <button
-            onClick={() => setPhase('history')}
-            className="px-4 py-2 bg-slate-900 hover:bg-slate-850 text-slate-300 border border-slate-700 rounded-xl text-xs font-semibold flex items-center gap-2 self-start md:self-auto cursor-pointer"
-          >
-            <History className="w-4 h-4 text-teal-400" />
-            <span>Past Interviews</span>
-          </button>
-        </div>
+        <PageHeader
+          badge="AI INTERVIEW SIMULATOR"
+          badgeSubtext="Conversational Practice & Evaluation"
+          icon={<Sparkles className="w-6 h-6" />}
+          title="AI Mock Interview"
+          subtitle="Simulate realistic interviews with our adaptive AI coach. Questions personalize to your portfolio projects, target role, and verified skills."
+          actions={
+            <button
+              onClick={() => setPhase('history')}
+              className="sb-btn-secondary px-4 py-2 text-xs font-semibold"
+            >
+              <History className="w-4 h-4 text-[#B6FF3B]" />
+              <span>Past Interviews</span>
+            </button>
+          }
+        />
 
         {/* Setup Configuration Form */}
-        <div className="bg-slate-950/70 p-6 sm:p-8 rounded-2xl border border-slate-800 space-y-6">
+        <div className="bg-[#f5f0e8]/70 p-6 sm:p-8 rounded-2xl border border-[#4a4636] space-y-6">
           {/* Practice for Specific Job (Optional) */}
-          <div className="p-4 bg-slate-900 rounded-xl border border-slate-800 space-y-2">
-            <label className="block text-xs font-bold text-slate-200">
+          <div className="p-4 bg-[#f5f0e8] rounded-xl border border-[#4a4636] space-y-2">
+            <label className="block text-xs font-bold text-[#9a8e7a]">
               Practice for a Specific Job Opportunity (Optional)
             </label>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-[#9a8e7a]">
               Select a job to automatically feed its required skills, tech stack, and responsibilities into the AI question generator.
             </p>
             <select
               value={selectedJobId || ''}
               onChange={(e) => setSelectedJobId(e.target.value || null)}
-              className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-teal-500"
+              className="w-full px-3.5 py-2.5 bg-[#f5f0e8] border border-[#4a4636] rounded-xl text-xs text-[#f0ebe0] focus:outline-none focus:border-[#4a5e2f]"
             >
               <option value="">-- General Practice (Choose Role Below) --</option>
               {availableJobs.map((j) => (
@@ -398,7 +390,7 @@ export const CandidateMockInterviewView: React.FC = () => {
           {/* Role Selection */}
           {!selectedJobId && (
             <div>
-              <label className="block text-xs font-bold text-slate-200 mb-2">
+              <label className="block text-xs font-bold text-[#9a8e7a] mb-2">
                 Select Target Career Role
               </label>
               <div className="flex flex-wrap gap-2 mb-3">
@@ -412,8 +404,8 @@ export const CandidateMockInterviewView: React.FC = () => {
                     }}
                     className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                       role === r && !customRole
-                        ? 'bg-teal-500/20 text-teal-300 border border-teal-500/40 shadow-sm'
-                        : 'bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700'
+                        ? 'bg-[#4a5e2f]/20 text-[#4a5e2f] border border-[#4a5e2f]/40 shadow-sm'
+                        : 'bg-[#f5f0e8] text-[#b5aa96] border border-[#4a4636] hover:border-[#4a4636]'
                     }`}
                   >
                     {r}
@@ -425,14 +417,14 @@ export const CandidateMockInterviewView: React.FC = () => {
                 value={customRole}
                 onChange={(e) => setCustomRole(e.target.value)}
                 placeholder="Or specify custom role (e.g. Cloud Security Architect)..."
-                className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none focus:border-teal-500"
+                className="w-full px-3.5 py-2.5 bg-[#f5f0e8] border border-[#4a4636] rounded-xl text-xs text-[#2c2a1e] placeholder-[#9a8e7a] focus:outline-none focus:border-[#4a5e2f]"
               />
             </div>
           )}
 
           {/* Interview Type Selection */}
           <div>
-            <label className="block text-xs font-bold text-slate-200 mb-2">
+            <label className="block text-xs font-bold text-[#9a8e7a] mb-2">
               Interview Format / Focus
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -448,12 +440,12 @@ export const CandidateMockInterviewView: React.FC = () => {
                   onClick={() => setInterviewType(item.type)}
                   className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                     interviewType === item.type
-                      ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40 shadow-sm'
-                      : 'bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700'
+                      ? 'bg-[#4a5e2f]/20 text-[#4a5e2f] border-[#4a5e2f]/40 shadow-sm'
+                      : 'bg-[#f5f0e8] text-[#b5aa96] border border-[#4a4636] hover:border-[#4a4636]'
                   }`}
                 >
-                  <span className="block text-xs font-bold text-white mb-1">{item.type}</span>
-                  <span className="text-[11px] text-slate-400 leading-tight block">{item.desc}</span>
+                  <span className="block text-xs font-bold text-[#f0ebe0] mb-1">{item.type}</span>
+                  <span className="text-[11px] text-[#9a8e7a] leading-tight block">{item.desc}</span>
                 </button>
               ))}
             </div>
@@ -462,7 +454,7 @@ export const CandidateMockInterviewView: React.FC = () => {
           {/* Difficulty & Duration Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-200 mb-2">
+              <label className="block text-xs font-bold text-[#9a8e7a] mb-2">
                 Difficulty Level
               </label>
               <div className="grid grid-cols-3 gap-2">
@@ -473,8 +465,8 @@ export const CandidateMockInterviewView: React.FC = () => {
                     onClick={() => setDifficulty(diff)}
                     className={`py-2 text-center rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                       difficulty === diff
-                        ? 'bg-teal-500/20 text-teal-300 border border-teal-500/40 font-bold'
-                        : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-white'
+                        ? 'bg-[#4a5e2f]/20 text-[#4a5e2f] border border-[#4a5e2f]/40 font-bold'
+                        : 'bg-[#f5f0e8] text-[#9a8e7a] border border-[#4a4636] hover:text-[#f0ebe0]'
                     }`}
                   >
                     {diff}
@@ -484,7 +476,7 @@ export const CandidateMockInterviewView: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-200 mb-2">
+              <label className="block text-xs font-bold text-[#9a8e7a] mb-2">
                 Duration & Questions
               </label>
               <div className="grid grid-cols-3 gap-2">
@@ -499,12 +491,12 @@ export const CandidateMockInterviewView: React.FC = () => {
                     onClick={() => setDurationMinutes(dur.min)}
                     className={`py-1.5 px-2 text-center rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                       durationMinutes === dur.min
-                        ? 'bg-teal-500/20 text-teal-300 border border-teal-500/40 font-bold'
-                        : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-white'
+                        ? 'bg-[#4a5e2f]/20 text-[#4a5e2f] border border-[#4a5e2f]/40 font-bold'
+                        : 'bg-[#f5f0e8] text-[#9a8e7a] border border-[#4a4636] hover:text-[#f0ebe0]'
                     }`}
                   >
                     <span className="block">{dur.min} mins</span>
-                    <span className="text-[10px] text-slate-400">{dur.qs}</span>
+                    <span className="text-[10px] text-[#9a8e7a]">{dur.qs}</span>
                   </button>
                 ))}
               </div>
@@ -512,11 +504,11 @@ export const CandidateMockInterviewView: React.FC = () => {
           </div>
 
           {/* Start CTA */}
-          <div className="pt-4 border-t border-slate-800 flex justify-end">
+          <div className="pt-4 border-t border-[#4a4636] flex justify-end">
             <button
               onClick={handleStartInterview}
               disabled={starting}
-              className="px-6 py-3 bg-gradient-to-r from-teal-500 to-indigo-600 hover:from-teal-400 hover:to-indigo-500 text-white rounded-xl text-sm font-bold flex items-center gap-2 shadow-lg shadow-teal-500/20 disabled:opacity-50 transition-all cursor-pointer"
+              className="px-6 py-3 bg-gradient-to-r from-[#4a5e2f] to-[#4a5e2f] hover:from-[#4a5e2f] hover:to-[#4a5e2f] text-[#f0ebe0] rounded-xl text-sm font-bold flex items-center gap-2 shadow-lg shadow-[#4a5e2f]/20 disabled:opacity-50 transition-all cursor-pointer"
             >
               <Play className="w-4 h-4 fill-current" />
               <span>{starting ? 'Preparing Session...' : 'Start Interview'}</span>
@@ -534,22 +526,22 @@ export const CandidateMockInterviewView: React.FC = () => {
     return (
       <div className="space-y-4 max-w-4xl mx-auto">
         {/* Session Top Bar */}
-        <div className="bg-slate-950/80 p-4 rounded-2xl border border-slate-800 flex items-center justify-between shadow-lg">
+        <div className="bg-[#f5f0e8]/80 p-4 rounded-2xl border border-[#4a4636] flex items-center justify-between shadow-lg">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-teal-500/20 text-teal-300 border border-teal-500/30 flex items-center justify-center font-bold">
+            <div className="w-9 h-9 rounded-xl bg-[#4a5e2f]/20 text-[#4a5e2f] border border-[#4a5e2f]/30 flex items-center justify-center font-bold">
               <Bot className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-white">{activeSession?.role}</span>
-                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-900 text-indigo-300 border border-slate-800">
+                <span className="text-xs font-bold text-[#f0ebe0]">{activeSession?.role}</span>
+                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#f5f0e8] text-[#4a5e2f] border border-[#4a4636]">
                   {activeSession?.interview_type}
                 </span>
-                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-900 text-teal-300 border border-slate-800">
+                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#f5f0e8] text-[#4a5e2f] border border-[#4a4636]">
                   {activeSession?.difficulty}
                 </span>
               </div>
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] text-[#9a8e7a]">
                 Question {currentQuestionIndex + 1} of {totalQuestions}
               </span>
             </div>
@@ -561,12 +553,12 @@ export const CandidateMockInterviewView: React.FC = () => {
               onClick={toggleCamera}
               className={`p-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
                 isCameraOn
-                  ? 'bg-teal-500/20 text-teal-300 border-teal-500/30'
-                  : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'
+                  ? 'bg-[#4a5e2f]/20 text-[#4a5e2f] border-[#4a5e2f]/30'
+                  : 'bg-[#f5f0e8] text-[#9a8e7a] border-[#4a4636] hover:text-[#f0ebe0]'
               }`}
               title="Toggle self camera view for interview pressure"
             >
-              {isCameraOn ? <Video className="w-4 h-4 text-teal-400" /> : <VideoOff className="w-4 h-4" />}
+              {isCameraOn ? <Video className="w-4 h-4 text-[#4a5e2f]" /> : <VideoOff className="w-4 h-4" />}
               <span className="hidden sm:inline">{isCameraOn ? 'Cam On' : 'Cam Off'}</span>
             </button>
 
@@ -582,7 +574,7 @@ export const CandidateMockInterviewView: React.FC = () => {
                   });
                 }
               }}
-              className="px-3 py-1.5 bg-slate-900 hover:bg-slate-850 text-slate-300 border border-slate-800 rounded-xl text-xs font-semibold cursor-pointer"
+              className="px-3 py-1.5 bg-[#f5f0e8] hover:bg-[#3a3828] text-[#b5aa96] border border-[#4a4636] rounded-xl text-xs font-semibold cursor-pointer"
             >
               Finish Early
             </button>
@@ -591,23 +583,23 @@ export const CandidateMockInterviewView: React.FC = () => {
 
         {/* Camera Mirror PIP if turned on */}
         {isCameraOn && (
-          <div className="relative w-44 h-32 rounded-2xl overflow-hidden border border-teal-500/30 shadow-xl ml-auto bg-black">
+          <div className="relative w-44 h-32 rounded-2xl overflow-hidden border border-[#4a5e2f]/30 shadow-xl ml-auto bg-black">
             <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover scale-x-[-1]" />
-            <span className="absolute bottom-1 left-2 text-[9px] font-bold bg-black/60 px-1.5 py-0.5 rounded text-teal-300">
+            <span className="absolute bottom-1 left-2 text-[9px] font-bold bg-black/60 px-1.5 py-0.5 rounded text-[#4a5e2f]">
               Live Feed
             </span>
           </div>
         )}
 
         {/* Chat Conversation History */}
-        <div className="bg-slate-950/70 p-5 rounded-2xl border border-slate-800 min-h-[380px] max-h-[520px] overflow-y-auto space-y-4 shadow-inner">
+        <div className="bg-[#f5f0e8]/70 p-5 rounded-2xl border border-[#4a4636] min-h-[380px] max-h-[520px] overflow-y-auto space-y-4 shadow-inner">
           {chatMessages.map((msg, idx) => (
             <div
               key={idx}
               className={`flex gap-3 ${msg.sender === 'candidate' ? 'justify-end' : 'justify-start'}`}
             >
               {msg.sender === 'ai' && (
-                <div className="w-8 h-8 rounded-xl bg-teal-500/20 text-teal-300 border border-teal-500/30 flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-8 h-8 rounded-xl bg-[#4a5e2f]/20 text-[#4a5e2f] border border-[#4a5e2f]/30 flex items-center justify-center shrink-0 mt-0.5">
                   <Bot className="w-4 h-4" />
                 </div>
               )}
@@ -615,11 +607,11 @@ export const CandidateMockInterviewView: React.FC = () => {
               <div
                 className={`max-w-[82%] p-4 rounded-2xl text-xs sm:text-sm leading-relaxed ${
                   msg.sender === 'candidate'
-                    ? 'bg-gradient-to-r from-teal-600 to-indigo-600 text-white rounded-tr-none shadow-md shadow-teal-500/10'
-                    : 'bg-slate-900 text-slate-200 border border-slate-800 rounded-tl-none space-y-2'
+                    ? 'bg-gradient-to-r from-[#4a5e2f] to-[#4a5e2f] text-[#f0ebe0] rounded-tr-none shadow-md shadow-[#4a5e2f]/10'
+                    : 'bg-[#f5f0e8] text-[#9a8e7a] border border-[#4a4636] rounded-tl-none space-y-2'
                 }`}
               >
-                <div className="flex items-center justify-between gap-4 mb-1 text-[10px] text-slate-400">
+                <div className="flex items-center justify-between gap-4 mb-1 text-[10px] text-[#9a8e7a]">
                   <span className="font-bold uppercase tracking-wider">
                     {msg.sender === 'ai' ? 'AI Interviewer' : 'You'}
                   </span>
@@ -628,7 +620,7 @@ export const CandidateMockInterviewView: React.FC = () => {
                     {msg.sender === 'ai' && (
                       <button
                         onClick={() => speakText(msg.text)}
-                        className="text-slate-400 hover:text-teal-300 p-0.5"
+                        className="text-[#9a8e7a] hover:text-[#4a5e2f] p-0.5"
                         title="Listen to question"
                       >
                         <Volume2 className="w-3.5 h-3.5" />
@@ -641,9 +633,9 @@ export const CandidateMockInterviewView: React.FC = () => {
 
                 {/* Inline Evaluation Score Badge if present */}
                 {msg.evaluation && (
-                  <div className="mt-2 pt-2 border-t border-slate-800 flex items-center justify-between text-[11px]">
-                    <span className="text-slate-400 font-medium">Answer Evaluation:</span>
-                    <span className="px-2 py-0.5 rounded-full font-bold bg-teal-500/20 text-teal-300 border border-teal-500/30">
+                  <div className="mt-2 pt-2 border-t border-[#4a4636] flex items-center justify-between text-[11px]">
+                    <span className="text-[#9a8e7a] font-medium">Answer Evaluation:</span>
+                    <span className="px-2 py-0.5 rounded-full font-bold bg-[#4a5e2f]/20 text-[#4a5e2f] border border-[#4a5e2f]/30">
                       Score: {msg.evaluation.score}/100
                     </span>
                   </div>
@@ -651,7 +643,7 @@ export const CandidateMockInterviewView: React.FC = () => {
               </div>
 
               {msg.sender === 'candidate' && (
-                <div className="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-8 h-8 rounded-xl bg-[#3a3828] text-[#b5aa96] border border-[#4a4636] flex items-center justify-center shrink-0 mt-0.5">
                   <User className="w-4 h-4" />
                 </div>
               )}
@@ -659,8 +651,8 @@ export const CandidateMockInterviewView: React.FC = () => {
           ))}
 
           {evaluating && (
-            <div className="flex items-center gap-2.5 text-xs text-teal-400 bg-slate-900/60 p-3 rounded-xl border border-slate-800 w-fit">
-              <div className="w-4 h-4 border-2 border-teal-400/30 border-t-teal-400 rounded-full animate-spin" />
+            <div className="flex items-center gap-2.5 text-xs text-[#4a5e2f] bg-[#f5f0e8]/60 p-3 rounded-xl border border-[#4a4636] w-fit">
+              <div className="w-4 h-4 border-2 border-[#4a5e2f]/30 border-t-[#4a5e2f] rounded-full animate-spin" />
               <span>AI is evaluating your response and preparing next question...</span>
             </div>
           )}
@@ -669,7 +661,7 @@ export const CandidateMockInterviewView: React.FC = () => {
         </div>
 
         {/* Input Bar */}
-        <div className="bg-slate-950/80 p-4 rounded-2xl border border-slate-800 shadow-xl space-y-3">
+        <div className="bg-[#f5f0e8]/80 p-4 rounded-2xl border border-[#4a4636] shadow-xl space-y-3">
           <textarea
             rows={3}
             value={candidateAnswer}
@@ -681,7 +673,7 @@ export const CandidateMockInterviewView: React.FC = () => {
               }
             }}
             placeholder="Type your structured answer here (or click the microphone to speak)..."
-            className="w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-teal-500 resize-none leading-relaxed"
+            className="w-full px-4 py-3 bg-[#f5f0e8] border border-[#4a4636] rounded-xl text-xs sm:text-sm text-[#2c2a1e] placeholder-[#9a8e7a] focus:outline-none focus:border-[#4a5e2f] resize-none leading-relaxed"
           />
 
           <div className="flex items-center justify-between">
@@ -692,20 +684,20 @@ export const CandidateMockInterviewView: React.FC = () => {
                 className={`p-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   isRecording
                     ? 'bg-rose-500/20 text-rose-300 border-rose-500/40 animate-pulse'
-                    : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'
+                    : 'bg-[#f5f0e8] text-[#9a8e7a] border-[#4a4636] hover:text-[#f0ebe0]'
                 }`}
                 title="Speak to dictate your answer"
               >
                 {isRecording ? <Mic className="w-4 h-4 text-rose-400" /> : <MicOff className="w-4 h-4" />}
                 <span className="hidden sm:inline">{isRecording ? 'Listening...' : 'Voice Dictation'}</span>
               </button>
-              <span className="text-[11px] text-slate-400 hidden md:inline">Press Enter to submit</span>
+              <span className="text-[11px] text-[#9a8e7a] hidden md:inline">Press Enter to submit</span>
             </div>
 
             <button
               onClick={handleSubmitAnswer}
               disabled={evaluating || !candidateAnswer.trim()}
-              className="px-5 py-2.5 bg-gradient-to-r from-teal-500 to-indigo-600 hover:from-teal-400 hover:to-indigo-500 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-md shadow-teal-500/20 disabled:opacity-50 transition-all cursor-pointer"
+              className="px-5 py-2.5 bg-gradient-to-r from-[#4a5e2f] to-[#4a5e2f] hover:from-[#4a5e2f] hover:to-[#4a5e2f] text-[#f0ebe0] rounded-xl text-xs font-bold flex items-center gap-2 shadow-md shadow-[#4a5e2f]/20 disabled:opacity-50 transition-all cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
               <span>Submit Answer</span>
@@ -731,46 +723,37 @@ export const CandidateMockInterviewView: React.FC = () => {
     return (
       <div className="space-y-6 max-w-5xl mx-auto">
         {/* Results Header Card */}
-        <div className="bg-slate-950/80 p-6 sm:p-8 rounded-2xl border border-slate-800 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="px-2.5 py-0.5 rounded text-[11px] font-bold bg-teal-500/20 text-teal-300 border border-teal-500/30">
-                Evaluation Report
-              </span>
-              <span className="text-xs text-slate-400">{finalSession.interview_type} • {finalSession.difficulty}</span>
+        <PageHeader
+          badge="EVALUATION REPORT"
+          badgeSubtext={`${finalSession.interview_type} • ${finalSession.difficulty}`}
+          title={`${finalSession.role} Mock Interview Results`}
+          subtitle={`Completed on ${new Date(finalSession.completed_at || finalSession.created_at).toLocaleDateString()}`}
+          actions={
+            <div className="flex items-center gap-4 bg-white/[0.04] p-4 rounded-2xl border border-white/[0.08] shrink-0 shadow-lg">
+              <div>
+                <div className="text-[11px] text-[#9CA3A1] font-semibold">Overall Performance</div>
+                <div className="text-3xl font-black text-[#B6FF3B]">{finalSession.overall_score} / 100</div>
+              </div>
+              <div className="w-14 h-14 rounded-full bg-[#B6FF3B]/10 border border-[#B6FF3B]/30 flex items-center justify-center shadow-[0_0_15px_rgba(182,255,59,0.2)]">
+                <Award className="w-7 h-7 text-[#B6FF3B]" />
+              </div>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-white">
-              {finalSession.role} Mock Interview Results
-            </h1>
-            <p className="text-xs text-slate-400 mt-1">
-              Completed on {new Date(finalSession.completed_at || finalSession.created_at).toLocaleDateString()}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-4 bg-slate-900 p-4 rounded-2xl border border-slate-800 shrink-0">
-            <div>
-              <div className="text-[11px] text-slate-400 font-semibold">Overall Performance</div>
-              <div className="text-3xl font-black text-teal-400">{finalSession.overall_score} / 100</div>
-            </div>
-            <div className="w-14 h-14 rounded-full bg-teal-500/10 border border-teal-500/30 flex items-center justify-center">
-              <Award className="w-7 h-7 text-amber-300" />
-            </div>
-          </div>
-        </div>
+          }
+        />
 
         {/* Category Scores Breakdown Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
           {[
-            { label: 'Technical Knowledge', val: scores.technical_knowledge, color: 'text-teal-400' },
-            { label: 'Communication', val: scores.communication, color: 'text-indigo-400' },
-            { label: 'Problem Solving', val: scores.problem_solving, color: 'text-amber-400' },
-            { label: 'Answer Relevance', val: scores.answer_relevance, color: 'text-emerald-400' },
-            { label: 'Confidence', val: scores.confidence, color: 'text-cyan-400' }
+            { label: 'Technical Knowledge', val: scores.technical_knowledge, color: 'text-[#4a5e2f]' },
+            { label: 'Communication', val: scores.communication, color: 'text-[#4a5e2f]' },
+            { label: 'Problem Solving', val: scores.problem_solving, color: 'text-[#b45309]' },
+            { label: 'Answer Relevance', val: scores.answer_relevance, color: 'text-[#3d6b35]' },
+            { label: 'Confidence', val: scores.confidence, color: 'text-[#6b7f47]' }
           ].map((cat, idx) => (
-            <div key={idx} className="p-4 bg-slate-950/70 rounded-xl border border-slate-800 text-center">
-              <span className="text-[11px] text-slate-400 block mb-1">{cat.label}</span>
+            <div key={idx} className="p-4 bg-[#f5f0e8]/70 rounded-xl border border-[#4a4636] text-center">
+              <span className="text-[11px] text-[#9a8e7a] block mb-1">{cat.label}</span>
               <span className={`text-2xl font-black ${cat.color}`}>{cat.val}</span>
-              <span className="text-[10px] text-slate-400 block mt-0.5">/ 100</span>
+              <span className="text-[10px] text-[#9a8e7a] block mt-0.5">/ 100</span>
             </div>
           ))}
         </div>
@@ -778,16 +761,16 @@ export const CandidateMockInterviewView: React.FC = () => {
         {/* Strengths, Areas to Improve, Recommendations */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Strengths */}
-          <div className="p-5 bg-emerald-950/20 border border-emerald-500/30 rounded-2xl space-y-3">
-            <h3 className="text-sm font-bold text-emerald-400 flex items-center gap-1.5">
+          <div className="p-5 bg-[#3d6b35]/20 border border-[#3d6b35]/30 rounded-2xl space-y-3">
+            <h3 className="text-sm font-bold text-[#3d6b35] flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4" />
               <span>Key Strengths</span>
             </h3>
-            <ul className="space-y-2 text-xs text-slate-300">
+            <ul className="space-y-2 text-xs text-[#b5aa96]">
               {finalSession.strengths && finalSession.strengths.length > 0 ? (
                 finalSession.strengths.map((s, i) => (
                   <li key={i} className="flex items-start gap-2">
-                    <span className="text-emerald-400 font-bold">•</span>
+                    <span className="text-[#3d6b35] font-bold">•</span>
                     <span>{s}</span>
                   </li>
                 ))
@@ -798,16 +781,16 @@ export const CandidateMockInterviewView: React.FC = () => {
           </div>
 
           {/* Areas to Improve */}
-          <div className="p-5 bg-amber-950/20 border border-amber-500/30 rounded-2xl space-y-3">
-            <h3 className="text-sm font-bold text-amber-400 flex items-center gap-1.5">
+          <div className="p-5 bg-[#b45309]/20 border border-[#b45309]/30 rounded-2xl space-y-3">
+            <h3 className="text-sm font-bold text-[#b45309] flex items-center gap-1.5">
               <AlertCircle className="w-4 h-4" />
               <span>Areas to Improve</span>
             </h3>
-            <ul className="space-y-2 text-xs text-slate-300">
+            <ul className="space-y-2 text-xs text-[#b5aa96]">
               {finalSession.areas_to_improve && finalSession.areas_to_improve.length > 0 ? (
                 finalSession.areas_to_improve.map((imp, i) => (
                   <li key={i} className="flex items-start gap-2">
-                    <span className="text-amber-400 font-bold">•</span>
+                    <span className="text-[#b45309] font-bold">•</span>
                     <span>{imp}</span>
                   </li>
                 ))
@@ -818,16 +801,16 @@ export const CandidateMockInterviewView: React.FC = () => {
           </div>
 
           {/* Recommendations */}
-          <div className="p-5 bg-indigo-950/20 border border-indigo-500/30 rounded-2xl space-y-3">
-            <h3 className="text-sm font-bold text-indigo-400 flex items-center gap-1.5">
+          <div className="p-5 bg-[#4a5e2f]/20 border border-[#4a5e2f]/30 rounded-2xl space-y-3">
+            <h3 className="text-sm font-bold text-[#4a5e2f] flex items-center gap-1.5">
               <Sparkles className="w-4 h-4" />
               <span>Recommended Topics</span>
             </h3>
-            <ul className="space-y-2 text-xs text-slate-300">
+            <ul className="space-y-2 text-xs text-[#b5aa96]">
               {finalSession.recommendations && finalSession.recommendations.length > 0 ? (
                 finalSession.recommendations.map((rec, i) => (
                   <li key={i} className="flex items-start gap-2">
-                    <span className="text-indigo-400 font-bold">•</span>
+                    <span className="text-[#4a5e2f] font-bold">•</span>
                     <span>{rec}</span>
                   </li>
                 ))
@@ -840,34 +823,34 @@ export const CandidateMockInterviewView: React.FC = () => {
 
         {/* Q&A Detailed Review */}
         {finalSession.answers && finalSession.answers.length > 0 && (
-          <div className="bg-slate-950/70 p-6 rounded-2xl border border-slate-800 space-y-4">
-            <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <BarChart2 className="w-4 h-4 text-teal-400" />
+          <div className="bg-[#f5f0e8]/70 p-6 rounded-2xl border border-[#4a4636] space-y-4">
+            <h3 className="text-base font-bold text-[#f0ebe0] flex items-center gap-2">
+              <BarChart2 className="w-4 h-4 text-[#4a5e2f]" />
               <span>Question-by-Question Review</span>
             </h3>
 
-            <div className="space-y-4 divide-y divide-slate-800/80">
+            <div className="space-y-4 divide-y divide-[#d5cec3]">
               {finalSession.answers.map((qa, idx) => (
                 <div key={idx} className="pt-4 first:pt-0 space-y-2">
                   <div className="flex items-start justify-between gap-3">
-                    <h4 className="text-xs font-bold text-white flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded bg-slate-900 text-teal-400 border border-slate-800">
+                    <h4 className="text-xs font-bold text-[#f0ebe0] flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded bg-[#f5f0e8] text-[#4a5e2f] border border-[#4a4636]">
                         Q{idx + 1}
                       </span>
                       <span>{qa.question}</span>
                     </h4>
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-500/20 text-teal-300 shrink-0">
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#4a5e2f]/20 text-[#4a5e2f] shrink-0">
                       Score: {qa.evaluation?.score}/100
                     </span>
                   </div>
 
-                  <div className="p-3 bg-slate-900 rounded-xl border border-slate-800 text-xs text-slate-300 space-y-1">
-                    <span className="text-[10px] text-slate-400 uppercase font-semibold">Your Answer:</span>
+                  <div className="p-3 bg-[#f5f0e8] rounded-xl border border-[#4a4636] text-xs text-[#b5aa96] space-y-1">
+                    <span className="text-[10px] text-[#9a8e7a] uppercase font-semibold">Your Answer:</span>
                     <p className="italic">{qa.answer}</p>
                   </div>
 
                   {qa.evaluation?.feedback && (
-                    <div className="p-3 bg-indigo-950/30 rounded-xl border border-indigo-500/20 text-xs text-indigo-200">
+                    <div className="p-3 bg-[#4a5e2f]/30 rounded-xl border border-[#4a5e2f]/20 text-xs text-[#4a5e2f]">
                       <span className="font-bold">AI Coach Feedback: </span>
                       <span>{qa.evaluation.feedback}</span>
                     </div>
@@ -879,10 +862,10 @@ export const CandidateMockInterviewView: React.FC = () => {
         )}
 
         {/* Action Buttons */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-800">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#4a4636]">
           <button
             onClick={() => setPhase('history')}
-            className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-850 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer"
+            className="px-4 py-2 bg-[#f5f0e8] hover:bg-[#3a3828] text-[#b5aa96] border border-[#4a4636] rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer"
           >
             <History className="w-4 h-4" />
             <span>View All Past Sessions</span>
@@ -890,7 +873,7 @@ export const CandidateMockInterviewView: React.FC = () => {
 
           <button
             onClick={() => setPhase('setup')}
-            className="px-5 py-2.5 bg-gradient-to-r from-teal-500 to-indigo-600 hover:from-teal-400 hover:to-indigo-500 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-lg shadow-teal-500/20 cursor-pointer"
+            className="px-5 py-2.5 bg-gradient-to-r from-[#4a5e2f] to-[#4a5e2f] hover:from-[#4a5e2f] hover:to-[#4a5e2f] text-[#f0ebe0] rounded-xl text-xs font-bold flex items-center gap-2 shadow-lg shadow-[#4a5e2f]/20 cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
             <span>Practice Another Interview</span>
@@ -906,39 +889,37 @@ export const CandidateMockInterviewView: React.FC = () => {
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
       {/* Header */}
-      <div className="bg-slate-950/70 p-6 sm:p-8 rounded-2xl border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xl">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white flex items-center gap-2.5">
-            <History className="w-7 h-7 text-teal-400" />
-            <span>Mock Interview History</span>
-          </h1>
-          <p className="text-sm text-slate-300 mt-1">
-            Review past evaluation scores, feedback, and question answers.
-          </p>
-        </div>
-        <button
-          onClick={() => setPhase('setup')}
-          className="px-4 py-2 bg-gradient-to-r from-teal-500 to-indigo-600 hover:from-teal-400 hover:to-indigo-500 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-md shadow-teal-500/20 cursor-pointer"
-        >
-          <Play className="w-4 h-4 fill-current" />
-          <span>New Mock Interview</span>
-        </button>
-      </div>
+      <PageHeader
+        badge="PRACTICE HISTORY"
+        badgeSubtext="Performance Records & Diagnostics"
+        icon={<History className="w-6 h-6" />}
+        title="Mock Interview History"
+        subtitle="Review past evaluation scores, feedback, and question answers."
+        actions={
+          <button
+            onClick={() => setPhase('setup')}
+            className="sb-btn-primary px-4 py-2.5 text-xs font-bold shadow-[0_0_15px_rgba(182,255,59,0.3)]"
+          >
+            <Play className="w-4 h-4 fill-current" />
+            <span>New Mock Interview</span>
+          </button>
+        }
+      />
 
       {historyLoading ? (
         <div className="flex items-center justify-center min-h-[300px]">
-          <div className="w-10 h-10 border-4 border-teal-500/20 border-t-teal-500 rounded-full animate-spin" />
+          <div className="w-10 h-10 border-4 border-[#4a5e2f]/20 border-t-[#4a5e2f] rounded-full animate-spin" />
         </div>
       ) : historyList.length === 0 ? (
-        <div className="p-12 bg-slate-950/60 rounded-2xl border border-slate-800 text-center space-y-3">
-          <Sparkles className="w-12 h-12 text-slate-400 mx-auto" />
-          <h3 className="text-base font-bold text-white">No Mock Interviews Taken Yet</h3>
-          <p className="text-xs text-slate-400 max-w-sm mx-auto">
+        <div className="p-12 bg-[#f5f0e8]/60 rounded-2xl border border-[#4a4636] text-center space-y-3">
+          <Sparkles className="w-12 h-12 text-[#9a8e7a] mx-auto" />
+          <h3 className="text-base font-bold text-[#f0ebe0]">No Mock Interviews Taken Yet</h3>
+          <p className="text-xs text-[#9a8e7a] max-w-sm mx-auto">
             Take your first AI mock interview to test your knowledge and get immediate score diagnostics.
           </p>
           <button
             onClick={() => setPhase('setup')}
-            className="px-4 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-xs font-semibold cursor-pointer"
+            className="px-4 py-2 bg-[#4a5e2f] hover:bg-[#4a5e2f] text-[#f0ebe0] rounded-xl text-xs font-semibold cursor-pointer"
           >
             Start First Session
           </button>
@@ -949,26 +930,26 @@ export const CandidateMockInterviewView: React.FC = () => {
             <div
               key={item.id}
               onClick={() => handleViewPastSession(item.id)}
-              className="p-5 bg-slate-950/70 rounded-2xl border border-slate-800 hover:border-teal-500/50 hover:bg-slate-950 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer group"
+              className="p-5 bg-[#f5f0e8]/70 rounded-2xl border border-[#4a4636] hover:border-[#4a5e2f]/50 hover:bg-[#f5f0e8] transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer group"
             >
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm sm:text-base font-bold text-white group-hover:text-teal-300 transition-colors">
+                  <h3 className="text-sm sm:text-base font-bold text-[#f0ebe0] group-hover:text-[#4a5e2f] transition-colors">
                     {item.role}
                   </h3>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-900 text-indigo-300 border border-slate-800">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#f5f0e8] text-[#4a5e2f] border border-[#4a4636]">
                     {item.interview_type}
                   </span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-900 text-teal-300 border border-slate-800">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#f5f0e8] text-[#4a5e2f] border border-[#4a4636]">
                     {item.difficulty}
                   </span>
                 </div>
-                <div className="flex items-center gap-4 text-xs text-slate-400">
+                <div className="flex items-center gap-4 text-xs text-[#9a8e7a]">
                   <span>{new Date(item.created_at).toLocaleDateString()}</span>
                   <span>•</span>
                   <span>{item.duration_minutes || 20} mins</span>
                   <span>•</span>
-                  <span className={item.status === 'completed' ? 'text-emerald-400' : 'text-amber-400'}>
+                  <span className={item.status === 'completed' ? 'text-[#3d6b35]' : 'text-[#b45309]'}>
                     {item.status === 'completed' ? 'Completed' : 'In Progress'}
                   </span>
                 </div>
@@ -976,19 +957,19 @@ export const CandidateMockInterviewView: React.FC = () => {
 
               <div className="flex items-center gap-4 self-end sm:self-center">
                 <div className="text-right">
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold">Overall Score</span>
-                  <div className="text-xl font-black text-teal-400">{item.overall_score} / 100</div>
+                  <span className="text-[10px] text-[#9a8e7a] uppercase font-semibold">Overall Score</span>
+                  <div className="text-xl font-black text-[#4a5e2f]">{item.overall_score} / 100</div>
                 </div>
 
                 <button
                   onClick={(e) => handleDeleteHistorySession(item.id, e)}
-                  className="p-2 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors"
+                  className="p-2 text-[#9a8e7a] hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors"
                   title="Delete session"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
 
-                <ChevronRight className="w-5 h-5 text-slate-400 group-hover:translate-x-1 transition-transform" />
+                <ChevronRight className="w-5 h-5 text-[#9a8e7a] group-hover:translate-x-1 transition-transform" />
               </div>
             </div>
           ))}
@@ -997,3 +978,5 @@ export const CandidateMockInterviewView: React.FC = () => {
     </div>
   );
 };
+
+

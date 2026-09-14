@@ -1516,14 +1516,18 @@ export class PlatformController {
       const demand = demandedSkillsCount[skill] || 0;
       const supply = candidateSkillsCount[skill] || 0;
       const verified = (db.prepare('SELECT COUNT(*) as c FROM badges WHERE skill_name = ?').get(skill) as any)?.c || 0;
+      const supplyGap = Math.max(0, demand * 3 - verified);
       return {
         skill,
         demand,
+        demand_frequency: demand,
         supply,
         verified,
-        gap: Math.max(0, demand * 2 - verified)
+        verified_candidates: verified,
+        gap: Math.max(0, demand * 2 - verified),
+        supply_gap: supplyGap
       };
-    }).sort((a, b) => b.demand - a.demand);
+    }).sort((a, b) => b.supply_gap - a.supply_gap || b.demand - a.demand);
 
     const hiresByCompany = db.prepare(`
       SELECT j.company_name, COUNT(*) as hire_count
@@ -1562,7 +1566,8 @@ export class PlatformController {
         total_hires: totalHires,
         hires_by_company: hiresByCompany
       },
-      skill_analytics: skillAnalytics
+      skill_analytics: skillAnalytics,
+      skillMismatchComparison: skillAnalytics
     });
   }
 

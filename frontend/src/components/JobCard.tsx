@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.js';
 import { useAuth } from '../context/AuthContext.js';
+import { useRouter } from '../context/RouterContext.js';
 import { jobsAPI, applicationsAPI, roadmapAPI } from '../services/api.js';
 import { JobFitExplanationModal } from './JobFitExplanationModal.js';
 
@@ -22,6 +23,7 @@ interface JobCardProps {
 export const JobCard: React.FC<JobCardProps> = ({ job, onAppliedSuccess, onNavigateToRoadmap }) => {
   const { t } = useLanguage();
   const { user } = useAuth();
+  const { navigate } = useRouter();
   const [modalOpen, setModalOpen] = useState(false);
   const [loadingExplanation, setLoadingExplanation] = useState(false);
   const [explanationData, setExplanationData] = useState<JobFitExplanation | null>(null);
@@ -33,10 +35,10 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onAppliedSuccess, onNavig
 
   const scoreColor =
     fitScore && fitScore >= 80
-      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+      ? 'border-[#B6FF3B]/30 bg-[#B6FF3B]/10 text-[#B6FF3B] shadow-[0_0_12px_rgba(182,255,59,0.25)]'
       : fitScore && fitScore >= 60
-      ? 'border-blue-200 bg-blue-50 text-[#0B5CFF]'
-      : 'border-amber-200 bg-amber-50 text-amber-700';
+      ? 'border-[#B6FF3B]/20 bg-[#B6FF3B]/5 text-[#B6FF3B]'
+      : 'border-amber-500/30 bg-amber-500/10 text-amber-400';
 
   const handleOpenExplanation = async () => {
     if (!user) return;
@@ -84,21 +86,21 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onAppliedSuccess, onNavig
 
   return (
     <>
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 hover:border-blue-300 transition-all hover:shadow-md hover:shadow-blue-500/5 flex flex-col justify-between relative group">
+      <div className="bg-[#16181A] rounded-2xl border border-white/[0.08] p-5 hover:border-[#B6FF3B]/40 transition-all hover:shadow-[0_0_25px_-5px_rgba(182,255,59,0.15)] flex flex-col justify-between relative group">
         <div>
           {/* Header Row */}
           <div className="flex items-start justify-between gap-3 mb-3">
             <div>
-              <div className="flex items-center gap-2 text-xs text-slate-500 mb-1">
-                <Building2 className="w-3.5 h-3.5 text-[#0B5CFF]" />
-                <span className="font-semibold text-slate-700">{job.company_name}</span>
+              <div className="flex items-center gap-2 text-xs text-[#9CA3A1] mb-1">
+                <Building2 className="w-3.5 h-3.5 text-[#B6FF3B]" />
+                <span className="font-semibold text-white">{job.company_name}</span>
                 <span>•</span>
                 <span className="flex items-center gap-1">
-                  <MapPin className="w-3 h-3 text-slate-400" />
+                  <MapPin className="w-3 h-3 text-[#9CA3A1]" />
                   {job.location}
                 </span>
               </div>
-              <h3 className="text-base font-bold text-slate-900 group-hover:text-[#0B5CFF] transition-colors">
+              <h3 className="text-base font-bold text-white group-hover:text-[#B6FF3B] transition-colors">
                 {job.title}
               </h3>
             </div>
@@ -110,7 +112,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onAppliedSuccess, onNavig
                 title="Click to view explainable AI match breakdown"
                 className={`flex flex-col items-center px-3 py-1.5 rounded-xl border font-bold transition-transform hover:scale-105 shadow-xs ${scoreColor}`}
               >
-                <div className="flex items-center gap-1 text-[10px] uppercase tracking-wider opacity-80">
+                <div className="flex items-center gap-1 text-[10px] uppercase tracking-wider opacity-90">
                   <Sparkles className="w-3 h-3" />
                   <span>Job-Fit</span>
                 </div>
@@ -120,7 +122,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onAppliedSuccess, onNavig
           </div>
 
           {/* Description Snippet */}
-          <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed mb-4">
+          <p className="text-xs text-[#9CA3A1] line-clamp-2 leading-relaxed mb-4">
             {job.description}
           </p>
 
@@ -130,7 +132,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onAppliedSuccess, onNavig
               {job.required_skills.map((req, idx) => (
                 <span
                   key={idx}
-                  className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200"
+                  className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-white/[0.04] text-[#9CA3A1] border border-white/10"
                 >
                   {req.skill}
                 </span>
@@ -138,7 +140,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onAppliedSuccess, onNavig
               {job.preferred_skills.slice(0, 2).map((pref, idx) => (
                 <span
                   key={`p-${idx}`}
-                  className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-50 text-slate-500 border border-slate-200/60"
+                  className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-white/[0.02] text-[#6B7280] border border-white/[0.06]"
                 >
                   +{pref}
                 </span>
@@ -147,20 +149,20 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onAppliedSuccess, onNavig
           </div>
 
           {/* Meta Info */}
-          <div className="flex flex-wrap items-center gap-y-2 gap-x-4 text-xs text-slate-500 border-t border-slate-100 pt-3 mb-4">
-            <span className="font-bold text-emerald-700">{job.salary_range}</span>
-            <span className="flex items-center gap-1 text-slate-500">
-              <Clock className="w-3.5 h-3.5 text-slate-400" />
+          <div className="flex flex-wrap items-center gap-y-2 gap-x-4 text-xs text-[#9CA3A1] border-t border-white/[0.08] pt-3 mb-4">
+            <span className="font-bold text-[#B6FF3B]">{job.salary_range}</span>
+            <span className="flex items-center gap-1 text-[#9CA3A1]">
+              <Clock className="w-3.5 h-3.5 text-[#9CA3A1]" />
               {job.job_type}
             </span>
-            <span className="px-2 py-0.5 rounded bg-slate-100 text-[10px] font-medium text-slate-600 border border-slate-200/60">
+            <span className="px-2 py-0.5 rounded-full bg-white/[0.04] text-[10px] font-medium text-[#9CA3A1] border border-white/10">
               {job.experience_level}
             </span>
           </div>
 
           {feedbackMsg && (
-            <div className="mb-3 text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 p-2.5 rounded-xl flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+            <div className="mb-3 text-xs text-[#B6FF3B] bg-[#B6FF3B]/10 border border-[#B6FF3B]/30 p-2.5 rounded-xl flex items-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#B6FF3B] shrink-0" />
               <span>{feedbackMsg}</span>
             </div>
           )}
@@ -172,9 +174,9 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onAppliedSuccess, onNavig
             <button
               onClick={handleOpenExplanation}
               disabled={loadingExplanation}
-              className="flex-1 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold border border-slate-200 transition-all flex items-center justify-center gap-1 shadow-xs"
+              className="flex-1 px-3 py-2 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-white text-xs font-semibold border border-white/10 transition-all flex items-center justify-center gap-1.5 shadow-xs"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#0B5CFF]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#B6FF3B]" />
               <span>{loadingExplanation ? 'Analyzing...' : t('btn_explain_match')}</span>
             </button>
           )}
@@ -183,10 +185,10 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onAppliedSuccess, onNavig
             <button
               onClick={handleApply}
               disabled={applying || hasApplied}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+              className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
                 hasApplied
-                  ? 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
-                  : 'bg-[#0B5CFF] hover:bg-[#004CE6] text-white shadow-md shadow-blue-500/20'
+                  ? 'bg-white/[0.04] text-[#6B7280] border border-white/10 cursor-not-allowed'
+                  : 'sb-btn-primary shadow-[0_0_15px_rgba(182,255,59,0.3)]'
               }`}
             >
               <span>{hasApplied ? t('btn_already_applied') : t('btn_apply_now')}</span>
@@ -196,8 +198,8 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onAppliedSuccess, onNavig
 
           {!user && (
             <button
-              onClick={handleOpenExplanation}
-              className="w-full px-4 py-2 rounded-xl bg-[#0B5CFF] hover:bg-[#004CE6] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-md shadow-blue-500/20"
+              onClick={() => navigate('/login')}
+              className="sb-btn-primary w-full py-2.5 text-xs font-bold flex items-center justify-center gap-1.5 shadow-[0_0_15px_rgba(182,255,59,0.3)]"
             >
               <span>Log in to compute AI Match</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -221,3 +223,5 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onAppliedSuccess, onNavig
     </>
   );
 };
+
+

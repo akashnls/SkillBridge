@@ -16,14 +16,14 @@ export const SkillBridgeLogo: React.FC<SkillBridgeLogoProps> = ({
 
   return (
     <div
-      className={`${containerSize} rounded-tl-[22px] rounded-tr-[7px] rounded-br-[18px] rounded-bl-[7px] bg-gradient-to-br from-[#0B5CFF] via-[#094BD4] to-[#0038A8] flex items-center justify-center shadow-md shadow-blue-500/25 ring-1 ring-blue-400/20 transition-transform group-hover:scale-105 shrink-0 ${className}`}
+      className={`${containerSize} rounded-xl bg-gradient-to-br from-[#1A2214] via-[#141A10] to-[#0D120B] border border-[#B6FF3B]/30 flex items-center justify-center shadow-[0_0_15px_rgba(182,255,59,0.2)] transition-transform group-hover:scale-105 shrink-0 ${className}`}
       title="SkillBridge"
     >
       <svg
         viewBox="0 0 24 24"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className={`${iconSize} text-white`}
+        className={`${iconSize} text-[#B6FF3B]`}
       >
         {/* Bridge archway connecting talent to opportunities */}
         <path
@@ -55,3 +55,5 @@ export const SkillBridgeLogo: React.FC<SkillBridgeLogoProps> = ({
     </div>
   );
 };
+
+

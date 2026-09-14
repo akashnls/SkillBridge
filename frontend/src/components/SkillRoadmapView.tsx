@@ -45,44 +45,44 @@ export const SkillRoadmapView: React.FC<SkillRoadmapViewProps> = ({ roadmap, onU
   const getStageIcon = (stageNum: number) => {
     switch (stageNum) {
       case 1:
-        return <BookOpen className="w-5 h-5 text-[#0B5CFF]" />;
+        return <BookOpen className="w-5 h-5 text-[#B6FF3B]" />;
       case 2:
-        return <FolderGit2 className="w-5 h-5 text-cyan-600" />;
+        return <FolderGit2 className="w-5 h-5 text-[#B6FF3B]" />;
       case 3:
-        return <Award className="w-5 h-5 text-amber-500" />;
+        return <Award className="w-5 h-5 text-amber-400" />;
       case 4:
-        return <Send className="w-5 h-5 text-emerald-600" />;
+        return <Send className="w-5 h-5 text-[#B6FF3B]" />;
       default:
-        return <Compass className="w-5 h-5 text-[#0B5CFF]" />;
+        return <Compass className="w-5 h-5 text-[#B6FF3B]" />;
     }
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-6">
+    <div className="bg-[#16181A] rounded-2xl border border-white/10 p-6 shadow-xl space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/8 pb-5">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
-            <span className="px-2.5 py-0.5 rounded text-[11px] font-bold bg-blue-50 text-[#0B5CFF] border border-blue-200">
+            <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#B6FF3B]/10 text-[#B6FF3B] border border-[#B6FF3B]/25">
               Personalized Pathway
             </span>
-            <span className="text-xs text-slate-500">
-              Target: <strong className="text-slate-800">{roadmap.target_role}</strong>
+            <span className="text-xs text-[#9CA3A1]">
+              Target: <strong className="text-white">{roadmap.target_role}</strong>
             </span>
           </div>
-          <h3 className="text-lg font-bold text-slate-900">4-Step Sequential Upskilling Roadmap</h3>
+          <h3 className="text-lg font-bold text-white">4-Step Sequential Upskilling Roadmap</h3>
         </div>
 
         {/* Overall Progress Widget */}
-        <div className="flex items-center gap-3 bg-[#F8FAFC] p-3 rounded-xl border border-slate-200 min-w-[200px]">
+        <div className="flex items-center gap-3 bg-[#101211] p-3 rounded-2xl border border-white/8 min-w-[220px]">
           <div className="flex-1">
-            <div className="flex justify-between text-xs font-semibold mb-1">
-              <span className="text-slate-500">Total Progress</span>
-              <span className="text-emerald-700 font-bold">{progress}%</span>
+            <div className="flex justify-between text-xs font-semibold mb-1.5">
+              <span className="text-[#9CA3A1]">Total Progress</span>
+              <span className="text-[#B6FF3B] font-bold">{progress}%</span>
             </div>
-            <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+            <div className="w-full bg-[#2A2C2E] h-2 rounded-full overflow-hidden">
               <div
-                className="bg-[#0B5CFF] h-full transition-all duration-500 rounded-full"
+                className="bg-[#B6FF3B] h-full transition-all duration-500 rounded-full shadow-sm shadow-[#B6FF3B]/50"
                 style={{ width: `${progress}%` }}
               />
             </div>
@@ -92,10 +92,10 @@ export const SkillRoadmapView: React.FC<SkillRoadmapViewProps> = ({ roadmap, onU
 
       {/* AI Coaching Advice */}
       {roadmap.ai_coaching_advice && (
-        <div className="p-4 rounded-xl bg-blue-50/60 border border-blue-200 flex items-start gap-3">
-          <Sparkles className="w-5 h-5 text-[#0B5CFF] shrink-0 mt-0.5" />
-          <div className="text-xs text-slate-700">
-            <span className="font-bold text-[#0B5CFF] block mb-0.5">AI Career Coach Advice</span>
+        <div className="p-4 rounded-xl bg-[#B6FF3B]/5 border border-[#B6FF3B]/20 flex items-start gap-3">
+          <Sparkles className="w-5 h-5 text-[#B6FF3B] shrink-0 mt-0.5" />
+          <div className="text-xs text-[#9CA3A1]">
+            <span className="font-bold text-[#B6FF3B] block mb-0.5">AI Career Coach Advice</span>
             <p className="leading-relaxed">{roadmap.ai_coaching_advice}</p>
           </div>
         </div>
@@ -113,10 +113,10 @@ export const SkillRoadmapView: React.FC<SkillRoadmapViewProps> = ({ roadmap, onU
               key={stage.stage_number}
               className={`rounded-2xl border transition-all overflow-hidden ${
                 allCompleted
-                  ? 'bg-emerald-50/40 border-emerald-200'
+                  ? 'bg-[#B6FF3B]/5 border-[#B6FF3B]/30'
                   : isExpanded
-                  ? 'bg-[#F8FAFC] border-blue-200 shadow-sm'
-                  : 'bg-white border-slate-200 hover:border-slate-300'
+                  ? 'bg-[#101211] border-[#B6FF3B]/30 shadow-lg'
+                  : 'bg-[#16181A] border-white/8 hover:border-white/15'
               }`}
             >
               {/* Stage Header */}
@@ -126,70 +126,70 @@ export const SkillRoadmapView: React.FC<SkillRoadmapViewProps> = ({ roadmap, onU
               >
                 <div className="flex items-center gap-3">
                   <div
-                    className={`w-10 h-10 rounded-xl flex items-center justify-center border ${
+                    className={`w-10 h-10 rounded-full flex items-center justify-center border ${
                       allCompleted
-                        ? 'bg-emerald-50 border-emerald-200 text-emerald-600'
-                        : 'bg-white border-slate-200 text-slate-700 shadow-xs'
+                        ? 'bg-[#B6FF3B]/20 border-[#B6FF3B]/40 text-[#B6FF3B]'
+                        : 'bg-white/5 border-white/10 text-white shadow-xs'
                     }`}
                   >
-                    {allCompleted ? <CheckCircle2 className="w-5 h-5 text-emerald-600" /> : getStageIcon(stage.stage_number)}
+                    {allCompleted ? <CheckCircle2 className="w-5 h-5 text-[#B6FF3B]" /> : getStageIcon(stage.stage_number)}
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <h4 className="text-sm font-bold text-white flex items-center gap-2">
                       <span>{stage.stage_name}</span>
                       {allCompleted && (
-                        <span className="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">
+                        <span className="text-[10px] bg-[#B6FF3B] text-[#0B0D0C] px-2 py-0.5 rounded-full font-bold">
                           Completed
                         </span>
                       )}
                     </h4>
-                    <p className="text-xs text-slate-500 mt-0.5">{stage.description}</p>
+                    <p className="text-xs text-[#9CA3A1] mt-0.5">{stage.description}</p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <span className="text-xs font-semibold text-slate-500 hidden sm:block">
+                  <span className="text-xs font-semibold text-[#9CA3A1] hidden sm:block">
                     {completedCount} / {stage.items.length} Tasks
                   </span>
                   {isExpanded ? (
-                    <ChevronUp className="w-4 h-4 text-slate-400" />
+                    <ChevronUp className="w-4 h-4 text-[#9CA3A1]" />
                   ) : (
-                    <ChevronDown className="w-4 h-4 text-slate-400" />
+                    <ChevronDown className="w-4 h-4 text-[#9CA3A1]" />
                   )}
                 </div>
               </button>
 
               {/* Items List */}
               {isExpanded && (
-                <div className="p-4 pt-0 border-t border-slate-100 space-y-3 mt-2">
+                <div className="p-4 pt-0 border-t border-white/8 space-y-3 mt-2">
                   {stage.items.map((item) => (
                     <div
                       key={item.id}
                       className={`p-3.5 rounded-xl border flex items-start justify-between gap-3 text-xs transition-all ${
                         item.completed
-                          ? 'bg-slate-50 border-slate-200 text-slate-400'
-                          : 'bg-white border-slate-200 text-slate-800 hover:border-blue-200 shadow-xs'
+                          ? 'bg-[#101211]/80 border-white/5 text-[#6B7280]'
+                          : 'bg-[#16181A] border-white/10 text-white hover:border-[#B6FF3B]/30 shadow-xs'
                       }`}
                     >
                       <div className="flex items-start gap-3 flex-1">
                         <button
                           onClick={() => handleToggleItem(item.id, item.completed)}
-                          className="mt-0.5 text-slate-400 hover:text-[#0B5CFF] transition-colors"
+                          className="mt-0.5 text-[#6B7280] hover:text-[#B6FF3B] transition-colors"
                         >
                           {item.completed ? (
-                            <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                            <CheckCircle2 className="w-5 h-5 text-[#B6FF3B]" />
                           ) : (
-                            <Circle className="w-5 h-5 text-slate-400 hover:text-[#0B5CFF]" />
+                            <Circle className="w-5 h-5 text-[#6B7280] hover:text-[#B6FF3B]" />
                           )}
                         </button>
                         <div>
-                          <p className={`font-bold ${item.completed ? 'line-through text-slate-400' : 'text-slate-900'}`}>
+                          <p className={`font-bold ${item.completed ? 'line-through text-[#6B7280]' : 'text-white'}`}>
                             {item.title}
                           </p>
-                          <p className="text-slate-500 text-[11px] mt-0.5 leading-relaxed">{item.description}</p>
-                          <div className="flex items-center gap-3 mt-2 text-[10px] text-slate-500">
+                          <p className="text-[#9CA3A1] text-[11px] mt-0.5 leading-relaxed">{item.description}</p>
+                          <div className="flex items-center gap-3 mt-2 text-[10px] text-[#9CA3A1]">
                             <span>⏱️ ~{item.estimated_hours} Hours</span>
-                            <span className="capitalize font-semibold text-[#0B5CFF]">Type: {item.type}</span>
+                            <span className="capitalize font-semibold text-[#B6FF3B]">Type: {item.type}</span>
                           </div>
                         </div>
                       </div>
@@ -200,7 +200,7 @@ export const SkillRoadmapView: React.FC<SkillRoadmapViewProps> = ({ roadmap, onU
                           {item.link_or_action.startsWith('/') ? (
                             <button
                               onClick={() => onNavigateTab && onNavigateTab(item.link_or_action!.substring(1))}
-                              className="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#0B5CFF] text-[11px] font-bold border border-blue-200 flex items-center gap-1 transition-all"
+                              className="px-3.5 py-1.5 rounded-full bg-[#B6FF3B]/10 hover:bg-[#B6FF3B]/20 text-[#B6FF3B] text-[11px] font-bold border border-[#B6FF3B]/30 flex items-center gap-1.5 transition-all hover:scale-[1.02] active:scale-[0.98]"
                             >
                               <span>Open</span>
                               <ExternalLink className="w-3 h-3" />
@@ -210,7 +210,7 @@ export const SkillRoadmapView: React.FC<SkillRoadmapViewProps> = ({ roadmap, onU
                               href={item.link_or_action}
                               target="_blank"
                               rel="noreferrer"
-                              className="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-bold border border-slate-200 flex items-center gap-1 transition-all shadow-xs"
+                              className="px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-white text-[11px] font-bold border border-white/10 flex items-center gap-1.5 transition-all hover:border-white/20"
                             >
                               <span>Learn</span>
                               <ExternalLink className="w-3 h-3" />
@@ -229,3 +229,5 @@ export const SkillRoadmapView: React.FC<SkillRoadmapViewProps> = ({ roadmap, onU
     </div>
   );
 };
+
+

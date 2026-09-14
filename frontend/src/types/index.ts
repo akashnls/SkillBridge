@@ -429,6 +429,9 @@ export interface CandidateDashboardData {
   mock_interviews: any[];
   recommended_jobs: any[];
   saved_job_ids: string[];
+  avg_fit_score?: number;
+  portfolio_count?: number;
+  roadmap_count?: number;
 }
 
 export interface CandidateDetailedProfile {
@@ -574,3 +577,5 @@ export interface MockInterviewSession {
   created_at: string;
   completed_at?: string;
 }
+
+

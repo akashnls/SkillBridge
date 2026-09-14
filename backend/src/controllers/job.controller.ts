@@ -8,10 +8,17 @@ import { logAuditEvent } from '../middleware/audit.middleware.js';
 export class JobController {
   static getAllJobs(req: AuthRequest, res: Response): void {
     try {
-      const { search, job_type, experience_level, location } = req.query;
+      const { search, job_type, experience_level, location, status } = req.query;
 
-      let query = "SELECT j.*, u.name as recruiter_name FROM jobs j JOIN users u ON j.employer_id = u.id WHERE j.status IN ('open','active') AND COALESCE(j.moderation_status, 'approved') = 'approved'";
+      let query = "SELECT j.*, u.name as recruiter_name FROM jobs j JOIN users u ON j.employer_id = u.id WHERE COALESCE(j.moderation_status, 'approved') = 'approved'";
       const params: any[] = [];
+
+      if (status) {
+        query += ' AND LOWER(j.status) = LOWER(?)';
+        params.push(status);
+      } else {
+        query += " AND j.status IN ('open','active')";
+      }
 
       if (search) {
         query += ' AND (j.title LIKE ? OR j.description LIKE ? OR j.company_name LIKE ?)';

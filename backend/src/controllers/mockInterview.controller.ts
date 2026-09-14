@@ -10,6 +10,7 @@ import {
   AnswerEvaluation
 } from '../services/mockInterviewAI.service.js';
 import { createNotification } from '../services/notify.service.js';
+import { logAuditEvent } from '../middleware/audit.middleware.js';
 
 function parseJson<T>(raw: any, fallback: T): T {
   try {
@@ -37,7 +38,7 @@ export class MockInterviewController {
     // Fetch user & profile for personalization
     const user = db.prepare('SELECT name FROM users WHERE id = ?').get(userId) as any;
     const profile = db.prepare('SELECT headline, skills, education, experience_years FROM profiles WHERE user_id = ?').get(userId) as any;
-    const portfolios = db.prepare('SELECT project_title, skills_used, description FROM portfolios WHERE user_id = ?').all(userId) as any[];
+    const portfolios = db.prepare('SELECT title as project_title, skills_used, description FROM portfolios WHERE user_id = ?').all(userId) as any[];
     const badges = db.prepare("SELECT skill_name, level, score_percentage FROM badges WHERE user_id = ? AND status = 'active'").all(userId) as any[];
 
     const candidateContext: CandidateContext = {
@@ -95,14 +96,15 @@ export class MockInterviewController {
 
     db.prepare(`
       INSERT INTO mock_interviews (
-        id, user_id, role, job_id, interview_type, difficulty, duration_minutes,
+        id, user_id, target_role, role, job_id, interview_type, difficulty, duration_minutes,
         questions, answers, overall_score, category_scores, feedback,
-        strengths, areas_to_improve, recommendations, status, created_at
+        strengths, areas_to_improve, recommendations, status, conversation_log, created_at
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, '', '[]', '[]', '[]', 'in_progress', ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, '', '[]', '[]', '[]', 'in_progress', '[]', ?)
     `).run(
       sessionId,
       userId,
+      targetRole,
       targetRole,
       job_id || null,
       interview_type,
@@ -228,7 +230,7 @@ export class MockInterviewController {
 
     if (isComplete) {
       // Auto-complete the session
-      MockInterviewController.finalizeSession(sessionId, userId, res);
+      MockInterviewController.finalizeSession(sessionId, userId, res, req.ip);
       return;
     }
 
@@ -250,10 +252,10 @@ export class MockInterviewController {
   static completeSession(req: AuthRequest, res: Response): void {
     const userId = req.user!.id;
     const sessionId = String(req.params.id);
-    MockInterviewController.finalizeSession(sessionId, userId, res);
+    MockInterviewController.finalizeSession(sessionId, userId, res, req.ip);
   }
 
-  private static finalizeSession(sessionId: string, userId: string, res: Response): void {
+  private static finalizeSession(sessionId: string, userId: string, res: Response, ipAddress?: string | string[]): void {
     const session = db.prepare('SELECT * FROM mock_interviews WHERE id = ? AND user_id = ?').get(sessionId, userId) as any;
     if (!session) {
       res.status(404).json({ success: false, message: 'Session not found' });
@@ -306,6 +308,14 @@ export class MockInterviewController {
       `You scored ${feedback.overall_score}/100 on your ${session.role} mock interview!`,
       `/candidate/mock-interview/history`
     );
+
+    // Log audit event (matching legacy interview.controller.ts saveSession)
+    const targetRole = session.role || session.target_role || 'General Role';
+    logAuditEvent(userId, 'MOCK_INTERVIEW_COMPLETED', 'AUTH', ipAddress || '127.0.0.1', {
+      interviewId: sessionId,
+      target_role: targetRole,
+      overall_score: feedback.overall_score
+    });
 
     const updated = db.prepare('SELECT * FROM mock_interviews WHERE id = ?').get(sessionId) as any;
 
