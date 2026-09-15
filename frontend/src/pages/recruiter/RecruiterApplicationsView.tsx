@@ -96,7 +96,7 @@ export const RecruiterApplicationsView: React.FC = () => {
         notes: interviewForm.interviewer_notes
       });
       // Move application status to interview
-      await handleStatusUpdate(scheduleModalApp.id, 'interview');
+      await handleStatusUpdate(scheduleModalApp.id, 'Interviewing');
       setScheduleModalApp(null);
       alert('Interview successfully scheduled and invitation dispatched to candidate!');
     } catch (err: any) {
@@ -108,7 +108,7 @@ export const RecruiterApplicationsView: React.FC = () => {
 
   const filteredApplications = applications.filter(app => {
     if (selectedJobId !== 'all' && String(app.job_id) !== String(selectedJobId)) return false;
-    if (selectedStatus !== 'all' && app.status !== selectedStatus) return false;
+    if (selectedStatus !== 'all' && (app.status || '').toLowerCase() !== selectedStatus.toLowerCase()) return false;
     if (minMatchScore > 0 && (app.fit_score ?? app.deterministic_match?.overall_percentage ?? 0) < minMatchScore) return false;
 
     if (searchQuery) {
@@ -123,13 +123,12 @@ export const RecruiterApplicationsView: React.FC = () => {
 
   const getStatusBadge = (status: string) => {
     const map: Record<string, { label: string; bg: string; text: string; border: string }> = {
-      applied: { label: 'Applied', bg: 'bg-[#c8d5a8]/30', text: 'text-[#4a5e2f]', border: 'border-[#4a5e2f]/25' },
-      under_review: { label: 'Under Review', bg: 'bg-[#c8d5a8]/30', text: 'text-[#4a5e2f]', border: 'border-[#4a5e2f]' },
-      shortlisted: { label: 'Shortlisted', bg: 'bg-[#4a5e2f]', text: 'text-[#6b7f47]', border: 'border-[#4a5e2f]' },
-      interview: { label: 'Interviewing', bg: 'bg-[#fde9c0]', text: 'text-[#b45309]', border: 'border-[#b45309]/25' },
-      selected: { label: 'Hired / Offer', bg: 'bg-[#c6ddb8]/50', text: 'text-[#3d6b35]', border: 'border-[#3d6b35]/30' },
-      rejected: { label: 'Rejected', bg: 'bg-rose-50', text: 'text-rose-700', border: 'border-rose-200' },
-      withdrawn: { label: 'Withdrawn', bg: 'bg-[#ede8df]', text: 'text-[#6b6151]', border: 'border-[#d5cec3]' },
+      'Applied': { label: 'Applied', bg: 'bg-[#c8d5a8]/30', text: 'text-[#4a5e2f]', border: 'border-[#4a5e2f]/25' },
+      'Under Review': { label: 'Under Review', bg: 'bg-[#c8d5a8]/30', text: 'text-[#4a5e2f]', border: 'border-[#4a5e2f]' },
+      'Shortlisted': { label: 'Shortlisted', bg: 'bg-[#4a5e2f]', text: 'text-[#6b7f47]', border: 'border-[#4a5e2f]' },
+      'Interviewing': { label: 'Interviewing', bg: 'bg-[#fde9c0]', text: 'text-[#b45309]', border: 'border-[#b45309]/25' },
+      'Offered': { label: 'Hired / Offer', bg: 'bg-[#c6ddb8]/50', text: 'text-[#3d6b35]', border: 'border-[#3d6b35]/30' },
+      'Rejected': { label: 'Rejected', bg: 'bg-rose-50', text: 'text-rose-700', border: 'border-rose-200' },
     };
 
     const s = map[status] || { label: status, bg: 'bg-[#ede8df]', text: 'text-[#6b6151]', border: 'border-[#d5cec3]' };
@@ -189,13 +188,12 @@ export const RecruiterApplicationsView: React.FC = () => {
               className="w-full px-3 py-2 rounded-xl border border-[#d5cec3] text-sm font-medium text-[#2c2a1e] focus:ring-2 focus:ring-[#4a5e2f] bg-[#ede8df]"
             >
               <option value="all">All Statuses</option>
-              <option value="applied">Applied</option>
-              <option value="under_review">Under Review</option>
-              <option value="shortlisted">Shortlisted</option>
-              <option value="interview">Interview Scheduled</option>
-              <option value="selected">Hired / Offer</option>
-              <option value="rejected">Rejected</option>
-              <option value="withdrawn">Withdrawn</option>
+              <option value="Applied">Applied</option>
+              <option value="Under Review">Under Review</option>
+              <option value="Shortlisted">Shortlisted</option>
+              <option value="Interviewing">Interview Scheduled</option>
+              <option value="Offered">Hired / Offer</option>
+              <option value="Rejected">Rejected</option>
             </select>
           </div>
 
@@ -308,13 +306,12 @@ export const RecruiterApplicationsView: React.FC = () => {
                             onChange={e => handleStatusUpdate(app.id, e.target.value)}
                             className="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-[#d5cec3] bg-[#ede8df] text-[#2c2a1e] focus:ring-2 focus:ring-[#4a5e2f] cursor-pointer"
                           >
-                            <option value="applied">Applied</option>
-                            <option value="under_review">Under Review</option>
-                            <option value="shortlisted">Shortlisted</option>
-                            <option value="interview">Interviewing</option>
-                            <option value="selected">Hired / Selected</option>
-                            <option value="rejected">Rejected</option>
-                            <option value="withdrawn">Withdrawn</option>
+                            <option value="Applied">Applied</option>
+                            <option value="Under Review">Under Review</option>
+                            <option value="Shortlisted">Shortlisted</option>
+                            <option value="Interviewing">Interviewing</option>
+                            <option value="Offered">Hired / Offer</option>
+                            <option value="Rejected">Rejected</option>
                           </select>
                         </div>
                       </td>

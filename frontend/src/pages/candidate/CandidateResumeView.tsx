@@ -19,6 +19,7 @@ export const CandidateResumeView: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [previewResume, setPreviewResume] = useState<CandidateResumeItem | null>(null);
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [fileName, setFileName] = useState('');
   const [contentText, setContentText] = useState('');
   const [isPrimary, setIsPrimary] = useState(false);
@@ -28,6 +29,45 @@ export const CandidateResumeView: React.FC = () => {
   useEffect(() => {
     loadResumes();
   }, []);
+
+  useEffect(() => {
+    if (!previewResume?.content_text) {
+      setPdfUrl(null);
+      return;
+    }
+
+    const text = previewResume.content_text;
+    const isPdf =
+      previewResume.file_name?.toLowerCase().endsWith('.pdf') ||
+      text.startsWith('%PDF') ||
+      text.includes('data:application/pdf');
+
+    if (isPdf) {
+      try {
+        if (text.startsWith('data:application/pdf')) {
+          setPdfUrl(text);
+          return;
+        }
+
+        const bytes = new Uint8Array(text.length);
+        for (let i = 0; i < text.length; i++) {
+          bytes[i] = text.charCodeAt(i) & 0xff;
+        }
+        const blob = new Blob([bytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        setPdfUrl(url);
+
+        return () => {
+          URL.revokeObjectURL(url);
+        };
+      } catch (err) {
+        console.error('Failed to create PDF object URL', err);
+        setPdfUrl(null);
+      }
+    } else {
+      setPdfUrl(null);
+    }
+  }, [previewResume]);
 
   const loadResumes = async () => {
     try {
@@ -92,13 +132,29 @@ export const CandidateResumeView: React.FC = () => {
   };
 
   const handleDownload = (resume: CandidateResumeItem) => {
+    const text = resume.content_text || '';
+    const isPdf =
+      resume.file_name?.toLowerCase().endsWith('.pdf') ||
+      text.startsWith('%PDF') ||
+      text.includes('data:application/pdf');
+
     const element = document.createElement('a');
-    const file = new Blob([resume.content_text || 'No text content'], { type: 'text/plain' });
+    let file: Blob;
+    if (isPdf && text) {
+      const bytes = new Uint8Array(text.length);
+      for (let i = 0; i < text.length; i++) {
+        bytes[i] = text.charCodeAt(i) & 0xff;
+      }
+      file = new Blob([bytes], { type: 'application/pdf' });
+    } else {
+      file = new Blob([text || 'No text content'], { type: 'text/plain' });
+    }
     element.href = URL.createObjectURL(file);
-    element.download = resume.file_name.endsWith('.txt') ? resume.file_name : `${resume.file_name}.txt`;
+    element.download = resume.file_name || 'resume.pdf';
     document.body.appendChild(element);
     element.click();
     document.body.removeChild(element);
+    URL.revokeObjectURL(element.href);
   };
 
   // Simulates reading a local file and setting fileName and content
@@ -192,7 +248,7 @@ export const CandidateResumeView: React.FC = () => {
                   <button
                     onClick={() => setPreviewResume(resume)}
                     className="p-2 text-[#9a8e7a] hover:text-[#f0ebe0] rounded-lg hover:bg-[#f5f0e8] transition-colors"
-                    title="Preview text"
+                    title="Preview resume"
                   >
                     <Eye className="w-4 h-4" />
                   </button>
@@ -231,7 +287,7 @@ export const CandidateResumeView: React.FC = () => {
       {/* Preview Modal */}
       {previewResume && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-          <div className="bg-[#f5f0e8] border border-[#4a4636] rounded-2xl max-w-2xl w-full p-6 space-y-4 relative shadow-2xl max-h-[85vh] flex flex-col">
+          <div className="bg-[#f5f0e8] border border-[#4a4636] rounded-2xl max-w-4xl w-full p-6 space-y-4 relative shadow-2xl h-[85vh] flex flex-col">
             <div className="flex items-center justify-between pb-3 border-b border-[#4a4636]">
               <h2 className="text-base font-bold text-[#f0ebe0] flex items-center gap-2">
                 <FileText className="w-4 h-4 text-[#4a5e2f]" />
@@ -244,13 +300,30 @@ export const CandidateResumeView: React.FC = () => {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto p-4 bg-[#f5f0e8] rounded-xl border border-[#4a4636] text-xs text-[#b5aa96] font-mono whitespace-pre-wrap leading-relaxed">
-              {previewResume.content_text || 'No text content available for this resume.'}
-            </div>
-            <div className="flex justify-end">
+            {pdfUrl ? (
+              <div className="flex-1 w-full bg-[#1e2022] rounded-xl border border-[#4a4636] overflow-hidden min-h-[450px]">
+                <iframe
+                  src={pdfUrl}
+                  title={previewResume.file_name}
+                  className="w-full h-full min-h-[450px] border-0 rounded-xl"
+                />
+              </div>
+            ) : (
+              <div className="flex-1 overflow-y-auto p-4 bg-[#f5f0e8] rounded-xl border border-[#4a4636] text-xs text-[#b5aa96] font-mono whitespace-pre-wrap leading-relaxed">
+                {previewResume.content_text || 'No text content available for this resume.'}
+              </div>
+            )}
+            <div className="flex justify-between items-center pt-2">
+              <button
+                onClick={() => handleDownload(previewResume)}
+                className="px-3.5 py-2 bg-[#f5f0e8] hover:bg-[#3a3828] text-[#b5aa96] border border-[#4a4636] rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Download</span>
+              </button>
               <button
                 onClick={() => setPreviewResume(null)}
-                className="px-4 py-2 bg-[#3a3828] text-[#9a8e7a] rounded-xl text-xs font-semibold"
+                className="px-4 py-2 bg-[#3a3828] text-[#9a8e7a] hover:text-[#f0ebe0] rounded-xl text-xs font-semibold cursor-pointer"
               >
                 Close Preview
               </button>

@@ -13,15 +13,37 @@ export const AdminApplicationsView: React.FC = () => {
     try { setLoading(true); const res = await adminAPI.getApplications(); setApps(res.data?.applications || []); } catch (e) { console.error(e); } finally { setLoading(false); }
   };
 
+  const normalizeStatus = (status?: string): string => {
+    if (!status) return '';
+    const s = status.toLowerCase().trim().replace(/[\s_-]+/g, '_');
+    if (['applied', 'submitted'].includes(s)) return 'Applied';
+    if (['under_review', 'reviewing', 'in_review'].includes(s)) return 'Under Review';
+    if (['shortlisted'].includes(s)) return 'Shortlisted';
+    if (['interview', 'interviewing', 'interview_invited', 'interview_scheduled'].includes(s)) return 'Interviewing';
+    if (['offered', 'offer', 'selected', 'hired'].includes(s)) return 'Offered';
+    if (['rejected', 'not_selected', 'archived'].includes(s)) return 'Rejected';
+    if (['withdrawn'].includes(s)) return 'Withdrawn';
+    return status;
+  };
+
   const filtered = apps.filter(a => {
-    if (statusFilter !== 'all' && a.status !== statusFilter) return false;
+    if (statusFilter !== 'all' && normalizeStatus(a.status) !== normalizeStatus(statusFilter)) return false;
     if (searchQuery) { const q = searchQuery.toLowerCase(); return (a.candidate_name||'').toLowerCase().includes(q) || (a.job_title||'').toLowerCase().includes(q) || (a.company_name||'').toLowerCase().includes(q); }
     return true;
   });
 
   const statusColor = (s: string) => {
-    const m: Record<string, string> = { applied: 'text-[#4a5e2f] bg-[#c8d5a8]/10 border-[#4a5e2f]/20', under_review: 'text-[#4a5e2f] bg-[#4a5e2f]/10 border-[#4a5e2f]/20', shortlisted: 'text-[#6b7f47] bg-[#4a5e2f]/10 border-[#4a5e2f]/20', interview: 'text-[#b45309] bg-[#fde9c0]/10 border-[#b45309]/20', selected: 'text-[#3d6b35] bg-[#3d6b35]/10 border-[#3d6b35]/20', rejected: 'text-rose-400 bg-rose-500/10 border-rose-500/20', withdrawn: 'text-[#9a8e7a] bg-[#9a8e7a]/10 border-[#4a4636]/20' };
-    return m[s] || 'text-[#9a8e7a] bg-[#9a8e7a]/10 border-[#4a4636]/20';
+    const norm = normalizeStatus(s);
+    const m: Record<string, string> = {
+      'Applied': 'text-[#4a5e2f] bg-[#c8d5a8]/10 border-[#4a5e2f]/20',
+      'Under Review': 'text-[#4a5e2f] bg-[#4a5e2f]/10 border-[#4a5e2f]/20',
+      'Shortlisted': 'text-[#6b7f47] bg-[#4a5e2f]/10 border-[#4a5e2f]/20',
+      'Interviewing': 'text-[#b45309] bg-[#fde9c0]/10 border-[#b45309]/20',
+      'Offered': 'text-[#3d6b35] bg-[#3d6b35]/10 border-[#3d6b35]/20',
+      'Rejected': 'text-rose-400 bg-rose-500/10 border-rose-500/20',
+      'Withdrawn': 'text-[#9a8e7a] bg-[#9a8e7a]/10 border-[#4a4636]/20'
+    };
+    return m[norm] || 'text-[#9a8e7a] bg-[#9a8e7a]/10 border-[#4a4636]/20';
   };
 
   return (
@@ -33,8 +55,15 @@ export const AdminApplicationsView: React.FC = () => {
 
       <div className="bg-[#f5f0e8]/80 border border-[#4a4636] rounded-2xl p-4 flex flex-col md:flex-row gap-4">
         <div className="relative flex-1"><Search className="w-4 h-4 text-[#9a8e7a] absolute left-3.5 top-3" /><input type="text" placeholder="Search candidate, job, or company..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#f5f0e8] border border-[#4a4636] text-xs text-[#2c2a1e] placeholder-[#9a8e7a] focus:ring-2 focus:ring-[#3d6b35]" /></div>
-        <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="px-3 py-2 rounded-xl bg-[#f5f0e8] border border-[#4a4636] text-xs text-[#b5aa96] focus:ring-2 focus:ring-[#3d6b35]">
-          <option value="all">All Statuses</option><option value="applied">Applied</option><option value="under_review">Under Review</option><option value="shortlisted">Shortlisted</option><option value="interview">Interviewing</option><option value="selected">Selected</option><option value="rejected">Rejected</option><option value="withdrawn">Withdrawn</option>
+        <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="px-3 py-2 rounded-xl bg-[#f5f0e8] border border-[#4a4636] text-xs text-[#2c2a1e] focus:ring-2 focus:ring-[#3d6b35]">
+          <option value="all">All Statuses</option>
+          <option value="Applied">Applied</option>
+          <option value="Under Review">Under Review</option>
+          <option value="Shortlisted">Shortlisted</option>
+          <option value="Interviewing">Interviewing</option>
+          <option value="Offered">Offered</option>
+          <option value="Rejected">Rejected</option>
+          <option value="Withdrawn">Withdrawn</option>
         </select>
       </div>
 
@@ -55,7 +84,7 @@ export const AdminApplicationsView: React.FC = () => {
                     <td className="px-6 py-4"><span className="font-bold text-[#f0ebe0] block">{a.candidate_name || 'Candidate #' + a.candidate_id}</span><span className="text-[11px] text-[#9a8e7a]">{a.candidate_email || ''}</span></td>
                     <td className="px-6 py-4 font-semibold text-[#f0ebe0]">{a.job_title}</td>
                     <td className="px-6 py-4 text-[#9a8e7a]">{a.company_name || 'Enterprise'}</td>
-                    <td className="px-6 py-4"><span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border capitalize ${statusColor(a.status)}`}>{a.status?.replace('_', ' ')}</span></td>
+                    <td className="px-6 py-4"><span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusColor(a.status)}`}>{normalizeStatus(a.status)}</span></td>
                     <td className="px-6 py-4 text-[#9a8e7a]">{new Date(a.created_at || Date.now()).toLocaleDateString()}</td>
                   </tr>
                 ))}

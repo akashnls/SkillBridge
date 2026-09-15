@@ -1,10 +1,8 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
-import path from 'path';
-import { fileURLToPath } from 'url';
 import apiRoutes from './routes/api.routes.js';
-import { initDatabase } from './db/database.js';
+import { connectMongoDB } from './db/mongoose.js';
 import { seedDatabase } from './db/seed.js';
 
 dotenv.config();
@@ -20,34 +18,39 @@ app.use(cors({
 }));
 app.use(express.json());
 
-// Initialize Database & Seed initial data
-initDatabase();
-seedDatabase();
+// Initialize MongoDB & Seed initial data
+async function startServer() {
+  await connectMongoDB();
+  await seedDatabase();
 
-// Health Check
-app.get('/api/health', (req, res) => {
-  res.json({
-    status: 'ok',
-    service: 'SkillBridge Backend API',
-    timestamp: new Date().toISOString(),
-    version: '1.0.0'
+  // Health Check
+  app.get('/api/health', (_req, res) => {
+    res.json({
+      status: 'ok',
+      service: 'SkillBridge Backend API',
+      timestamp: new Date().toISOString(),
+      version: '2.0.0',
+      db: 'MongoDB'
+    });
   });
-});
 
-// API Routes
-app.use('/api', apiRoutes);
+  // API Routes
+  app.use('/api', apiRoutes);
 
-// Global Error Handler
-app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
-  console.error('Unhandled server error:', err);
-  res.status(500).json({
-    success: false,
-    message: 'Internal server error occurred',
-    error: process.env.NODE_ENV === 'development' ? err.message : undefined
+  // Global Error Handler
+  app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    console.error('Unhandled server error:', err);
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error occurred',
+      error: process.env.NODE_ENV === 'development' ? err.message : undefined
+    });
   });
-});
 
-app.listen(PORT, () => {
-  console.log(`🚀 SkillBridge Backend API server running on http://localhost:${PORT}`);
-  console.log(`📊 Health check available at http://localhost:${PORT}/api/health`);
-});
+  app.listen(PORT, () => {
+    console.log(`🚀 SkillBridge Backend API server running on http://localhost:${PORT}`);
+    console.log(`📊 Health check available at http://localhost:${PORT}/api/health`);
+  });
+}
+
+startServer();

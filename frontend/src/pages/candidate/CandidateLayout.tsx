@@ -55,7 +55,6 @@ export const CandidateLayout: React.FC<CandidateLayoutProps> = ({ children, acti
     { label: 'Saved Jobs', path: '/candidate/saved-jobs', icon: Bookmark },
     { label: 'Portfolio', path: '/candidate/portfolio', icon: FolderGit2 },
     { label: 'Resume', path: '/candidate/resumes', icon: FileText },
-    { label: 'Interview Prep', path: '/candidate/interview-prep', icon: BookOpen },
     {
       label: 'AI Mock Interview',
       path: '/candidate/mock-interview',

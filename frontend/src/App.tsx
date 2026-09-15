@@ -226,8 +226,9 @@ const MainRouterApp: React.FC = () => {
       if (path.startsWith('/candidate/saved-jobs')) return <CandidateSavedJobsView />;
       if (path.startsWith('/candidate/portfolio')) return <CandidatePortfolioView />;
       if (path.startsWith('/candidate/resumes')) return <CandidateResumeView />;
-      if (path.startsWith('/candidate/interview-prep')) return <CandidateInterviewPrepView />;
-      if (path.startsWith('/candidate/mock-interview')) return <CandidateMockInterviewView />;
+      if (path.startsWith('/candidate/interview-prep') || path.startsWith('/candidate/mock-interview')) {
+        return <CandidateMockInterviewView />;
+      }
       if (path.startsWith('/candidate/interviews')) return <CandidateInterviewsView />;
       if (path.startsWith('/candidate/notifications')) return <CandidateNotificationsView />;
       if (path.startsWith('/candidate/settings')) return <CandidateSettingsView />;

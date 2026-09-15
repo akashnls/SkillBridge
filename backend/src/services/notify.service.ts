@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from 'uuid';
-import { db } from '../db/database.js';
+import { Notification } from '../models/Notification.js';
 
 export function createNotification(
   userId: string,
@@ -8,12 +8,16 @@ export function createNotification(
   body: string,
   link?: string
 ): void {
-  try {
-    db.prepare(`
-      INSERT INTO notifications (id, user_id, type, title, body, link, is_read, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, 0, ?)
-    `).run(uuidv4(), userId, type, title, body, link || '', new Date().toISOString());
-  } catch (error) {
+  Notification.create({
+    id: uuidv4(),
+    user_id: userId,
+    type,
+    title,
+    body,
+    link: link || '',
+    is_read: false,
+    created_at: new Date().toISOString()
+  }).catch((error) => {
     console.error('Failed to create notification:', error);
-  }
+  });
 }

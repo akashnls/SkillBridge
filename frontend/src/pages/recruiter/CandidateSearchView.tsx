@@ -248,8 +248,8 @@ export const CandidateSearchView: React.FC = () => {
                       {candidate.experience_years || 2} yrs exp
                     </span>
                     {badgesCount > 0 && (
-                      <span className="inline-flex items-center gap-1 text-[#3d6b35] font-semibold bg-[#c6ddb8]/50 px-2 py-0.5 rounded-full border border-[#3d6b35] text-[11px]">
-                        <ShieldCheck className="w-3 h-3 text-[#3d6b35]" />
+                      <span className="inline-flex items-center gap-1 text-[#B6FF3B] font-semibold bg-[#3d6b35] px-2 py-0.5 rounded-full border border-[#3d6b35] text-[11px]">
+                        <ShieldCheck className="w-3 h-3 text-[#B6FF3B]" />
                         {badgesCount} Verified {badgesCount === 1 ? 'Badge' : 'Badges'}
                       </span>
                     )}

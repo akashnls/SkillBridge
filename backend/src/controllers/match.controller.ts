@@ -1,11 +1,11 @@
 import { Response } from 'express';
 import { AuthRequest } from '../middleware/auth.middleware.js';
 import { computeJobFitScore } from '../services/matching.service.js';
-import { db } from '../db/database.js';
+import { Job } from '../models/Job.js';
 import { logAuditEvent } from '../middleware/audit.middleware.js';
 
 export class MatchController {
-  static getJobFitExplanation(req: AuthRequest, res: Response): void {
+  static async getJobFitExplanation(req: AuthRequest, res: Response): Promise<void> {
     try {
       const userId = req.user?.id;
       const jobId = req.params.jobId as string;
@@ -15,7 +15,7 @@ export class MatchController {
         return;
       }
 
-      const explanation = computeJobFitScore(userId, jobId);
+      const explanation = await computeJobFitScore(userId, jobId);
 
       logAuditEvent(userId, 'MATCH_COMPUTED', 'MATCH_COMPUTED', req.ip, {
         jobId,
@@ -33,7 +33,7 @@ export class MatchController {
     }
   }
 
-  static getRecommendations(req: AuthRequest, res: Response): void {
+  static async getRecommendations(req: AuthRequest, res: Response): Promise<void> {
     try {
       const userId = req.user?.id;
       if (!userId) {
@@ -41,11 +41,11 @@ export class MatchController {
         return;
       }
 
-      const jobs = db.prepare("SELECT * FROM jobs WHERE status = 'open'").all() as any[];
+      const jobs = await Job.find({ status: 'open' }).lean();
 
-      const matches = jobs.map(job => {
+      const matchPromises = jobs.map(async (job) => {
         try {
-          const fit = computeJobFitScore(userId, job.id);
+          const fit = await computeJobFitScore(userId, job.id);
           return {
             job: {
               id: job.id,
@@ -54,14 +54,17 @@ export class MatchController {
               location: job.location,
               job_type: job.job_type,
               salary_range: job.salary_range,
-              required_skills: JSON.parse(job.required_skills || '[]')
+              required_skills: Array.isArray(job.required_skills) ? job.required_skills : JSON.parse((job.required_skills as any) || '[]')
             },
             fit
           };
         } catch (e) {
           return null;
         }
-      }).filter(Boolean) as any[];
+      });
+
+      const results = await Promise.all(matchPromises);
+      const matches = results.filter(Boolean) as any[];
 
       // Sort descending by match score
       matches.sort((a, b) => b.fit.overall_percentage - a.fit.overall_percentage);

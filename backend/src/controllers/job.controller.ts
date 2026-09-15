@@ -1,76 +1,88 @@
 import { Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
-import { db } from '../db/database.js';
+import { Job } from '../models/Job.js';
+import { User } from '../models/User.js';
+import { Company } from '../models/Company.js';
+import { Application } from '../models/Application.js';
+import { PlatformSetting } from '../models/PlatformSetting.js';
 import { AuthRequest } from '../middleware/auth.middleware.js';
 import { computeJobFitScore } from '../services/matching.service.js';
 import { logAuditEvent } from '../middleware/audit.middleware.js';
 
 export class JobController {
-  static getAllJobs(req: AuthRequest, res: Response): void {
+  static async getAllJobs(req: AuthRequest, res: Response): Promise<void> {
     try {
       const { search, job_type, experience_level, location, status } = req.query;
 
-      let query = "SELECT j.*, u.name as recruiter_name FROM jobs j JOIN users u ON j.employer_id = u.id WHERE COALESCE(j.moderation_status, 'approved') = 'approved'";
-      const params: any[] = [];
+      const filter: any = {
+        moderation_status: { $in: ['approved', null, undefined] }
+      };
 
       if (status) {
-        query += ' AND LOWER(j.status) = LOWER(?)';
-        params.push(status);
+        filter.status = { $regex: new RegExp(`^${String(status).trim()}$`, 'i') };
       } else {
-        query += " AND j.status IN ('open','active')";
+        filter.status = { $in: ['open', 'active'] };
+      }
+
+      if (job_type) {
+        filter.job_type = String(job_type);
+      }
+      if (experience_level) {
+        filter.experience_level = String(experience_level);
+      }
+      if (location) {
+        filter.location = { $regex: new RegExp(String(location).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') };
       }
 
       if (search) {
-        query += ' AND (j.title LIKE ? OR j.description LIKE ? OR j.company_name LIKE ?)';
-        params.push(`%${search}%`, `%${search}%`, `%${search}%`);
-      }
-      if (job_type) {
-        query += ' AND j.job_type = ?';
-        params.push(job_type);
-      }
-      if (experience_level) {
-        query += ' AND j.experience_level = ?';
-        params.push(experience_level);
-      }
-      if (location) {
-        query += ' AND j.location LIKE ?';
-        params.push(`%${location}%`);
+        const searchRegex = new RegExp(String(search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+        filter.$or = [
+          { title: searchRegex },
+          { description: searchRegex },
+          { company_name: searchRegex }
+        ];
       }
 
-      query += ' ORDER BY j.created_at DESC';
+      const jobs = await Job.find(filter).sort({ created_at: -1 }).lean();
 
-      const jobs = db.prepare(query).all(...params) as any[];
+      const formattedJobs = await Promise.all(
+        jobs.map(async job => {
+          const recruiter = await User.findOne({ id: job.employer_id }, { name: 1, avatar_url: 1 }).lean();
+          const requiredSkills = Array.isArray(job.required_skills)
+            ? job.required_skills
+            : (typeof job.required_skills === 'string' ? JSON.parse(job.required_skills || '[]') : []);
+          const preferredSkills = Array.isArray(job.preferred_skills)
+            ? job.preferred_skills
+            : (typeof job.preferred_skills === 'string' ? JSON.parse(job.preferred_skills || '[]') : []);
 
-      const formattedJobs = jobs.map(job => {
-        const requiredSkills = JSON.parse(job.required_skills || '[]');
-        const preferredSkills = JSON.parse(job.preferred_skills || '[]');
+          let userFitScore: number | null = null;
+          let matchSummary: any = null;
 
-        let userFitScore: number | null = null;
-        let matchSummary: any = null;
-
-        // If logged-in user is a job seeker, compute fit score
-        if (req.user && req.user.role === 'job_seeker') {
-          try {
-            const fit = computeJobFitScore(req.user.id, job.id);
-            userFitScore = fit.overall_percentage;
-            matchSummary = {
-              matched_count: fit.matched_skills.length,
-              verified_count: fit.matched_skills.filter(s => s.is_verified).length,
-              missing_count: fit.missing_skills.length
-            };
-          } catch (e) {
-            // Ignore if profile not fully initialized
+          // If logged-in user is a job seeker, compute fit score
+          if (req.user && req.user.role === 'job_seeker') {
+            try {
+              const fit = await computeJobFitScore(req.user.id, job.id);
+              userFitScore = fit.overall_percentage;
+              matchSummary = {
+                matched_count: fit.matched_skills.length,
+                verified_count: fit.matched_skills.filter(s => s.is_verified).length,
+                missing_count: fit.missing_skills.length
+              };
+            } catch (e) {
+              // Ignore if profile not fully initialized
+            }
           }
-        }
 
-        return {
-          ...job,
-          required_skills: requiredSkills,
-          preferred_skills: preferredSkills,
-          user_fit_score: userFitScore,
-          match_summary: matchSummary
-        };
-      });
+          return {
+            ...job,
+            recruiter_name: recruiter?.name || 'Recruiter',
+            required_skills: requiredSkills,
+            preferred_skills: preferredSkills,
+            user_fit_score: userFitScore,
+            match_summary: matchSummary
+          };
+        })
+      );
 
       // If user is candidate, sort by user_fit_score descending
       if (req.user && req.user.role === 'job_seeker') {
@@ -84,31 +96,36 @@ export class JobController {
     }
   }
 
-  static getJobById(req: AuthRequest, res: Response): void {
+  static async getJobById(req: AuthRequest, res: Response): Promise<void> {
     try {
       const { id } = req.params;
-      const job = db.prepare('SELECT j.*, u.name as recruiter_name, u.avatar_url as recruiter_avatar FROM jobs j JOIN users u ON j.employer_id = u.id WHERE j.id = ?').get(id) as any;
+      const job = await Job.findOne({ id }).lean();
 
       if (!job) {
         res.status(404).json({ success: false, message: 'Job posting not found' });
         return;
       }
 
-      db.prepare('UPDATE jobs SET views_count = COALESCE(views_count, 0) + 1 WHERE id = ?').run(id);
+      await Job.updateOne({ id }, { $inc: { views_count: 1 } });
 
-      const requiredSkills = JSON.parse(job.required_skills || '[]');
-      const preferredSkills = JSON.parse(job.preferred_skills || '[]');
+      const recruiter = await User.findOne({ id: job.employer_id }, { name: 1, avatar_url: 1 }).lean();
+      const requiredSkills = Array.isArray(job.required_skills)
+        ? job.required_skills
+        : (typeof job.required_skills === 'string' ? JSON.parse(job.required_skills || '[]') : []);
+      const preferredSkills = Array.isArray(job.preferred_skills)
+        ? job.preferred_skills
+        : (typeof job.preferred_skills === 'string' ? JSON.parse(job.preferred_skills || '[]') : []);
 
       // Get applicant count
-      const applicantCount = (db.prepare('SELECT COUNT(*) as count FROM applications WHERE job_id = ?').get(id) as any)?.count || 0;
+      const applicantCount = await Application.countDocuments({ job_id: id });
 
       let fitExplanation = null;
       let hasApplied = false;
 
       if (req.user && req.user.role === 'job_seeker') {
         try {
-          fitExplanation = computeJobFitScore(req.user.id, job.id);
-          const existingApp = db.prepare('SELECT id, status, created_at FROM applications WHERE job_id = ? AND user_id = ?').get(job.id, req.user.id);
+          fitExplanation = await computeJobFitScore(req.user.id, job.id);
+          const existingApp = await Application.findOne({ job_id: job.id, user_id: req.user.id });
           hasApplied = !!existingApp;
         } catch (e) {
           // ignore
@@ -119,6 +136,8 @@ export class JobController {
         success: true,
         job: {
           ...job,
+          recruiter_name: recruiter?.name || 'Recruiter',
+          recruiter_avatar: recruiter?.avatar_url || null,
           required_skills: requiredSkills,
           preferred_skills: preferredSkills,
           applicant_count: applicantCount,
@@ -131,7 +150,7 @@ export class JobController {
     }
   }
 
-  static createJob(req: AuthRequest, res: Response): void {
+  static async createJob(req: AuthRequest, res: Response): Promise<void> {
     try {
       const employerId = req.user?.id;
       const { title, description, location, job_type, experience_level, salary_range, required_skills, preferred_skills } = req.body;
@@ -141,7 +160,7 @@ export class JobController {
         return;
       }
 
-      const company = db.prepare('SELECT name FROM companies WHERE user_id = ?').get(employerId) as any;
+      const company = await Company.findOne({ user_id: employerId }).lean();
       const companyName = company?.name || req.user?.name || 'Hiring Enterprise';
 
       const jobId = `job-${uuidv4()}`;
@@ -154,36 +173,34 @@ export class JobController {
 
       const prefSkillsFormatted = Array.isArray(preferred_skills) ? preferred_skills : [];
 
-      const approval = db.prepare("SELECT value FROM platform_settings WHERE key = 'job_approval_required'").get() as { value: string } | undefined;
+      const approval = await PlatformSetting.findOne({ key: 'job_approval_required' }).lean();
       const needsApproval = approval?.value === '1';
       const status = req.body.save_draft ? 'draft' : needsApproval ? 'pending' : 'open';
       const moderation = needsApproval && !req.body.save_draft ? 'pending' : 'approved';
 
-      db.prepare(`
-        INSERT INTO jobs (id, employer_id, company_name, title, description, location, job_type, experience_level, salary_range, required_skills, preferred_skills, status, created_at, work_mode, education_requirement, openings, application_deadline, responsibilities, benefits_text, moderation_status)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(
-        jobId,
-        employerId,
-        companyName,
+      await Job.create({
+        id: jobId,
+        employer_id: employerId,
+        company_name: companyName,
         title,
         description,
         location,
         job_type,
         experience_level,
         salary_range,
-        JSON.stringify(reqSkillsFormatted),
-        JSON.stringify(prefSkillsFormatted),
+        required_skills: reqSkillsFormatted,
+        preferred_skills: prefSkillsFormatted,
         status,
-        now,
-        req.body.work_mode || 'Hybrid',
-        req.body.education_requirement || '',
-        req.body.openings || 1,
-        req.body.application_deadline || '',
-        req.body.responsibilities || '',
-        req.body.benefits_text || '',
-        moderation
-      );
+        created_at: now,
+        work_mode: req.body.work_mode || 'Hybrid',
+        education_requirement: req.body.education_requirement || '',
+        openings: req.body.openings || 1,
+        application_deadline: req.body.application_deadline || '',
+        responsibilities: req.body.responsibilities || '',
+        benefits_text: req.body.benefits_text || '',
+        moderation_status: moderation,
+        views_count: 0
+      });
 
       logAuditEvent(employerId || null, 'JOB_POSTED', 'JOB_POSTED', req.ip || '127.0.0.1', { jobId, title, companyName });
 
@@ -197,31 +214,36 @@ export class JobController {
     }
   }
 
-  static getMyPostedJobs(req: AuthRequest, res: Response): void {
+  static async getMyPostedJobs(req: AuthRequest, res: Response): Promise<void> {
     try {
       const employerId = req.user?.id;
-      const jobs = db.prepare('SELECT * FROM jobs WHERE employer_id = ? ORDER BY created_at DESC').all(employerId) as any[];
+      const jobs = await Job.find({ employer_id: employerId }).sort({ created_at: -1 }).lean();
 
-      const jobsWithMetrics = jobs.map(job => {
-        const applicantStats = db.prepare(`
-          SELECT 
-            COUNT(*) as total_applicants,
-            AVG(fit_score) as avg_fit_score,
-            SUM(CASE WHEN status = 'Offered' THEN 1 ELSE 0 END) as offered_count,
-            SUM(CASE WHEN status = 'Interviewing' THEN 1 ELSE 0 END) as interviewing_count
-          FROM applications WHERE job_id = ?
-        `).get(job.id) as any;
+      const jobsWithMetrics = await Promise.all(
+        jobs.map(async job => {
+          const apps = await Application.find({ job_id: job.id }).lean();
+          const totalApplicants = apps.length;
+          const avgFit = totalApplicants > 0
+            ? Math.round((apps.reduce((sum, a) => sum + (Number(a.fit_score) || 0), 0) / totalApplicants) * 10) / 10
+            : 0;
+          const interviewingCount = apps.filter(a => a.status === 'Interviewing').length;
+          const offeredCount = apps.filter(a => a.status === 'Offered').length;
 
-        return {
-          ...job,
-          required_skills: JSON.parse(job.required_skills || '[]'),
-          preferred_skills: JSON.parse(job.preferred_skills || '[]'),
-          total_applicants: applicantStats.total_applicants || 0,
-          avg_fit_score: applicantStats.avg_fit_score ? Math.round(applicantStats.avg_fit_score * 10) / 10 : 0,
-          interviewing_count: applicantStats.interviewing_count || 0,
-          offered_count: applicantStats.offered_count || 0
-        };
-      });
+          return {
+            ...job,
+            required_skills: Array.isArray(job.required_skills)
+              ? job.required_skills
+              : (typeof job.required_skills === 'string' ? JSON.parse(job.required_skills || '[]') : []),
+            preferred_skills: Array.isArray(job.preferred_skills)
+              ? job.preferred_skills
+              : (typeof job.preferred_skills === 'string' ? JSON.parse(job.preferred_skills || '[]') : []),
+            total_applicants: totalApplicants,
+            avg_fit_score: avgFit,
+            interviewing_count: interviewingCount,
+            offered_count: offeredCount
+          };
+        })
+      );
 
       res.json({ success: true, jobs: jobsWithMetrics });
     } catch (error: any) {

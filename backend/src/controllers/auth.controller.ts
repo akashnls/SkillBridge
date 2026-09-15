@@ -2,12 +2,15 @@ import { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import { v4 as uuidv4 } from 'uuid';
-import { db } from '../db/database.js';
+import { User } from '../models/User.js';
+import { Company } from '../models/Company.js';
+import { Badge } from '../models/Badge.js';
+import { PasswordReset } from '../models/PasswordReset.js';
 import { generateToken, AuthRequest } from '../middleware/auth.middleware.js';
 import { logAuditEvent } from '../middleware/audit.middleware.js';
 
 export class AuthController {
-  static register(req: Request, res: Response): void {
+  static async register(req: Request, res: Response): Promise<void> {
     try {
       const { name, email, password, role, headline, preferred_language, company_name, company_industry } = req.body;
 
@@ -21,7 +24,7 @@ export class AuthController {
         return;
       }
 
-      const existingUser = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
+      const existingUser = await User.findOne({ email: email.toLowerCase().trim() });
       if (existingUser) {
         res.status(409).json({ success: false, message: 'An account with this email already exists.' });
         return;
@@ -33,31 +36,48 @@ export class AuthController {
       const now = new Date().toISOString();
       const defaultAvatar = `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}`;
 
-      db.prepare(`
-        INSERT INTO users (id, name, email, password_hash, role, avatar_url, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-      `).run(userId, name, email, passwordHash, role, defaultAvatar, now);
-
+      let profileData = null;
       if (role === 'job_seeker') {
-        db.prepare(`
-          INSERT INTO profiles (user_id, headline, bio, location, skills, experience_years, preferred_language)
-          VALUES (?, ?, ?, ?, ?, ?, ?)
-        `).run(userId, headline || 'Aspiring Professional', '', 'India', JSON.stringify([]), 0, preferred_language || 'en');
-      } else if (role === 'employer') {
-        db.prepare(`
-          INSERT INTO companies (id, user_id, name, industry, description, location)
-          VALUES (?, ?, ?, ?, ?, ?)
-        `).run(`comp-${uuidv4()}`, userId, company_name || `${name}'s Organization`, company_industry || 'Technology', '', 'Remote / On-site');
+        profileData = {
+          headline: headline || 'Aspiring Professional',
+          bio: '',
+          location: 'India',
+          skills: [],
+          experience_years: 0,
+          preferred_language: preferred_language || 'en'
+        };
       }
 
-      const token = generateToken({ id: userId, name, email, role });
+      await User.create({
+        id: userId,
+        name,
+        email: email.toLowerCase().trim(),
+        password_hash: passwordHash,
+        role,
+        avatar_url: defaultAvatar,
+        created_at: now,
+        profile: profileData
+      });
+
+      if (role === 'employer') {
+        await Company.create({
+          id: `comp-${uuidv4()}`,
+          user_id: userId,
+          name: company_name || `${name}'s Organization`,
+          industry: company_industry || 'Technology',
+          description: '',
+          location: 'Remote / On-site'
+        });
+      }
+
+      const token = generateToken({ id: userId, name, email: email.toLowerCase().trim(), role });
       logAuditEvent(userId, 'REGISTER', 'AUTH', req.ip || '127.0.0.1', { role, email });
 
       res.status(201).json({
         success: true,
         message: 'Account created successfully',
         token,
-        user: { id: userId, name, email, role, avatar_url: defaultAvatar }
+        user: { id: userId, name, email: email.toLowerCase().trim(), role, avatar_url: defaultAvatar }
       });
     } catch (error: any) {
       console.error('Register error:', error);
@@ -65,7 +85,7 @@ export class AuthController {
     }
   }
 
-  static login(req: Request, res: Response): void {
+  static async login(req: Request, res: Response): Promise<void> {
     try {
       const { email, password } = req.body;
 
@@ -74,7 +94,7 @@ export class AuthController {
         return;
       }
 
-      const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email) as any;
+      const user = await User.findOne({ email: email.toLowerCase().trim() });
       if (!user || user.account_deleted) {
         logAuditEvent(null, 'LOGIN_FAILED', 'AUTH', req.ip || '127.0.0.1', { email, reason: 'User not found' });
         res.status(401).json({ success: false, message: 'Invalid email or password.' });
@@ -121,10 +141,10 @@ export class AuthController {
     }
   }
 
-  static getMe(req: AuthRequest, res: Response): void {
+  static async getMe(req: AuthRequest, res: Response): Promise<void> {
     try {
       const userId = req.user?.id;
-      const user = db.prepare('SELECT id, name, email, role, avatar_url, biometric_enabled, created_at FROM users WHERE id = ?').get(userId) as any;
+      const user = await User.findOne({ id: userId }).lean();
 
       if (!user) {
         res.status(404).json({ success: false, message: 'User not found' });
@@ -136,19 +156,21 @@ export class AuthController {
       let badges: any[] = [];
 
       if (user.role === 'job_seeker') {
-        profile = db.prepare('SELECT * FROM profiles WHERE user_id = ?').get(userId) as any;
-        if (profile && profile.skills) {
-          profile.skills = JSON.parse(profile.skills);
-        }
-        badges = db.prepare("SELECT * FROM badges WHERE user_id = ? AND status = 'active' ORDER BY issued_at DESC").all(userId) as any[];
+        profile = user.profile || null;
+        badges = await Badge.find({ user_id: userId, status: 'active' }).sort({ issued_at: -1 }).lean();
       } else if (user.role === 'employer') {
-        company = db.prepare('SELECT * FROM companies WHERE user_id = ?').get(userId) as any;
+        company = await Company.findOne({ user_id: userId }).lean();
       }
 
       res.json({
         success: true,
         user: {
-          ...user,
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+          avatar_url: user.avatar_url,
+          created_at: user.created_at,
           biometric_enabled: !!user.biometric_enabled,
           profile,
           company,
@@ -160,24 +182,41 @@ export class AuthController {
     }
   }
 
-  static updateProfile(req: AuthRequest, res: Response): void {
+  static async updateProfile(req: AuthRequest, res: Response): Promise<void> {
     try {
       const userId = req.user?.id;
       const { headline, bio, location, skills, experience_years, education, preferred_language, github_url, linkedin_url, portfolio_website, name } = req.body;
 
-      if (name) {
-        db.prepare('UPDATE users SET name = ? WHERE id = ?').run(name, userId);
+      const user = await User.findOne({ id: userId });
+      if (!user) {
+        res.status(404).json({ success: false, message: 'User not found' });
+        return;
       }
 
-      const skillsJson = Array.isArray(skills) ? JSON.stringify(skills) : JSON.stringify([]);
+      if (name) {
+        user.name = name;
+      }
 
-      db.prepare(`
-        UPDATE profiles
-        SET headline = ?, bio = ?, location = ?, skills = ?, experience_years = ?, education = ?, preferred_language = ?, github_url = ?, linkedin_url = ?, portfolio_website = ?
-        WHERE user_id = ?
-      `).run(headline || '', bio || '', location || '', skillsJson, experience_years || 0, education || '', preferred_language || 'en', github_url || '', linkedin_url || '', portfolio_website || '', userId);
+      const skillsList = Array.isArray(skills) ? skills : [];
+      if (!user.profile) {
+        user.profile = {};
+      }
 
-      logAuditEvent(userId || null, 'PROFILE_UPDATED', 'SECURITY', req.ip || '127.0.0.1', { skillsCount: Array.isArray(skills) ? skills.length : 0 });
+      user.profile.headline = headline || '';
+      user.profile.bio = bio || '';
+      user.profile.location = location || '';
+      user.profile.skills = skillsList;
+      user.profile.experience_years = experience_years || 0;
+      user.profile.education = education || '';
+      user.profile.preferred_language = preferred_language || 'en';
+      user.profile.github_url = github_url || '';
+      user.profile.linkedin_url = linkedin_url || '';
+      user.profile.portfolio_website = portfolio_website || '';
+
+      user.markModified('profile');
+      await user.save();
+
+      logAuditEvent(userId || null, 'PROFILE_UPDATED', 'SECURITY', req.ip || '127.0.0.1', { skillsCount: skillsList.length });
 
       res.json({ success: true, message: 'Profile updated successfully' });
     } catch (error: any) {
@@ -190,20 +229,28 @@ export class AuthController {
     res.json({ success: true, message: 'Logged out' });
   }
 
-  static forgotPassword(req: Request, res: Response): void {
+  static async forgotPassword(req: Request, res: Response): Promise<void> {
     try {
       const { email } = req.body;
       if (!email) {
         res.status(400).json({ success: false, message: 'Email is required' });
         return;
       }
-      const user = db.prepare('SELECT id FROM users WHERE email = ?').get(email) as any;
+      const user = await User.findOne({ email: email.toLowerCase().trim() });
       if (user) {
         const token = crypto.randomBytes(24).toString('hex');
         const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
         const expires = new Date(Date.now() + 60 * 60 * 1000).toISOString();
-        db.prepare('INSERT INTO password_resets (id, user_id, token_hash, expires_at, used, created_at) VALUES (?, ?, ?, ?, 0, ?)')
-          .run(uuidv4(), user.id, tokenHash, expires, new Date().toISOString());
+        
+        await PasswordReset.create({
+          id: uuidv4(),
+          user_id: user.id,
+          token_hash: tokenHash,
+          expires_at: expires,
+          used: false,
+          created_at: new Date().toISOString()
+        });
+
         res.json({
           success: true,
           message: 'If an account exists, a reset token was generated. Use it on the reset-password page.',
@@ -217,7 +264,7 @@ export class AuthController {
     }
   }
 
-  static resetPassword(req: Request, res: Response): void {
+  static async resetPassword(req: Request, res: Response): Promise<void> {
     try {
       const { token, new_password } = req.body;
       if (!token || !new_password || String(new_password).length < 8) {
@@ -225,14 +272,16 @@ export class AuthController {
         return;
       }
       const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
-      const row = db.prepare('SELECT * FROM password_resets WHERE token_hash = ? AND used = 0').get(tokenHash) as any;
+      const row = await PasswordReset.findOne({ token_hash: tokenHash, used: false });
       if (!row || new Date(row.expires_at).getTime() < Date.now()) {
         res.status(400).json({ success: false, message: 'Reset token is invalid or expired.' });
         return;
       }
       const passwordHash = bcrypt.hashSync(new_password, 10);
-      db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(passwordHash, row.user_id);
-      db.prepare('UPDATE password_resets SET used = 1 WHERE id = ?').run(row.id);
+      await User.updateOne({ id: row.user_id }, { password_hash: passwordHash });
+      row.used = true;
+      await row.save();
+
       logAuditEvent(row.user_id, 'PASSWORD_RESET', 'SECURITY', req.ip || '127.0.0.1', {});
       res.json({ success: true, message: 'Password updated. You can sign in now.' });
     } catch (error: any) {
@@ -240,10 +289,10 @@ export class AuthController {
     }
   }
 
-  static adminLogin(req: Request, res: Response): void {
+  static async adminLogin(req: Request, res: Response): Promise<void> {
     try {
       const { email, password } = req.body;
-      const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email) as any;
+      const user = await User.findOne({ email: email?.toLowerCase()?.trim() });
       if (!user || user.role !== 'admin' || !bcrypt.compareSync(password, user.password_hash)) {
         logAuditEvent(user?.id || null, 'ADMIN_LOGIN_FAILED', 'AUTH', req.ip || '127.0.0.1', { email });
         res.status(401).json({ success: false, message: 'Invalid admin credentials.' });

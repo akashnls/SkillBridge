@@ -51,8 +51,22 @@ export const CandidateApplicationsView: React.FC = () => {
     }
   };
 
+  const normalizeStatus = (status?: string): string => {
+    if (!status) return '';
+    const s = status.toLowerCase().trim().replace(/[\s_-]+/g, '_');
+    if (['applied', 'submitted'].includes(s)) return 'applied';
+    if (['under_review', 'reviewing', 'in_review'].includes(s)) return 'under_review';
+    if (['shortlisted'].includes(s)) return 'shortlisted';
+    if (['interview', 'interviewing', 'interview_invited', 'interview_scheduled'].includes(s)) return 'interview';
+    if (['selected', 'hired', 'offered', 'offer'].includes(s)) return 'selected';
+    if (['rejected', 'withdrawn', 'not_selected', 'archived'].includes(s)) return 'rejected';
+    return s;
+  };
+
   const getStatusBadge = (status: string) => {
-    switch (status?.toLowerCase()) {
+    const category = normalizeStatus(status);
+    const rawLower = status?.toLowerCase().trim() || '';
+    switch (category) {
       case 'applied':
         return (
           <span className="px-3 py-1 rounded-full text-xs font-bold bg-sky-400/10 text-sky-300 border border-sky-400/30 flex items-center gap-1.5 shadow-sm">
@@ -61,7 +75,6 @@ export const CandidateApplicationsView: React.FC = () => {
           </span>
         );
       case 'under_review':
-      case 'reviewing':
         return (
           <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-400/10 text-amber-300 border border-amber-400/30 flex items-center gap-1.5 shadow-sm">
             <Clock className="w-3.5 h-3.5" />
@@ -76,27 +89,24 @@ export const CandidateApplicationsView: React.FC = () => {
           </span>
         );
       case 'interview':
-      case 'interviewing':
         return (
           <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#B6FF3B]/10 text-[#B6FF3B] border border-[#B6FF3B]/30 flex items-center gap-1.5 shadow-sm">
             <Calendar className="w-3.5 h-3.5" />
-            <span>Interview Invited</span>
+            <span>{rawLower.includes('invited') ? 'Interview Invited' : 'Interviewing'}</span>
           </span>
         );
       case 'selected':
-      case 'hired':
         return (
           <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#B6FF3B]/15 text-[#B6FF3B] border border-[#B6FF3B]/40 flex items-center gap-1.5 shadow-sm">
             <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>Selected / Hired</span>
+            <span>{rawLower === 'offered' ? 'Offered' : 'Selected / Hired'}</span>
           </span>
         );
       case 'rejected':
-      case 'withdrawn':
         return (
           <span className="px-3 py-1 rounded-full text-xs font-bold bg-rose-500/10 text-rose-400 border border-rose-500/30 flex items-center gap-1.5 shadow-sm">
             <XCircle className="w-3.5 h-3.5" />
-            <span>{status === 'withdrawn' ? 'Withdrawn' : 'Not Selected'}</span>
+            <span>{rawLower === 'withdrawn' ? 'Withdrawn' : 'Not Selected'}</span>
           </span>
         );
       default:
@@ -108,10 +118,14 @@ export const CandidateApplicationsView: React.FC = () => {
     }
   };
 
+  const getCategoryCount = (category: string) => {
+    if (category === 'all') return applications.length;
+    return applications.filter(a => normalizeStatus(a.status) === category).length;
+  };
+
   const filteredApps = applications.filter(app => {
     if (activeFilter === 'all') return true;
-    if (activeFilter === 'under_review') return app.status === 'under_review' || app.status === 'reviewing';
-    return app.status === activeFilter;
+    return normalizeStatus(app.status) === activeFilter;
   });
 
   if (loading) {
@@ -145,13 +159,13 @@ export const CandidateApplicationsView: React.FC = () => {
       {/* Filter Tabs */}
       <div className="flex flex-wrap gap-2 border-b border-[#4a4636] pb-3 text-xs font-semibold">
         {[
-          { key: 'all', label: 'All Applications', count: applications.length },
-          { key: 'applied', label: 'Applied', count: applications.filter(a => a.status === 'applied').length },
-          { key: 'under_review', label: 'Under Review', count: applications.filter(a => a.status === 'under_review' || a.status === 'reviewing').length },
-          { key: 'shortlisted', label: 'Shortlisted', count: applications.filter(a => a.status === 'shortlisted').length },
-          { key: 'interview', label: 'Interviews', count: applications.filter(a => a.status === 'interview' || a.status === 'interviewing').length },
-          { key: 'selected', label: 'Selected', count: applications.filter(a => a.status === 'selected' || a.status === 'hired').length },
-          { key: 'rejected', label: 'Archived', count: applications.filter(a => a.status === 'rejected').length },
+          { key: 'all', label: 'All Applications', count: getCategoryCount('all') },
+          { key: 'applied', label: 'Applied', count: getCategoryCount('applied') },
+          { key: 'under_review', label: 'Under Review', count: getCategoryCount('under_review') },
+          { key: 'shortlisted', label: 'Shortlisted', count: getCategoryCount('shortlisted') },
+          { key: 'interview', label: 'Interviews', count: getCategoryCount('interview') },
+          { key: 'selected', label: 'Selected', count: getCategoryCount('selected') },
+          { key: 'rejected', label: 'Archived', count: getCategoryCount('rejected') },
         ].map((tab) => (
           <button
             key={tab.key}
@@ -218,7 +232,7 @@ export const CandidateApplicationsView: React.FC = () => {
                     <ArrowUpRight className="w-4 h-4" />
                   </button>
 
-                  {app.status === 'applied' && (
+                  {normalizeStatus(app.status) === 'applied' && (
                     <button
                       onClick={() => handleWithdraw(app.id)}
                       className="px-2.5 py-1 text-xs text-[#9a8e7a] hover:text-rose-400 transition-colors"
@@ -233,28 +247,28 @@ export const CandidateApplicationsView: React.FC = () => {
               <div className="pt-3 border-t border-[#4a4636]/80">
                 <div className="grid grid-cols-4 gap-2 text-center text-[10px]">
                   <div className={`p-1.5 rounded-lg font-semibold ${
-                    ['applied', 'under_review', 'shortlisted', 'interview', 'selected'].includes(app.status)
+                    ['applied', 'under_review', 'shortlisted', 'interview', 'selected'].includes(normalizeStatus(app.status))
                       ? 'bg-[#4a5e2f]/20 text-[#4a5e2f] border border-[#4a5e2f]/30'
                       : 'bg-[#f5f0e8] text-[#9a8e7a]'
                   }`}>
                     1. Applied
                   </div>
                   <div className={`p-1.5 rounded-lg font-semibold ${
-                    ['under_review', 'shortlisted', 'interview', 'selected'].includes(app.status)
+                    ['under_review', 'shortlisted', 'interview', 'selected'].includes(normalizeStatus(app.status))
                       ? 'bg-[#4a5e2f]/20 text-[#4a5e2f] border border-[#4a5e2f]/30'
                       : 'bg-[#f5f0e8] text-[#9a8e7a]'
                   }`}>
                     2. Under Review
                   </div>
                   <div className={`p-1.5 rounded-lg font-semibold ${
-                    ['shortlisted', 'interview', 'selected'].includes(app.status)
+                    ['shortlisted', 'interview', 'selected'].includes(normalizeStatus(app.status))
                       ? 'bg-[#4a5e2f]/20 text-[#4a5e2f] border border-[#4a5e2f]/30'
                       : 'bg-[#f5f0e8] text-[#9a8e7a]'
                   }`}>
                     3. Shortlisted
                   </div>
                   <div className={`p-1.5 rounded-lg font-semibold ${
-                    ['interview', 'selected'].includes(app.status)
+                    ['interview', 'selected'].includes(normalizeStatus(app.status))
                       ? 'bg-[#4a5e2f]/20 text-[#4a5e2f] border border-[#4a5e2f]/30'
                       : 'bg-[#f5f0e8] text-[#9a8e7a]'
                   }`}>

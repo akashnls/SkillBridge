@@ -145,8 +145,8 @@ export const CandidateProfileDetailView: React.FC = () => {
           <div className="space-y-1">
             <div className="flex items-center gap-3 flex-wrap">
               <h1 className="text-2xl md:text-3xl font-bold text-[#2c2a1e]">{candidate.name}</h1>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#c6ddb8]/50 text-[#3d6b35] border border-[#3d6b35]/30 text-xs font-semibold">
-                <ShieldCheck className="w-4 h-4 text-[#3d6b35]" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#3d6b35] text-[#B6FF3B] border border-[#3d6b35] text-xs font-semibold">
+                <ShieldCheck className="w-4 h-4 text-[#B6FF3B]" />
                 Verified Candidate Dossier
               </span>
             </div>
@@ -205,7 +205,7 @@ export const CandidateProfileDetailView: React.FC = () => {
                   Verified Skill Micro-Credentials ({badges.length})
                 </h2>
               </div>
-              <span className="text-[11px] font-semibold text-[#3d6b35] bg-[#c6ddb8]/50 px-2.5 py-0.5 rounded-full border border-[#3d6b35]">
+              <span className="text-[11px] font-semibold text-[#B6FF3B] bg-[#3d6b35] px-2.5 py-0.5 rounded-full border border-[#3d6b35]">
                 HMAC SHA-256 Verifiable
               </span>
             </div>

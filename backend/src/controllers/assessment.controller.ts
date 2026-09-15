@@ -1,7 +1,11 @@
 import { Request, Response } from 'express';
 import crypto from 'crypto';
 import { v4 as uuidv4 } from 'uuid';
-import { db } from '../db/database.js';
+import { Assessment } from '../models/Assessment.js';
+import { AssessmentAttempt } from '../models/AssessmentAttempt.js';
+import { Badge } from '../models/Badge.js';
+import { User } from '../models/User.js';
+import { CandidateSkill } from '../models/CandidateSkill.js';
 import { AuthRequest } from '../middleware/auth.middleware.js';
 import { logAuditEvent } from '../middleware/audit.middleware.js';
 import { createNotification } from '../services/notify.service.js';
@@ -9,12 +13,14 @@ import { createNotification } from '../services/notify.service.js';
 const BADGE_SECRET_KEY = process.env.BADGE_SECRET_KEY || 'SKILLBRIDGE_SECRET_KEY';
 
 export class AssessmentController {
-  static getAssessments(req: Request, res: Response): void {
+  static async getAssessments(req: Request, res: Response): Promise<void> {
     try {
-      const assessments = db.prepare('SELECT id, skill_name, title, category, duration_minutes, pass_percentage, questions FROM assessments').all() as any[];
+      const assessments = await Assessment.find().lean();
 
       const formatted = assessments.map(a => {
-        const questionsList = JSON.parse(a.questions || '[]');
+        const questionsList = Array.isArray(a.questions)
+          ? a.questions
+          : (typeof a.questions === 'string' ? JSON.parse(a.questions || '[]') : []);
         return {
           id: a.id,
           skill_name: a.skill_name,
@@ -32,17 +38,20 @@ export class AssessmentController {
     }
   }
 
-  static getAssessmentById(req: AuthRequest, res: Response): void {
+  static async getAssessmentById(req: AuthRequest, res: Response): Promise<void> {
     try {
       const { id } = req.params;
-      const assessment = db.prepare('SELECT * FROM assessments WHERE id = ?').get(id) as any;
+      const assessment = await Assessment.findOne({ id }).lean();
 
       if (!assessment) {
         res.status(404).json({ success: false, message: 'Assessment not found' });
         return;
       }
 
-      const questionsList = JSON.parse(assessment.questions || '[]');
+      const questionsList = Array.isArray(assessment.questions)
+        ? assessment.questions
+        : (typeof assessment.questions === 'string' ? JSON.parse(assessment.questions || '[]') : []);
+
       // Strip correct_index for test-taking integrity
       const sanitizedQuestions = questionsList.map((q: any) => ({
         id: q.id,
@@ -68,7 +77,7 @@ export class AssessmentController {
     }
   }
 
-  static submitAssessment(req: AuthRequest, res: Response): void {
+  static async submitAssessment(req: AuthRequest, res: Response): Promise<void> {
     try {
       const userId = req.user?.id;
       const { id } = req.params;
@@ -79,13 +88,16 @@ export class AssessmentController {
         return;
       }
 
-      const assessment = db.prepare('SELECT * FROM assessments WHERE id = ?').get(id) as any;
+      const assessment = await Assessment.findOne({ id }).lean();
       if (!assessment) {
         res.status(404).json({ success: false, message: 'Assessment not found' });
         return;
       }
 
-      const questionsList = JSON.parse(assessment.questions || '[]');
+      const questionsList = Array.isArray(assessment.questions)
+        ? assessment.questions
+        : (typeof assessment.questions === 'string' ? JSON.parse(assessment.questions || '[]') : []);
+
       const answerMap = new Map<string, number>();
       if (Array.isArray(answers)) {
         answers.forEach((ans: any) => answerMap.set(ans.question_id, ans.selected_index));
@@ -109,10 +121,10 @@ export class AssessmentController {
       });
 
       const totalQuestions = questionsList.length;
-      const scorePercentage = Math.round((correctCount / totalQuestions) * 100);
+      const scorePercentage = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
       const passed = scorePercentage >= assessment.pass_percentage;
 
-      let badge = null;
+      let badge: any = null;
       if (passed) {
         const level = scorePercentage >= 90 ? 'Expert' : scorePercentage >= 80 ? 'Advanced' : 'Intermediate';
         const badgeCode = `SKB-${assessment.skill_name.toUpperCase().substring(0, 4)}-${Math.floor(1000 + Math.random() * 9000)}`;
@@ -126,30 +138,63 @@ export class AssessmentController {
           .digest('hex');
 
         // Check if existing badge for this skill already exists
-        const existingBadge = db.prepare('SELECT id FROM badges WHERE user_id = ? AND skill_name = ?').get(userId, assessment.skill_name) as any;
+        const existingBadge = await Badge.findOne({
+          user_id: userId,
+          skill_name: { $regex: new RegExp(`^${assessment.skill_name.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
+        });
 
         if (existingBadge) {
-          db.prepare(`
-            UPDATE badges
-            SET score_percentage = ?, level = ?, issued_at = ?, verification_hash = ?, badge_code = ?
-            WHERE id = ?
-          `).run(scorePercentage, level, issuedAt, verificationHash, badgeCode, existingBadge.id);
-          badge = { id: existingBadge.id, badge_code: badgeCode, skill_name: assessment.skill_name, score_percentage: scorePercentage, level, issued_at: issuedAt, verification_hash: verificationHash };
+          existingBadge.score_percentage = scorePercentage;
+          existingBadge.level = level;
+          existingBadge.issued_at = issuedAt;
+          existingBadge.verification_hash = verificationHash;
+          existingBadge.badge_code = badgeCode;
+          await existingBadge.save();
+          badge = {
+            id: existingBadge.id,
+            badge_code: badgeCode,
+            skill_name: assessment.skill_name,
+            score_percentage: scorePercentage,
+            level,
+            issued_at: issuedAt,
+            verification_hash: verificationHash
+          };
         } else {
-          db.prepare(`
-            INSERT INTO badges (id, badge_code, user_id, skill_name, assessment_id, score_percentage, level, issued_at, verification_hash, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')
-          `).run(badgeId, badgeCode, userId, assessment.skill_name, assessment.id, scorePercentage, level, issuedAt, verificationHash);
-          badge = { id: badgeId, badge_code: badgeCode, skill_name: assessment.skill_name, score_percentage: scorePercentage, level, issued_at: issuedAt, verification_hash: verificationHash };
+          await Badge.create({
+            id: badgeId,
+            badge_code: badgeCode,
+            user_id: userId,
+            skill_name: assessment.skill_name,
+            assessment_id: assessment.id,
+            score_percentage: scorePercentage,
+            level,
+            issued_at: issuedAt,
+            verification_hash: verificationHash,
+            status: 'active'
+          });
+          badge = {
+            id: badgeId,
+            badge_code: badgeCode,
+            skill_name: assessment.skill_name,
+            score_percentage: scorePercentage,
+            level,
+            issued_at: issuedAt,
+            verification_hash: verificationHash
+          };
         }
 
         // Add skill to user claimed skills list if not already present
-        const profile = db.prepare('SELECT skills FROM profiles WHERE user_id = ?').get(userId) as any;
-        if (profile) {
-          const currentSkills: string[] = JSON.parse(profile.skills || '[]');
-          if (!currentSkills.includes(assessment.skill_name)) {
+        const user = await User.findOne({ id: userId });
+        if (user) {
+          if (!user.profile) {
+            user.profile = {};
+          }
+          const currentSkills: string[] = Array.isArray(user.profile.skills) ? user.profile.skills : [];
+          if (!currentSkills.some(s => s.toLowerCase() === assessment.skill_name.toLowerCase())) {
             currentSkills.push(assessment.skill_name);
-            db.prepare('UPDATE profiles SET skills = ? WHERE user_id = ?').run(JSON.stringify(currentSkills), userId);
+            user.profile.skills = currentSkills;
+            user.markModified('profile');
+            await user.save();
           }
         }
 
@@ -167,22 +212,19 @@ export class AssessmentController {
         ? (scorePercentage >= 90 ? 'Expert' : scorePercentage >= 80 ? 'Advanced' : 'Intermediate')
         : 'Needs Improvement';
 
-      db.prepare(`
-        INSERT INTO assessment_attempts (id, assessment_id, user_id, started_at, submitted_at, score_percentage, correct_count, incorrect_count, time_taken_seconds, passed, skill_level)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(
-        attemptId,
-        assessment.id,
-        userId,
-        req.body.started_at || now,
-        now,
-        scorePercentage,
-        correctCount,
-        totalQuestions - correctCount,
-        timeTaken,
-        passed ? 1 : 0,
-        skillLevel
-      );
+      await AssessmentAttempt.create({
+        id: attemptId,
+        assessment_id: assessment.id,
+        user_id: userId,
+        started_at: req.body.started_at || now,
+        submitted_at: now,
+        score_percentage: scorePercentage,
+        correct_count: correctCount,
+        incorrect_count: totalQuestions - correctCount,
+        time_taken_seconds: timeTaken,
+        passed,
+        skill_level: skillLevel
+      });
 
       createNotification(
         userId,
@@ -194,12 +236,25 @@ export class AssessmentController {
 
       if (passed) {
         createNotification(userId, 'badge_earned', 'Badge earned', `You earned a ${assessment.skill_name} credential.`, '/candidate/badges');
-        const skillRow = db.prepare('SELECT id FROM candidate_skills WHERE user_id = ? AND lower(skill_name) = lower(?)').get(userId, assessment.skill_name) as any;
+        const skillRow = await CandidateSkill.findOne({
+          user_id: userId,
+          skill_name: { $regex: new RegExp(`^${assessment.skill_name.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
+        });
+
         if (skillRow) {
-          db.prepare('UPDATE candidate_skills SET is_verified = 1, proficiency = ? WHERE id = ?').run(skillLevel, skillRow.id);
+          skillRow.is_verified = true;
+          skillRow.proficiency = skillLevel;
+          await skillRow.save();
         } else {
-          db.prepare(`INSERT INTO candidate_skills (id, user_id, skill_name, category, proficiency, is_verified, source) VALUES (?, ?, ?, ?, ?, 1, 'assessment')`)
-            .run(uuidv4(), userId, assessment.skill_name, assessment.category, skillLevel);
+          await CandidateSkill.create({
+            id: uuidv4(),
+            user_id: userId,
+            skill_name: assessment.skill_name,
+            category: assessment.category || 'Technical',
+            proficiency: skillLevel,
+            is_verified: true,
+            source: 'assessment'
+          });
         }
       }
 
@@ -223,10 +278,10 @@ export class AssessmentController {
     }
   }
 
-  static getMyBadges(req: AuthRequest, res: Response): void {
+  static async getMyBadges(req: AuthRequest, res: Response): Promise<void> {
     try {
       const userId = req.user?.id;
-      const badges = db.prepare("SELECT * FROM badges WHERE user_id = ? AND status = 'active' ORDER BY issued_at DESC").all(userId) as any[];
+      const badges = await Badge.find({ user_id: userId, status: 'active' }).sort({ issued_at: -1 }).lean();
       res.json({ success: true, badges });
     } catch (error: any) {
       res.status(500).json({ success: false, message: 'Failed to retrieve badges', error: error.message });
@@ -236,17 +291,13 @@ export class AssessmentController {
   /**
    * Public Micro-Credential Digital Badge Verification Endpoint
    */
-  static verifyBadgePublic(req: Request, res: Response): void {
+  static async verifyBadgePublic(req: Request, res: Response): Promise<void> {
     try {
       const { badgeCode } = req.params;
 
-      const badge = db.prepare(`
-        SELECT b.*, u.name as recipient_name, u.avatar_url, a.title as assessment_title, a.category
-        FROM badges b
-        JOIN users u ON b.user_id = u.id
-        JOIN assessments a ON b.assessment_id = a.id
-        WHERE b.badge_code = ? OR b.id = ?
-      `).get(badgeCode, badgeCode) as any;
+      const badge = await Badge.findOne({
+        $or: [{ badge_code: badgeCode }, { id: badgeCode }]
+      }).lean();
 
       if (!badge) {
         res.status(404).json({
@@ -256,6 +307,9 @@ export class AssessmentController {
         });
         return;
       }
+
+      const recipient = await User.findOne({ id: badge.user_id }).lean();
+      const assessment = await Assessment.findOne({ id: badge.assessment_id }).lean();
 
       // Re-compute hash to verify cryptographic integrity
       const expectedHash = crypto
@@ -271,10 +325,10 @@ export class AssessmentController {
         badge: {
           badge_code: badge.badge_code,
           skill_name: badge.skill_name,
-          assessment_title: badge.assessment_title,
-          category: badge.category,
-          recipient_name: badge.recipient_name,
-          recipient_avatar: badge.avatar_url,
+          assessment_title: assessment?.title || badge.skill_name,
+          category: assessment?.category || 'Technical',
+          recipient_name: recipient?.name || 'Candidate',
+          recipient_avatar: recipient?.avatar_url || null,
           score_percentage: badge.score_percentage,
           level: badge.level,
           issued_at: badge.issued_at,
