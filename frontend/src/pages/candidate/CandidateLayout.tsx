@@ -78,13 +78,13 @@ export const CandidateLayout: React.FC<CandidateLayoutProps> = ({ children, acti
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0D0C] text-[#9CA3A1] flex flex-col antialiased font-sans">
+    <div className="min-h-screen bg-[#110E20] text-[#D6D4F2] flex flex-col antialiased font-sans">
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-40 h-16 bg-[#121412]/90 backdrop-blur-md border-b border-white/[0.08] px-4 sm:px-6 flex items-center justify-between shadow-2xl">
+      <header className="sticky top-0 z-40 h-16 bg-[#141129]/90 backdrop-blur-xl border-b border-[#C9C7FF]/12 px-4 sm:px-6 flex items-center justify-between shadow-[0_8px_24px_rgba(6,4,18,0.38)]">
         <div className="flex items-center gap-4">
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-[#9CA3A1] hover:text-white"
+            className="md:hidden p-2 rounded-xl bg-[#A7A5F0]/10 hover:bg-[#A7A5F0]/18 text-[#D6D4F2] hover:text-white transition"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -92,12 +92,14 @@ export const CandidateLayout: React.FC<CandidateLayoutProps> = ({ children, acti
             <SkillBridgeLogo size="md" />
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-extrabold text-lg text-white tracking-tight">SkillBridge</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#B6FF3B]/10 text-[#B6FF3B] border border-[#B6FF3B]/25">
+                <span className="font-extrabold text-base text-white tracking-wide uppercase">
+                  Skill<span className="font-medium text-[#D6D4F2]">Bridge</span>
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#A7A5F0]/15 text-[#C9C7FF] border border-[#A7A5F0]/30">
                   Candidate Portal
                 </span>
               </div>
-              <p className="text-[11px] text-[#9CA3A1] hidden sm:block">Verified Skills & Career Accelerator</p>
+              <p className="text-[11px] text-[#A9A6CE] hidden sm:block">Verified Skills & Career Accelerator</p>
             </div>
           </div>
         </div>
@@ -106,48 +108,48 @@ export const CandidateLayout: React.FC<CandidateLayoutProps> = ({ children, acti
           {/* Quick AI Mock Interview Button */}
           <button
             onClick={() => navigate('/candidate/mock-interview')}
-            className="hidden sm:flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#B6FF3B] hover:bg-[#C6FF5A] text-[#0B0D0C] text-xs font-bold shadow-[0_0_15px_rgba(182,255,59,0.3)] transition-all cursor-pointer"
+            className="hidden sm:flex sb-btn-primary px-4 py-1.5 min-h-[36px] text-xs font-bold"
           >
-            <Sparkles className="w-3.5 h-3.5" />
+            <Sparkles className="w-3.5 h-3.5 text-[#C9C7FF]" />
             <span>Practice with AI</span>
           </button>
 
           {/* Notifications Button */}
           <button
             onClick={() => navigate('/candidate/notifications')}
-            className="p-2 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-[#9CA3A1] hover:text-white border border-white/10 relative cursor-pointer transition-colors"
+            className="p-2 rounded-full bg-[#A7A5F0]/10 hover:bg-[#A7A5F0]/18 text-[#D6D4F2] hover:text-white border border-[#C9C7FF]/18 relative cursor-pointer transition-colors"
             title="Notifications"
           >
             <Bell className="w-4 h-4" />
             {unreadNotifs > 0 && (
-              <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#B6FF3B] px-1 text-[10px] font-bold text-[#0B0D0C] shadow-[0_0_8px_rgba(182,255,59,0.6)]">
+              <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#A7A5F0] px-1 text-[10px] font-extrabold text-[#110E20] shadow-md">
                 {unreadNotifs > 9 ? '9+' : unreadNotifs}
               </span>
             )}
           </button>
 
           {/* Candidate Profile Avatar & Menu Chip */}
-          <div className="flex items-center gap-2 pl-2 border-l border-white/[0.08]">
+          <div className="flex items-center gap-2 pl-2 border-l border-[#C9C7FF]/15">
             <div
               onClick={() => navigate('/candidate/profile')}
-              className="flex items-center gap-2.5 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 hover:bg-white/[0.08] cursor-pointer group transition-colors"
+              className="flex items-center gap-2.5 px-3 py-1 rounded-full bg-[#A7A5F0]/10 border border-[#C9C7FF]/18 hover:bg-[#A7A5F0]/16 cursor-pointer group transition-colors"
             >
               <img
                 src={user?.avatar_url || `https://api.dicebear.com/7.x/initials/svg?seed=${user?.name || 'User'}`}
                 alt="Avatar"
-                className="w-6 h-6 rounded-full object-cover ring-1 ring-[#B6FF3B]/40 group-hover:ring-[#B6FF3B] transition-all"
+                className="w-6 h-6 rounded-full object-cover ring-1 ring-[#A7A5F0]/60 group-hover:ring-[#C9C7FF] transition-all"
               />
               <div className="hidden lg:block text-left">
-                <p className="text-xs font-semibold text-white group-hover:text-[#B6FF3B] transition-colors truncate max-w-[110px]">
+                <p className="text-xs font-semibold text-white group-hover:text-[#C9C7FF] transition-colors truncate max-w-[110px]">
                   {user?.name || 'Job Seeker'}
                 </p>
-                <p className="text-[10px] text-[#9CA3A1]">Candidate</p>
+                <p className="text-[10px] text-[#A9A6CE]">Candidate</p>
               </div>
             </div>
 
             <button
               onClick={handleLogout}
-              className="p-1.5 rounded-lg text-[#9CA3A1] hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+              className="p-1.5 rounded-lg text-[#A9A6CE] hover:text-rose-300 hover:bg-rose-500/15 transition-colors cursor-pointer"
               title="Log out"
             >
               <LogOut className="w-4 h-4" />
@@ -158,11 +160,11 @@ export const CandidateLayout: React.FC<CandidateLayoutProps> = ({ children, acti
 
       <div className="flex flex-1 min-h-0">
         {/* Desktop Left Sidebar */}
-        <aside className="sticky top-16 h-[calc(100vh-4rem)] hidden md:flex flex-col w-64 bg-[#101211] border-r border-white/[0.08] p-3.5 shrink-0 z-30">
-          <div className="px-3 py-2 text-[10px] font-bold tracking-wider text-[#6B7280] uppercase shrink-0">
+        <aside className="sticky top-16 h-[calc(100vh-4rem)] hidden md:flex flex-col w-64 bg-[#141129] border-r border-[#C9C7FF]/12 p-3.5 shrink-0 z-30">
+          <div className="px-3 py-2 text-[10px] font-bold tracking-[0.16em] text-[#8885B3] uppercase shrink-0">
             Navigation
           </div>
-          <nav className="flex-1 overflow-y-auto space-y-1.5 pr-1 scrollbar-thin scrollbar-thumb-white/10">
+          <nav className="flex-1 overflow-y-auto space-y-1 pr-1">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = activePath === item.path || (item.path !== '/candidate/dashboard' && activePath.startsWith(item.path));
@@ -172,21 +174,21 @@ export const CandidateLayout: React.FC<CandidateLayoutProps> = ({ children, acti
                   onClick={() => navigate(item.path)}
                   className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                     isActive
-                      ? 'bg-[#B6FF3B] text-[#0B0D0C] shadow-[0_0_18px_rgba(182,255,59,0.35)] font-bold'
-                      : 'text-[#9CA3A1] hover:bg-white/[0.05] hover:text-white'
+                      ? 'bg-gradient-to-r from-[#3E3786] to-[#5A51A2] text-white border border-[#C9C7FF]/28 shadow-[0_8px_18px_rgba(8,6,24,0.42)] font-bold'
+                      : 'text-[#A9A6CE] hover:bg-[#A7A5F0]/10 hover:text-white border border-transparent'
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <Icon className={`w-4 h-4 ${isActive ? 'text-[#0B0D0C]' : item.highlight ? 'text-[#B6FF3B]' : 'text-[#9CA3A1]'}`} />
+                    <Icon className={`w-4 h-4 ${isActive ? 'text-white' : item.highlight ? 'text-[#A7A5F0]' : 'text-[#8885B3]'}`} />
                     <span className="truncate">{item.label}</span>
                   </div>
                   {item.badge && (
-                    <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${isActive ? 'bg-[#0B0D0C]/20 text-[#0B0D0C]' : 'bg-[#B6FF3B]/10 text-[#B6FF3B] border border-[#B6FF3B]/30'}`}>
+                    <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${isActive ? 'bg-[#12111D]/60 text-[#E8E6FF]' : 'bg-[#A7A5F0]/14 text-[#C9C7FF] border border-[#A7A5F0]/28'}`}>
                       {item.badge}
                     </span>
                   )}
                   {item.badgeCount !== undefined && (
-                    <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${isActive ? 'bg-[#0B0D0C] text-[#B6FF3B]' : 'bg-[#B6FF3B] text-[#0B0D0C]'}`}>
+                    <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ${isActive ? 'bg-white text-[#110E20]' : 'bg-[#A7A5F0] text-[#110E20]'}`}>
                       {item.badgeCount}
                     </span>
                   )}
@@ -200,25 +202,25 @@ export const CandidateLayout: React.FC<CandidateLayoutProps> = ({ children, acti
         {mobileOpen && (
           <div className="fixed inset-0 z-50 md:hidden flex">
             <div
-              className="fixed inset-0 bg-black/80 backdrop-blur-sm"
+              className="fixed inset-0 bg-[#080612]/80 backdrop-blur-sm"
               onClick={() => setMobileOpen(false)}
             />
-            <div className="relative w-72 max-w-[80vw] bg-[#101211] border-r border-white/[0.08] p-4 flex flex-col justify-between overflow-y-auto z-10 shadow-2xl">
+            <div className="relative w-72 max-w-[82vw] bg-[#141129] border-r border-[#C9C7FF]/15 p-4 flex flex-col justify-between overflow-y-auto z-10 shadow-2xl">
               <div>
-                <div className="flex items-center justify-between pb-4 border-b border-white/[0.08] mb-3">
+                <div className="flex items-center justify-between pb-4 border-b border-[#C9C7FF]/12 mb-3">
                   <div className="flex items-center gap-2">
                     <SkillBridgeLogo size="sm" />
-                    <span className="font-bold text-sm text-white">SkillBridge</span>
+                    <span className="font-extrabold text-sm text-white uppercase tracking-wide">SkillBridge</span>
                   </div>
                   <button
                     onClick={() => setMobileOpen(false)}
-                    className="p-1 rounded-lg text-[#9CA3A1] hover:text-white"
+                    className="p-1 rounded-lg text-[#A9A6CE] hover:text-white"
                   >
                     <X className="w-5 h-5" />
                   </button>
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="space-y-1">
                   {navItems.map((item) => {
                     const Icon = item.icon;
                     const isActive = activePath === item.path || (item.path !== '/candidate/dashboard' && activePath.startsWith(item.path));
@@ -231,21 +233,21 @@ export const CandidateLayout: React.FC<CandidateLayoutProps> = ({ children, acti
                         }}
                         className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold ${
                           isActive
-                            ? 'bg-[#B6FF3B] text-[#0B0D0C] font-bold shadow-[0_0_15px_rgba(182,255,59,0.3)]'
-                            : 'text-[#9CA3A1] hover:bg-white/[0.05] hover:text-white text-left'
+                            ? 'bg-gradient-to-r from-[#3E3786] to-[#5A51A2] text-white font-bold border border-[#C9C7FF]/28'
+                            : 'text-[#A9A6CE] hover:bg-[#A7A5F0]/10 hover:text-white text-left'
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <Icon className={`w-4 h-4 ${isActive ? 'text-[#0B0D0C]' : 'text-[#9CA3A1]'}`} />
+                          <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-[#8885B3]'}`} />
                           <span>{item.label}</span>
                         </div>
                         {item.badge && (
-                          <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${isActive ? 'bg-[#0B0D0C]/20 text-[#0B0D0C]' : 'bg-[#B6FF3B]/10 text-[#B6FF3B]'}`}>
+                          <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${isActive ? 'bg-[#12111D]/60 text-white' : 'bg-[#A7A5F0]/14 text-[#C9C7FF]'}`}>
                             {item.badge}
                           </span>
                         )}
                         {item.badgeCount !== undefined && (
-                          <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${isActive ? 'bg-[#0B0D0C] text-[#B6FF3B]' : 'bg-[#B6FF3B] text-[#0B0D0C]'}`}>
+                          <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ${isActive ? 'bg-white text-[#110E20]' : 'bg-[#A7A5F0] text-[#110E20]'}`}>
                             {item.badgeCount}
                           </span>
                         )}
@@ -255,10 +257,10 @@ export const CandidateLayout: React.FC<CandidateLayoutProps> = ({ children, acti
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-white/[0.08] mt-4">
+              <div className="pt-4 border-t border-[#C9C7FF]/12 mt-4">
                 <button
                   onClick={handleLogout}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/10 transition-colors"
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-rose-300 hover:bg-rose-500/15 transition-colors"
                 >
                   <LogOut className="w-4 h-4" />
                   <span>Log out</span>
@@ -269,7 +271,7 @@ export const CandidateLayout: React.FC<CandidateLayoutProps> = ({ children, acti
         )}
 
         {/* Main Content Area */}
-        <main className="flex-1 bg-[#0B0D0C] min-w-0">
+        <main className="flex-1 bg-transparent min-w-0">
           <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
             {children}
           </div>

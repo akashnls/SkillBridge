@@ -55,38 +55,38 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateTab }) => {
 
   return (
     <div className="max-w-md mx-auto py-12 px-4 space-y-6">
-      <div className="bg-[#16181A] border border-white/[0.08] rounded-3xl p-8 shadow-2xl space-y-6 relative overflow-hidden">
-        {/* Subtle decorative glow */}
-        <div className="pointer-events-none absolute -top-10 -right-10 w-36 h-36 bg-radial from-[#B6FF3B]/10 to-transparent blur-2xl" />
+      <div className="cc-hero-surface p-8 space-y-6">
+        {/* Subtle decorative halftone accent */}
+        <div className="pointer-events-none absolute -top-12 -right-12 w-40 h-40 rounded-full bg-[#A7A5F0]/22 blur-2xl" />
 
-        <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-[#B6FF3B]/10 border border-[#B6FF3B]/30 flex items-center justify-center mx-auto text-[#B6FF3B] shadow-[0_0_15px_rgba(182,255,59,0.2)]">
+        <div className="relative z-10 text-center space-y-2.5">
+          <div className="w-12 h-12 rounded-2xl bg-[#12111D]/70 border border-[#C9C7FF]/30 flex items-center justify-center mx-auto text-[#C9C7FF] shadow-[0_10px_24px_rgba(8,6,22,0.45)]">
             <Lock className="w-6 h-6" />
           </div>
-          <h2 className="text-2xl font-extrabold text-white">{t('nav_login')}</h2>
-          <p className="text-xs text-[#9CA3A1]">Access your verified skill profile or employer dashboard.</p>
+          <h2 className="text-2xl font-extrabold text-white tracking-tight">{t('nav_login')}</h2>
+          <p className="text-xs text-[#E3E1F8]/85">Access your verified skill profile or employer dashboard.</p>
         </div>
 
         {error && (
-          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-400 flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
+          <div className="relative z-10 p-3 rounded-xl bg-rose-500/18 border border-rose-300/35 text-xs text-rose-100 flex items-center gap-2 backdrop-blur-sm">
+            <AlertCircle className="w-4 h-4 shrink-0 text-rose-300" />
             <span>{error}</span>
           </div>
         )}
 
         {/* Form */}
-        <form onSubmit={handleStandardLogin} className="space-y-4 text-xs">
+        <form onSubmit={handleStandardLogin} className="relative z-10 space-y-4 text-xs">
           <div>
             <label className="block font-bold text-white mb-1.5">Email Address</label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-[#9CA3A1] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Mail className="w-4 h-4 text-[#A9A6CE] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="email"
                 required
                 placeholder="name@example.com"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
-                className="w-full bg-[#111312] border border-white/10 rounded-xl pl-9 pr-3 py-2.5 text-white placeholder-[#6B7280] focus:outline-none focus:border-[#B6FF3B]"
+                className="w-full rounded-xl pl-9 pr-3 py-2.5 text-white"
               />
             </div>
           </div>
@@ -94,14 +94,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateTab }) => {
           <div>
             <label className="block font-bold text-white mb-1.5">Password</label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-[#9CA3A1] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Lock className="w-4 h-4 text-[#A9A6CE] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="password"
                 required
                 placeholder="••••••••"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
-                className="w-full bg-[#111312] border border-white/10 rounded-xl pl-9 pr-3 py-2.5 text-white placeholder-[#6B7280] focus:outline-none focus:border-[#B6FF3B]"
+                className="w-full rounded-xl pl-9 pr-3 py-2.5 text-white"
               />
             </div>
           </div>
@@ -109,18 +109,18 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateTab }) => {
           <button
             type="submit"
             disabled={loading}
-            className="sb-btn-primary w-full py-3 text-sm font-bold shadow-[0_0_20px_rgba(182,255,59,0.35)] flex items-center justify-center gap-2"
+            className="sb-btn-primary w-full py-3 text-sm font-bold flex items-center justify-center gap-2 mt-2"
           >
             <span>{loading ? 'Authenticating...' : 'Sign In with Password'}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
 
-        <div className="pt-2 border-t border-white/[0.08] text-center text-[11px] text-[#9CA3A1]">
+        <div className="relative z-10 pt-3 border-t border-[#C9C7FF]/18 text-center text-[11px] text-[#E3E1F8]/85">
           Don't have an account?{' '}
           <button
             onClick={() => onNavigateTab('register')}
-            className="text-[#B6FF3B] hover:underline font-bold"
+            className="text-white hover:text-[#C9C7FF] hover:underline font-bold cursor-pointer"
           >
             Sign Up here
           </button>

@@ -74,36 +74,36 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigateTab }) => 
 
   return (
     <div className="max-w-md mx-auto py-10 px-4 space-y-6">
-      <div className="bg-[#16181A] border border-white/[0.08] rounded-3xl p-8 shadow-2xl space-y-6 relative overflow-hidden">
-        <div className="pointer-events-none absolute -top-10 -right-10 w-36 h-36 bg-radial from-[#B6FF3B]/10 to-transparent blur-2xl" />
+      <div className="cc-hero-surface p-8 space-y-6">
+        <div className="pointer-events-none absolute -top-12 -right-12 w-40 h-40 rounded-full bg-[#A7A5F0]/22 blur-2xl" />
 
-        <div className="text-center space-y-2">
-          <h2 className="text-2xl font-extrabold text-white">{t('nav_register')}</h2>
-          <p className="text-xs text-[#9CA3A1]">
+        <div className="relative z-10 text-center space-y-2">
+          <h2 className="text-2xl font-extrabold text-white tracking-tight">{t('nav_register')}</h2>
+          <p className="text-xs text-[#E3E1F8]/85">
             Join SkillBridge for verified skill matching and fair job opportunities.
           </p>
         </div>
 
         {error && (
-          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-400 flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
+          <div className="relative z-10 p-3 rounded-xl bg-rose-500/18 border border-rose-300/35 text-xs text-rose-100 flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0 text-rose-300" />
             <span>{error}</span>
           </div>
         )}
 
         {/* Role Toggle */}
-        <div className="space-y-1.5">
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-[#9CA3A1] text-center">
+        <div className="relative z-10 space-y-2">
+          <label className="block text-[11px] font-bold uppercase tracking-[0.14em] text-[#EAE8FF] text-center">
             Choose Your Account Type
           </label>
-          <div className="grid grid-cols-2 gap-2 bg-[#111312] p-1.5 rounded-2xl border border-white/10">
+          <div className="grid grid-cols-2 gap-2 bg-[#141129]/75 p-1.5 rounded-full border border-[#C9C7FF]/20">
             <button
               type="button"
               onClick={() => setRole('job_seeker')}
-              className={`py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
+              className={`py-2.5 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
                 role === 'job_seeker'
-                  ? 'bg-[#B6FF3B] text-[#0B0D0C] shadow-[0_0_12px_rgba(182,255,59,0.3)] font-bold'
-                  : 'text-[#9CA3A1] hover:text-white'
+                  ? 'bg-[#A7A5F0] text-[#110E20] shadow-md'
+                  : 'text-[#D6D4F2]/85 hover:text-white'
               }`}
             >
               <User className="w-4 h-4" />
@@ -112,10 +112,10 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigateTab }) => 
             <button
               type="button"
               onClick={() => setRole('employer')}
-              className={`py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
+              className={`py-2.5 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
                 role === 'employer'
-                  ? 'bg-[#B6FF3B] text-[#0B0D0C] shadow-[0_0_12px_rgba(182,255,59,0.3)] font-bold'
-                  : 'text-[#9CA3A1] hover:text-white'
+                  ? 'bg-[#A7A5F0] text-[#110E20] shadow-md'
+                  : 'text-[#D6D4F2]/85 hover:text-white'
               }`}
             >
               <Building2 className="w-4 h-4" />
@@ -124,7 +124,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigateTab }) => 
           </div>
         </div>
 
-        <form onSubmit={handleRegister} className="space-y-4 text-xs">
+        <form onSubmit={handleRegister} className="relative z-10 space-y-4 text-xs">
           <div>
             <label className="block font-bold text-white mb-1.5">Full Name *</label>
             <input
@@ -133,21 +133,21 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigateTab }) => 
               placeholder="e.g. Ramesh Chandra"
               value={name}
               onChange={e => setName(e.target.value)}
-              className="w-full bg-[#111312] border border-white/10 rounded-xl px-3 py-2.5 text-white placeholder-[#6B7280] focus:outline-none focus:border-[#B6FF3B]"
+              className="w-full rounded-xl px-3 py-2.5 text-white"
             />
           </div>
 
           <div>
             <label className="block font-bold text-white mb-1.5">Email Address *</label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-[#9CA3A1] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Mail className="w-4 h-4 text-[#A9A6CE] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="email"
                 required
                 placeholder="name@example.com"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
-                className="w-full bg-[#111312] border border-white/10 rounded-xl pl-9 pr-3 py-2.5 text-white placeholder-[#6B7280] focus:outline-none focus:border-[#B6FF3B]"
+                className="w-full rounded-xl pl-9 pr-3 py-2.5 text-white"
               />
             </div>
           </div>
@@ -155,14 +155,14 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigateTab }) => 
           <div>
             <label className="block font-bold text-white mb-1.5">Password *</label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-[#9CA3A1] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Lock className="w-4 h-4 text-[#A9A6CE] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="password"
                 required
                 placeholder="••••••••"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
-                className="w-full bg-[#111312] border border-white/10 rounded-xl pl-9 pr-3 py-2.5 text-white placeholder-[#6B7280] focus:outline-none focus:border-[#B6FF3B]"
+                className="w-full rounded-xl pl-9 pr-3 py-2.5 text-white"
               />
             </div>
           </div>
@@ -173,7 +173,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigateTab }) => 
               <select
                 value={preferredLang}
                 onChange={e => setPreferredLang(e.target.value as SupportedLanguage)}
-                className="w-full bg-[#111312] border border-white/10 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-[#B6FF3B]"
+                className="w-full rounded-xl px-3 py-2.5 text-white"
               >
                 {(Object.keys(languageNames) as SupportedLanguage[]).map(l => (
                   <option key={l} value={l}>
@@ -192,7 +192,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigateTab }) => 
                   placeholder="e.g. CloudScale Innovations"
                   value={companyName}
                   onChange={e => setCompanyName(e.target.value)}
-                  className="w-full bg-[#111312] border border-white/10 rounded-xl px-3 py-2.5 text-white placeholder-[#6B7280] focus:outline-none focus:border-[#B6FF3B]"
+                  className="w-full rounded-xl px-3 py-2.5 text-white"
                 />
               </div>
 
@@ -203,7 +203,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigateTab }) => 
                   placeholder="e.g. Technology, Finance, Healthcare"
                   value={companyIndustry}
                   onChange={e => setCompanyIndustry(e.target.value)}
-                  className="w-full bg-[#111312] border border-white/10 rounded-xl px-3 py-2.5 text-white placeholder-[#6B7280] focus:outline-none focus:border-[#B6FF3B]"
+                  className="w-full rounded-xl px-3 py-2.5 text-white"
                 />
               </div>
             </>
@@ -212,18 +212,18 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigateTab }) => 
           <button
             type="submit"
             disabled={loading}
-            className="sb-btn-primary w-full py-3 text-sm font-bold shadow-[0_0_20px_rgba(182,255,59,0.35)] flex items-center justify-center gap-2"
+            className="sb-btn-primary w-full py-3 text-sm font-bold flex items-center justify-center gap-2 mt-2"
           >
             <span>{loading ? 'Creating Account...' : 'Create Account'}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
 
-        <div className="pt-2 border-t border-white/[0.08] text-center text-[11px] text-[#9CA3A1]">
+        <div className="relative z-10 pt-3 border-t border-[#C9C7FF]/18 text-center text-[11px] text-[#E3E1F8]/85">
           Already have an account?{' '}
           <button
             onClick={() => onNavigateTab('login')}
-            className="text-[#B6FF3B] hover:underline font-bold"
+            className="text-white hover:text-[#C9C7FF] hover:underline font-bold cursor-pointer"
           >
             Log In here
           </button>

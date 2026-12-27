@@ -118,8 +118,9 @@ const MainRouterApp: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0B0D0C] flex items-center justify-center text-[#9CA3A1] text-xs">
-        Initializing SkillBridge session...
+      <div className="min-h-screen bg-[#110E20] flex flex-col items-center justify-center gap-3 text-[#D6D4F2] text-sm">
+        <div className="h-9 w-9 rounded-full border-2 border-[#A7A5F0]/25 border-t-[#A7A5F0] animate-spin" />
+        <span>Initializing SkillBridge session...</span>
       </div>
     );
   }
@@ -297,9 +298,9 @@ const MainRouterApp: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#0B0D0C] text-[#9CA3A1] flex flex-col justify-between selection:bg-[#B6FF3B] selection:text-[#0B0D0C] font-sans antialiased overflow-x-hidden">
-      {/* Subtle top ambient radial beam */}
-      <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-radial from-[#B6FF3B]/[0.06] via-[#B6FF3B]/[0.01] to-transparent blur-3xl" />
+    <div className="relative min-h-screen bg-[#110E20] text-[#D6D4F2] flex flex-col justify-between selection:bg-[#A7A5F0] selection:text-[#110E20] font-sans antialiased overflow-x-hidden">
+      {/* Subtle top ambient indigo radial beam */}
+      <div className="pointer-events-none absolute -top-48 left-1/2 -translate-x-1/2 w-[1100px] h-[540px] rounded-full bg-[#5A51A2]/20 blur-[110px]" />
       <div>
         <Navbar activeTab={activeTab} setActiveTab={handleTabChange} />
         <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16">

@@ -534,6 +534,7 @@ export interface MockInterviewQuestion {
 
 export interface MockInterviewAnswerEvaluation {
   score: number;
+  score_out_of_10?: number;
   technical_knowledge: number;
   communication: number;
   problem_solving: number;
