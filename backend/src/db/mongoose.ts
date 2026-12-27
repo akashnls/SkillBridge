@@ -1,11 +1,20 @@
 import mongoose from 'mongoose';
 
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/skillbridge';
+function formatSafeMongoTarget(uri: string): string {
+  try {
+    const parsed = new URL(uri);
+    return `${parsed.host}${parsed.pathname || ''}`;
+  } catch {
+    return 'configured MongoDB instance';
+  }
+}
 
 export async function connectMongoDB(): Promise<void> {
+  const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/skillbridge';
+
   try {
-    await mongoose.connect(MONGODB_URI);
-    console.log('✅ MongoDB connected successfully at', MONGODB_URI);
+    await mongoose.connect(mongoUri);
+    console.log('✅ MongoDB connected successfully to', formatSafeMongoTarget(mongoUri));
   } catch (error) {
     console.error('❌ MongoDB connection failed:', error);
     process.exit(1);
